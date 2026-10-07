@@ -1,0 +1,59 @@
+msgid ""
+msgstr ""
+"Language: zh_Hans\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "WrtAfterAI"
+msgstr "WrtAfterAI"
+
+msgid "About WrtAfterAI"
+msgstr "关于 WrtAfterAI"
+
+msgid "AfterAI Edition"
+msgstr "AfterAI 版"
+
+msgid "Build"
+msgstr "编译版本"
+
+msgid "System Overview"
+msgstr "系统概览"
+
+msgid "CPU"
+msgstr "处理器"
+
+msgid "Memory"
+msgstr "内存"
+
+msgid "Storage"
+msgstr "存储"
+
+msgid "available"
+msgstr "可用"
+
+msgid "Uptime"
+msgstr "运行时间"
+
+msgid "Kernel"
+msgstr "内核"
+
+msgid "Announcements"
+msgstr "公告"
+
+msgid "Quick Links"
+msgstr "快捷入口"
+
+msgid "Changelog"
+msgstr "更新日志"
+
+msgid "Project"
+msgstr "项目"
+
+msgid "GitHub Repository"
+msgstr "GitHub 仓库"
+
+msgid "Report Issue"
+msgstr "反馈问题"
+
+msgid "Official Website"
+msgstr "官方网站"

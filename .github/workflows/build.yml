@@ -1,0 +1,178 @@
+name: WrtAfterAI Firmware Builder
+
+on:
+  # 每周一凌晨2点自动编译（UTC 周日18点 = 北京周一2点）
+  schedule:
+    - cron: '0 18 * * 0'
+  workflow_dispatch:
+    inputs:
+      clean_build:
+        description: 'Clean build (full rebuild)'
+        required: false
+        default: 'false'
+        type: choice
+        options:
+          - 'true'
+          - 'false'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  REPO_URL: https://github.com/immortalwrt/immortalwrt.git
+  REPO_BRANCH: openwrt-25.12
+  CONFIG_FILE: .config.seed
+  FEEDS_CONF: feeds.conf.default
+  DIY_P1_SH: diy-part1.sh
+  DIY_P2_SH: diy-part2.sh
+  TZ: Asia/Shanghai
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v5
+
+    - name: Config Drift Check
+      run: |
+        # 校验仓库三件套与 tools/wrtafterai.conf 一致，防止手工改动漂移
+        chmod +x tools/gen-config.sh
+        bash tools/gen-config.sh --check
+
+    - name: Generate Version
+      id: version
+      run: |
+        chmod +x scripts/version.sh
+        ./scripts/version.sh >> $GITHUB_OUTPUT
+
+    - name: Initialize Environment
+      env:
+        DEBIAN_FRONTEND: noninteractive
+      run: |
+        sudo rm -rf /etc/apt/sources.list.d/* /usr/share/dotnet /usr/local/lib/android /opt/ghc
+        sudo -E apt-get -qq update
+        sudo -E apt-get -qq install -y build-essential clang flex bison g++ gawk \
+          gcc-multilib g++-multilib gettext git libncurses5-dev libssl-dev \
+          python3-distutils rsync unzip zlib1g-dev file wget qemu-utils
+        sudo -E apt-get -qq autoremove --purge
+        sudo -E apt-get -qq clean
+        sudo timedatectl set-timezone "$TZ"
+
+    - name: Clone Source Code
+      run: |
+        git clone --depth 1 $REPO_URL -b $REPO_BRANCH openwrt
+        cd openwrt
+        echo "OPENWRT_HASH=$(git rev-parse HEAD)" >> $GITHUB_ENV
+
+    - name: Cache
+      uses: actions/cache@v4
+      with:
+        path: |
+          openwrt/.ccache
+          openwrt/staging_dir
+        key: ${{ runner.os }}-immortalwrt-${{ env.REPO_BRANCH }}-${{ env.OPENWRT_HASH }}
+
+    - name: Custom Feeds
+      run: |
+        cd openwrt
+        [ -f $GITHUB_WORKSPACE/$FEEDS_CONF ] && cp $GITHUB_WORKSPACE/$FEEDS_CONF feeds.conf.default
+        chmod +x $GITHUB_WORKSPACE/scripts/update-feeds.sh
+        cp $GITHUB_WORKSPACE/scripts/update-feeds.sh .
+        bash update-feeds.sh || {
+          ./scripts/feeds update -a
+          ./scripts/feeds install -a
+        }
+
+    - name: Custom Configuration
+      run: |
+        cd openwrt
+        [ -f $GITHUB_WORKSPACE/$CONFIG_FILE ] && cp $GITHUB_WORKSPACE/$CONFIG_FILE .config
+        [ -f $GITHUB_WORKSPACE/$DIY_P1_SH ] && chmod +x $GITHUB_WORKSPACE/$DIY_P1_SH && bash $GITHUB_WORKSPACE/$DIY_P1_SH
+        make defconfig
+        make download -j8
+        [ -f $GITHUB_WORKSPACE/$DIY_P2_SH ] && chmod +x $GITHUB_WORKSPACE/$DIY_P2_SH && bash $GITHUB_WORKSPACE/$DIY_P2_SH
+        mkdir -p files/etc/config files/etc/uci-defaults files/www/luci-static
+        [ -d $GITHUB_WORKSPACE/files ] && cp -r $GITHUB_WORKSPACE/files/* files/
+
+    - name: Build Firmware
+      id: build
+      run: |
+        cd openwrt
+        if [ "${{ github.event.inputs.clean_build }}" = "true" ]; then
+          make clean
+        fi
+        echo -e "$(nproc) thread build"
+        make -j$(nproc) || make -j1 || make -j1 V=s
+        echo "status=success" >> $GITHUB_OUTPUT
+        cd bin/targets/x86/64
+        sha256sum *.img.gz > sha256sums.txt || true
+
+    - name: Organize Output
+      run: |
+        mkdir -p release
+        cp openwrt/bin/targets/x86/64/*.img.gz release/ || true
+        cp openwrt/bin/targets/x86/64/*.vdi release/ || true
+        cp openwrt/bin/targets/x86/64/*.vmdk release/ || true
+        cp openwrt/bin/targets/x86/64/sha256sums.txt release/ || true
+        echo "VERSION_NUMBER=${{ steps.version.outputs.VERSION_NUMBER }}" >> release/version.txt
+        echo "VERSION_CODE=${{ steps.version.outputs.VERSION_CODE }}" >> release/version.txt
+        echo "BUILD_DATE=${{ steps.version.outputs.BUILD_DATE }}" >> release/version.txt
+        echo "BUILD_TIME=${{ steps.version.outputs.BUILD_TIME }}" >> release/version.txt
+        echo "BASE=ImmortalWrt ${{ env.REPO_BRANCH }}" >> release/version.txt
+        ls -la release/
+
+    - name: Upload Artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: WrtAfterAI-${{ steps.version.outputs.VERSION_NUMBER }}-${{ steps.version.outputs.VERSION_CODE }}
+        path: release/
+
+    - name: Create Release
+      if: github.event_name != 'pull_request'
+      uses: softprops/action-gh-release@v2
+      with:
+        tag_name: v${{ steps.version.outputs.VERSION_NUMBER }}
+        name: WrtAfterAI v${{ steps.version.outputs.VERSION_NUMBER }} (${{ steps.version.outputs.VERSION_CODE }})
+        body: |
+          ## WrtAfterAI Firmware
+
+          **Version**: ${{ steps.version.outputs.VERSION_NUMBER }}
+          **Code**: ${{ steps.version.outputs.VERSION_CODE }}
+          **Build Date**: ${{ steps.version.outputs.BUILD_DATE }} ${{ steps.version.outputs.BUILD_TIME }}
+          **Base**: ImmortalWrt ${{ env.REPO_BRANCH }} (OpenWrt 25.12, apk native)
+
+          ### Download
+          - `*-x86-64-generic-squashfs-combined-efi.img.gz` - 主要固件
+
+          ### Installation
+          1. 解压 img.gz
+          2. dd / balenaEtcher 写入硬盘或 U 盘
+          3. 默认管理地址: http://192.168.31.100
+          4. 默认密码: password（首次登录后请立即修改）
+
+          ---
+          [Project Homepage](https://wrt.afterai.tech) | wrtafterai, based on ImmortalWrt (OpenWrt)
+        files: |
+          release/*
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+    - name: Delete Old Releases
+      if: github.event_name != 'pull_request'
+      uses: dev-drprasad/delete-older-releases@v1
+      with:
+        keep_latest: 10
+        delete_tags: true
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+    - name: Notify Build Status
+      if: always()
+      run: |
+        if [ "${{ job.status }}" = "success" ]; then
+          echo "✅ Build successful!"
+        else
+          echo "❌ Build failed!"
+        fi

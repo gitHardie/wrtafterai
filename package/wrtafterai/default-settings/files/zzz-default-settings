@@ -1,0 +1,27 @@
+#!/bin/sh
+# WrtAfterAI 首启默认配置（由 tools/gen-config.sh 生成，勿手改）
+
+uci -q batch <<-UCIEOF
+	set system.@system[0].hostname='wrtafterai'
+	set system.@system[0].timezone='CST-8'
+	set system.@system[0].zonename='Asia/Shanghai'
+	delete system.ntp.server
+	add_list system.ntp.server='ntp1.aliyun.com'
+	add_list system.ntp.server='ntp.tencent.com'
+	add_list system.ntp.server='ntp.ntsc.ac.cn'
+	add_list system.ntp.server='time.apple.com'
+UCIEOF
+uci commit system
+
+uci -q batch <<-UCIEOF
+	set luci.main.mediaurlbase='/luci-static/glass'
+UCIEOF
+uci commit luci
+
+uci -q batch <<-UCIEOF
+	set dropbear.@dropbear[0].Interface='lan'
+UCIEOF
+uci commit dropbear
+
+logger -t wrtafterai "WrtAfterAI initialized (ImmortalWrt base, apk native)"
+exit 0

@@ -1,0 +1,40 @@
+{
+	"links": [
+		{
+			"name": "OpenClash",
+			"url": "/cgi-bin/luci/admin/services/openclash",
+			"icon": "🌐",
+			"external": false
+		},
+		{
+			"name": "Docker",
+			"url": "/cgi-bin/luci/admin/docker/containers",
+			"icon": "🐳",
+			"external": false
+		},
+		{
+			"name": "Netdata",
+			"url": "/cgi-bin/luci/admin/services/netdata",
+			"icon": "📊",
+			"external": false
+		},
+		{
+			"name": "VPN",
+			"url": "/cgi-bin/luci/admin/services/softethervpn",
+			"icon": "🔒",
+			"external": false
+		},
+		{
+			"name": "System",
+			"url": "/cgi-bin/luci/admin/system/system",
+			"icon": "⚙️",
+			"external": false
+		},
+		{
+			"name": "Network",
+			"url": "/cgi-bin/luci/admin/network/network",
+			"icon": "📡",
+			"external": false
+		}
+	]
+}
