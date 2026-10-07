@@ -87,6 +87,11 @@ CONFIG_PACKAGE_luci-app-vlmcsd=y
 CONFIG_PACKAGE_luci-theme-glass=y
 CONFIG_PACKAGE_luci-compat=y
 
+# ---------- MCP 智能体接入（wrtafterai-mcp，跑在路由器本体） ----------
+CONFIG_PACKAGE_wrtafterai-mcp=y
+CONFIG_PACKAGE_cloudflared=y
+CONFIG_PACKAGE_nlbwmon=y
+
 # ---------- 基础网络工具 ----------
 CONFIG_PACKAGE_ip-full=y
 CONFIG_PACKAGE_ipv6helper=y
