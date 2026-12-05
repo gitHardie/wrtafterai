@@ -57,3 +57,12 @@ msgstr "反馈问题"
 
 msgid "Official Website"
 msgstr "官方网站"
+
+msgid "Hostname"
+msgstr "主机名"
+
+msgid "Target"
+msgstr "目标平台"
+
+msgid "From AfterAI"
+msgstr "来自 AfterAI"

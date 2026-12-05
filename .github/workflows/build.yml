@@ -78,12 +78,10 @@ jobs:
       run: |
         cd openwrt
         [ -f $GITHUB_WORKSPACE/$FEEDS_CONF ] && cp $GITHUB_WORKSPACE/$FEEDS_CONF feeds.conf.default
-        chmod +x $GITHUB_WORKSPACE/scripts/update-feeds.sh
-        cp $GITHUB_WORKSPACE/scripts/update-feeds.sh .
-        bash update-feeds.sh || {
-          ./scripts/feeds update -a
-          ./scripts/feeds install -a
-        }
+        # 自有包（About 页 + 首启配置）必须挂进构建树，否则 make defconfig 会静默丢弃
+        echo "src-link wrtafterai_local $GITHUB_WORKSPACE/package/wrtafterai" >> feeds.conf.default
+        ./scripts/feeds update -a
+        ./scripts/feeds install -a
 
     - name: Custom Configuration
       run: |
@@ -91,6 +89,12 @@ jobs:
         [ -f $GITHUB_WORKSPACE/$CONFIG_FILE ] && cp $GITHUB_WORKSPACE/$CONFIG_FILE .config
         [ -f $GITHUB_WORKSPACE/$DIY_P1_SH ] && chmod +x $GITHUB_WORKSPACE/$DIY_P1_SH && bash $GITHUB_WORKSPACE/$DIY_P1_SH
         make defconfig
+        # 关键包存在性校验：defconfig 静默丢弃依赖缺失的包，必须显式拦截
+        # 与 scripts/build-local.sh 步骤 4/7 保持一致（含自研主题，防止被静默丢弃）
+        for pkg in luci-app-wrtafterai luci-theme-wrtafterai wrtafterai-settings tailscale luci-app-tailscale-community wrtafterai-mcp; do
+          grep -q "CONFIG_PACKAGE_${pkg}=y" .config || { echo "❌ 关键包缺失: $pkg"; exit 1; }
+          echo "✅ 关键包就位: $pkg"
+        done
         make download -j8
         [ -f $GITHUB_WORKSPACE/$DIY_P2_SH ] && chmod +x $GITHUB_WORKSPACE/$DIY_P2_SH && bash $GITHUB_WORKSPACE/$DIY_P2_SH
         mkdir -p files/etc/config files/etc/uci-defaults files/www/luci-static
@@ -150,7 +154,7 @@ jobs:
           1. 解压 img.gz
           2. dd / balenaEtcher 写入硬盘或 U 盘
           3. 默认管理地址: http://192.168.31.100
-          4. 默认密码: password（首次登录后请立即修改）
+          4. 默认密码为空（首次登录后请立即在「系统 → 管理权」设置 root 密码）
 
           ---
           [Project Homepage](https://wrt.afterai.tech) | wrtafterai, based on ImmortalWrt (OpenWrt)

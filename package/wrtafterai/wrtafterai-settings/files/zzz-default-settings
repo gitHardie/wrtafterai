@@ -14,7 +14,7 @@ UCIEOF
 uci commit system
 
 uci -q batch <<-UCIEOF
-	set luci.main.mediaurlbase='/luci-static/glass'
+	set luci.main.mediaurlbase='/luci-static/wrtafterai'
 UCIEOF
 uci commit luci
 
@@ -22,6 +22,15 @@ uci -q batch <<-UCIEOF
 	set dropbear.@dropbear[0].Interface='lan'
 UCIEOF
 uci commit dropbear
+
+# Tailscale 远程访问默认配置
+# enabled 默认关闭：首次需在 LuCI（服务 → Tailscale）登录后启用
+# 防火墙/NAT/出口配置由 luci-app-tailscale-community 的 setup_firewall 在 UI 操作时生成
+uci -q batch <<-UCIEOF
+	set tailscale.@settings[0].fw_mode='nftables'
+	set tailscale.@settings[0].accept_dns='0'
+UCIEOF
+uci commit tailscale
 
 logger -t wrtafterai "WrtAfterAI initialized (ImmortalWrt base, apk native)"
 exit 0

@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WrtAfterAI — AI. 然后呢？</title>
+<meta name="description" content="WrtAfterAI：基于 ImmortalWrt 25.12 的 x86/64 智能路由器固件。独立 LuCI 主题、内容 Hub、MCP 智能体接入、Tailscale 远程访问。">
+<style>
+:root{
+  --ink:#0B0E14; --paper:#F5F7FA; --ember:#FF7A29; --cyan:#2DD4FF;
+  --bg:var(--ink); --surface:#111823; --surface2:#182231; --surface3:#1E2A3B;
+  --text:var(--paper); --muted:#93A1B5; --border:#27344A;
+  --code:#0E1520; --radius:14px; --maxw:1120px;
+}
+html[data-theme="light"]{
+  --bg:var(--paper); --surface:#FFFFFF; --surface2:#EEF2F7; --surface3:#E3EAF2;
+  --text:#141A24; --muted:#5A687D; --border:#D6DEE9; --code:#F0F4F9;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  line-height:1.65;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px}
+code,.mono{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+
+/* ---- nav ---- */
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);
+  backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+.nav{display:flex;align-items:center;gap:24px;height:62px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.02em;font-size:16px}
+.mark{width:22px;height:22px;border-radius:6px;background:linear-gradient(135deg,var(--ember),#FFB26B);
+  position:relative;flex:none}
+.mark::after{content:"";position:absolute;inset:6px 6px auto auto;width:5px;height:5px;
+  border-radius:50%;background:var(--cyan)}
+.nav .links{display:flex;gap:20px;margin-left:auto;font-size:14px;color:var(--muted)}
+.nav .links a:hover{color:var(--text)}
+.theme-btn{border:1px solid var(--border);background:var(--surface2);color:var(--text);
+  border-radius:8px;padding:6px 11px;font-size:13px;cursor:pointer;white-space:nowrap}
+.theme-btn:hover{border-color:var(--ember)}
+
+/* ---- hero ---- */
+.hero{padding:76px 0 56px;display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--cyan);border:1px solid var(--border);
+  background:var(--surface);padding:6px 12px;border-radius:999px}
+h1{font-size:clamp(38px,5.4vw,62px);line-height:1.08;margin:22px 0 16px;letter-spacing:-.02em}
+h1 .accent{color:var(--ember)}
+.slogan{font-size:19px;color:var(--muted);margin:0 0 26px}
+.lead{font-size:15px;color:var(--muted);max-width:520px;margin:0 0 30px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:10px;
+  font-size:14px;font-weight:600;border:1px solid var(--border);cursor:pointer;background:var(--surface)}
+.btn.primary{background:var(--ember);border-color:var(--ember);color:#1A1206}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn:hover{border-color:var(--cyan)}
+.btn.ghost{background:transparent}
+
+.term{background:var(--code);border:1px solid var(--border);border-radius:var(--radius);
+  overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.28)}
+.term .bar{display:flex;align-items:center;gap:7px;padding:12px 14px;border-bottom:1px solid var(--border);
+  background:var(--surface)}
+.term .dot{width:9px;height:9px;border-radius:50%;background:var(--border)}
+.term .dot.a{background:var(--ember)} .term .dot.b{background:var(--cyan)}
+.term .ttl{margin-left:8px;font-size:12px;color:var(--muted)}
+.term pre{margin:0;padding:18px 16px;font-size:12.5px;line-height:1.9;color:var(--muted);overflow-x:auto}
+.term .k{color:var(--cyan)} .term .v{color:var(--text)} .term .c{color:var(--ember)}
+
+/* ---- section ---- */
+section{padding:52px 0;border-top:1px solid var(--border)}
+.sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:26px;flex-wrap:wrap}
+.sec-head h2{font-size:25px;margin:0;letter-spacing:-.01em}
+.sec-head .hint{font-size:13px;color:var(--muted)}
+.grid{display:grid;gap:16px}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g2{grid-template-columns:repeat(2,1fr)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px}
+.card h3{margin:0 0 8px;font-size:16px}
+.card p{margin:0;font-size:13.5px;color:var(--muted)}
+.card .tag{display:inline-block;font-size:11px;color:var(--cyan);border:1px solid var(--border);
+  border-radius:999px;padding:2px 9px;margin-bottom:12px;background:var(--surface2)}
+
+/* ---- download ---- */
+.dl{display:grid;grid-template-columns:1fr auto;gap:20px;align-items:center}
+.dl .fname{font-size:14px;color:var(--text);word-break:break-all;margin-bottom:6px}
+.dl .meta{font-size:12.5px;color:var(--muted)}
+.badge{font-size:11px;padding:3px 9px;border-radius:999px;border:1px solid var(--border);
+  color:var(--muted);background:var(--surface2);white-space:nowrap}
+.badge.live{color:var(--ember);border-color:color-mix(in srgb,var(--ember) 45%,var(--border))}
+.rel-list{margin-top:18px;display:grid;gap:10px}
+.rel-item{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--surface2);
+  border:1px solid var(--border);border-radius:10px;font-size:13px;flex-wrap:wrap}
+.rel-item a{color:var(--cyan)}
+.rel-item .size{color:var(--muted);font-size:12px}
+.note{font-size:12.5px;color:var(--muted);margin-top:14px}
+
+/* ---- table ---- */
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--border)}
+th{color:var(--muted);font-weight:500;font-size:12px;letter-spacing:.04em}
+td:first-child{color:var(--muted);width:210px}
+td code{color:var(--cyan);font-size:12.5px}
+.copy{border:1px solid var(--border);background:transparent;color:var(--muted);border-radius:6px;
+  padding:2px 8px;font-size:11px;cursor:pointer;margin-left:8px}
+.copy:hover{color:var(--ember);border-color:var(--ember)}
+
+/* ---- docs ---- */
+.doc-links{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:18px}
+.doc-links a{padding:12px 14px;background:var(--surface2);border:1px solid var(--border);
+  border-radius:10px;font-size:13.5px;display:flex;justify-content:space-between;gap:10px}
+.doc-links a:hover{border-color:var(--cyan)}
+.doc-links span{color:var(--muted);font-size:12px}
+
+footer{border-top:1px solid var(--border);padding:34px 0 46px;color:var(--muted);font-size:13px}
+.frow{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.frow a:hover{color:var(--ember)}
+.vision{color:var(--text);font-size:14px;letter-spacing:.02em}
+
+@media(max-width:900px){
+  .hero{grid-template-columns:1fr;gap:32px;padding:52px 0 36px}
+  .g3{grid-template-columns:1fr} .g2{grid-template-columns:1fr}
+  .nav .links{display:none} .doc-links{grid-template-columns:1fr}
+  .dl{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a href="#top" class="brand"><span class="mark"></span>WrtAfterAI</a>
+    <nav class="links">
+      <a href="#download">下载</a><a href="#features">能力</a>
+      <a href="#defaults">默认配置</a><a href="./docs/">设计文档</a>
+      <a href="https://github.com/gitHardie/wrtafterai" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+    <button class="theme-btn" id="themeBtn" type="button">切换明暗</button>
+  </div>
+</header>
+
+<main id="top">
+  <div class="wrap hero">
+    <div>
+      <span class="eyebrow">ImmortalWrt 25.12 · x86/64 · apk 原生</span>
+      <h1>AI. <span class="accent">然后呢？</span></h1>
+      <p class="slogan">AI 之后，先让网络有个可靠的家。</p>
+      <p class="lead">WrtAfterAI 是一套开箱即用的 x86/64 路由器固件：独立设计的 LuCI 主题、统一内容 Hub、可被本地 Agent 调用的 MCP 管理接口，以及 Tailscale 远程访问。所有设计定义都落在仓库里，可复现、可审计。</p>
+      <div class="cta">
+        <a class="btn primary" href="#download">获取固件 <span aria-hidden="true">→</span></a>
+        <a class="btn ghost" href="./docs/">阅读设计文档</a>
+      </div>
+    </div>
+    <div class="term">
+      <div class="bar"><span class="dot a"></span><span class="dot b"></span><span class="dot"></span>
+        <span class="ttl">wrtafterai · first boot</span></div>
+<pre><span class="c"># 上电后无需串口，直接访问</span>
+<span class="k">管理地址</span>  <span class="v">http://192.168.31.100</span>
+<span class="k">主机名</span>    <span class="v">wrtafterai</span>
+<span class="k">root 密码</span> <span class="v">空（首次登录请立即设置）</span>
+<span class="k">默认主题</span>  <span class="v">luci-theme-wrtafterai</span>
+<span class="k">版本代号</span>  <span class="v">26Q4</span>
+
+<span class="c"># 本地 Agent 接入</span>
+<span class="k">MCP</span>       <span class="v">wrt.afterai:8443</span>
+<span class="k">密钥</span>       <span class="v">默认无，面板生成后仅显示一次</span>
+
+<span class="c"># 基线</span>
+<span class="k">Base</span>      <span class="v">ImmortalWrt openwrt-25.12</span>
+<span class="k">Pkg</span>       <span class="v">apk（opkg 已移除）</span></pre>
+    </div>
+  </div>
+
+  <section id="download">
+    <div class="wrap">
+      <div class="sec-head"><h2>固件下载</h2><span class="hint">x86/64 generic · squashfs + GRUB EFI</span></div>
+      <div class="card dl">
+        <div>
+          <div class="fname mono">wrtafterai-26q4-x86-64-generic-squashfs-combined-efi.img.gz</div>
+          <div class="meta">主镜像（UEFI 设备）。Legacy BIOS 请用 <code class="mono">...-combined.img.gz</code>（非 EFI）。</div>
+        </div>
+        <span class="badge" id="relBadge">读取 GitHub Releases</span>
+      </div>
+      <div class="rel-list" id="relList"></div>
+      <p class="note">下载后请核对 Release 附带的 <code class="mono">sha256sums.txt</code>。镜像文件名含季度代号（<code class="mono">26Q4</code>），同季度多次构建由 Release 的编译日期区分。写入方式：解压后用 dd 或 balenaEtcher 写盘；升级用 sysupgrade，排查起不来时先试「不保留配置」。</p>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="wrap">
+      <div class="sec-head"><h2>这套固件做了什么</h2><span class="hint">全部是设计定义，不是零散补丁</span></div>
+      <div class="grid g3">
+        <div class="card"><span class="tag">主题 · 0.3.1</span><h3>一套数据容器语法</h3>
+          <p>布局/内容/控件原语覆盖 LuCI 各类数据展示容器，未知结构加一个标记即可继承。明暗双主题、浮层不裁切、宽表自适应。</p></div>
+        <div class="card"><span class="tag">Hub · 四页面</span><h3>关于 / 工具 / 技能 / 更新</h3>
+          <p>四页共用同一模板与主题原语。内容以 GitHub 为主源、固件内 JSON 回退、浏览器缓存 6 小时，改内容无需重编固件。</p></div>
+        <div class="card"><span class="tag">MCP · 0.2.0</span><h3>让本地 Agent 管理路由器</h3>
+          <p>44 个工具（29 只读 / 15 受控写）。默认无密钥，生成后命名落库、即时生效、可复制、吊销即失效；写操作干跑 + 二次确认 + UCI 备份。</p></div>
+        <div class="card"><span class="tag">远程访问</span><h3>Tailscale 官方组合</h3>
+          <p>官方 tailscale + luci-app-tailscale-community，默认关闭；exit node 与 subnet router 由你在 LuCI 里配置。</p></div>
+        <div class="card"><span class="tag">可复现构建</span><h3>单一配置源</h3>
+          <p>默认 IP、主机名、版本代号、包清单统一在 <code class="mono">tools/wrtafterai.conf</code>；生成物可校验，关键包缺失直接让编译失败。</p></div>
+        <div class="card"><span class="tag">运维工具</span><h3>开箱即用的工具集</h3>
+          <p>硬盘与 SMART、网络诊断、日志检索等基础与增强工具齐备；SoftEtherVPN 不默认安装，仅保留按需安装能力。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="defaults">
+    <div class="wrap">
+      <div class="sec-head"><h2>默认配置速查</h2><span class="hint">改这些值 = 改产品定义，见设计文档 01</span></div>
+      <div class="card" style="padding:8px 14px">
+        <table>
+          <tbody>
+            <tr><td>默认管理地址</td><td><code>192.168.31.100</code><button class="copy" data-copy="192.168.31.100" type="button">复制</button></td></tr>
+            <tr><td>主机名</td><td><code>wrtafterai</code></td></tr>
+            <tr><td>root 密码</td><td>为空；首次登录请立即在「系统 → 管理权」设置</td></tr>
+            <tr><td>SSH</td><td>仅 LAN 侧监听，端口 22</td></tr>
+            <tr><td>默认主题</td><td><code>luci-theme-wrtafterai</code></td></tr>
+            <tr><td>版本代号</td><td><code>YYQn</code>（按编译季度自动算，进镜像文件名）</td></tr>
+            <tr><td>分区</td><td>kernel 256 MB / rootfs 4096 MB</td></tr>
+            <tr><td>包管理</td><td>apk 原生（25.12 起 opkg 已被上游移除）</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">安全提示：设置 root 密码前，不要把设备接入不可信网络，也不要把 SSH / LuCI 暴露到 WAN。</p>
+    </div>
+  </section>
+
+  <section id="docs">
+    <div class="wrap">
+      <div class="sec-head"><h2>设计文档</h2><span class="hint">7 篇 + 索引，与主仓 docs/ 同源</span></div>
+      <div class="card">
+        <p>回答「这个固件到底是什么、定义在哪里、怎么改、怎么发」：产品不可变基线、仓库架构与发布链路、构建系统、主题设计体系、Hub 内容、MCP 与 Skill、发布验收与维护。</p>
+        <div class="doc-links">
+          <a href="./docs/">单文件阅读版（含导航与搜索）<span>docs/index.html</span></a>
+          <a href="https://github.com/gitHardie/wrtafterai/tree/main/docs" target="_blank" rel="noopener">Markdown 源文件<span>GitHub</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap frow">
+    <div>
+      <div class="vision">Build the Future After AI.</div>
+      <div style="margin-top:6px">WrtAfterAI · 基于 ImmortalWrt（OpenWrt）· GPLv2</div>
+    </div>
+    <div style="display:flex;gap:18px;flex-wrap:wrap">
+      <a href="https://github.com/gitHardie/wrtafterai" target="_blank" rel="noopener">主仓</a>
+      <a href="https://github.com/gitHardie/wrtafterai-package" target="_blank" rel="noopener">插件仓</a>
+      <a href="https://github.com/gitHardie/wrtafterai/releases" target="_blank" rel="noopener">Releases</a>
+      <a href="./docs/">文档</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var root=document.documentElement, btn=document.getElementById('themeBtn');
+  var saved=null; try{saved=localStorage.getItem('wa-site-theme');}catch(e){}
+  root.setAttribute('data-theme', saved==='light'?'light':'dark');
+  btn.addEventListener('click',function(){
+    var next=root.getAttribute('data-theme')==='dark'?'light':'dark';
+    root.setAttribute('data-theme',next);
+    try{localStorage.setItem('wa-site-theme',next);}catch(e){}
+  });
+
+  document.querySelectorAll('.copy').forEach(function(b){
+    b.addEventListener('click',function(){
+      var t=b.getAttribute('data-copy');
+      function done(){var o=b.textContent;b.textContent='已复制';setTimeout(function(){b.textContent=o;},1400);}
+      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,function(){});}
+      else{done();}
+    });
+  });
+
+  var list=document.getElementById('relList'), badge=document.getElementById('relBadge');
+  var fallback='<div class="rel-item"><span>Release 列表暂不可用（仓库公开并首次发布后自动出现）。</span>'
+    +'<a href="https://github.com/gitHardie/wrtafterai/releases" target="_blank" rel="noopener">前往 GitHub Releases →</a></div>';
+  var ctrl=new AbortController(), timer=setTimeout(function(){ctrl.abort();},6000);
+  fetch('https://api.github.com/repos/gitHardie/wrtafterai/releases?per_page=5',{signal:ctrl.signal})
+    .then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json();})
+    .then(function(rels){
+      clearTimeout(timer);
+      if(!Array.isArray(rels)||!rels.length){list.innerHTML=fallback;badge.textContent='尚无 Release';return;}
+      badge.textContent='最新 '+rels[0].tag_name; badge.className='badge live';
+      list.innerHTML=rels.map(function(rel){
+        var assets=(rel.assets||[]).filter(function(a){return /\.img\.gz$/.test(a.name);});
+        var names=assets.length?assets.slice(0,4).map(function(a){
+          return '<div class="rel-item"><span class="mono">'+esc(a.name)+'</span>'
+            +'<span class="size">'+fmt(a.size)+'</span>'
+            +'<a href="'+esc(a.browser_download_url)+'" target="_blank" rel="noopener">下载 →</a></div>';
+        }).join(''):'';
+        return '<div class="rel-item" style="background:transparent;border:0;padding:4px 0">'
+          +'<strong>'+esc(rel.tag_name)+'</strong><span class="size">'+esc((rel.published_at||'').slice(0,10))+'</span>'
+          +'<a href="'+esc(rel.html_url)+'" target="_blank" rel="noopener">Release 页面 →</a></div>'+names;
+      }).join('');
+    })
+    .catch(function(){clearTimeout(timer);list.innerHTML=fallback;badge.textContent='以 GitHub 为准';});
+
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function fmt(n){n=Number(n)||0;return n>1048576?(n/1048576).toFixed(1)+' MB':(n/1024).toFixed(0)+' KB';}
+})();
+</script>
+</body>
+</html>

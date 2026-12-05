@@ -1,0 +1,33 @@
+{
+	"items": [
+		{
+			"category": "网络底座",
+			"desc": "ImmortalWrt 25.12、原生 apk、IPv6、防火墙与完整网络配置。",
+			"status": "基础"
+		},
+		{
+			"category": "远程访问",
+			"desc": "Tailscale 出口节点与子网路由，外网也能像在家里一样上网。",
+			"status": "预装",
+			"url": "/cgi-bin/luci/admin/services/tailscale",
+			"action": "打开设置"
+		},
+		{
+			"category": "AI 控制面",
+			"desc": "MCP 44 工具，只读与读写分级；写操作干跑、二次确认、自动备份、全程审计。",
+			"status": "核心",
+			"url": "/cgi-bin/luci/admin/system/admin/mcp",
+			"action": "配置授权"
+		},
+		{
+			"category": "运维工具箱",
+			"desc": "磁盘、SMART、分区与文件系统、网络诊断、流量与日志分析。",
+			"status": "预装"
+		},
+		{
+			"category": "扩展能力",
+			"desc": "Docker、Netdata 与可选插件生态，按需安装，不把默认镜像塞满。",
+			"status": "按需"
+		}
+	]
+}

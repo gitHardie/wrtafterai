@@ -5,7 +5,7 @@
 # 生成:
 #   1. .config.seed
 #   2. files/etc/banner
-#   3. package/wrtafterai/default-settings/files/zzz-default-settings
+#   3. package/wrtafterai/wrtafterai-settings/files/zzz-default-settings
 #
 # 用法:
 #   bash tools/gen-config.sh            # 写入仓库（就地更新）
@@ -29,9 +29,37 @@ for var in DIST_NAME DISPLAY_NAME GITHUB_USER BASE_BRANCH LAN_IP HOSTNAME DOMAIN
     [ -n "${!var:-}" ] || { echo "错误: $var 未配置 ($CONF)"; exit 1; }
 done
 
+# ---- 版本代号：YYQn（按编译日期自动算季度，如 2026-12 → 26Q4）----
+# write/check 用同一算法，保证 CI 漂移检查与本地生成一致
+calc_version_tag() {
+    if [ "${VERSION_TAG_MODE:-auto}" = "manual" ] && [ -n "${VERSION_TAG_OVERRIDE:-}" ]; then
+        printf '%s' "$VERSION_TAG_OVERRIDE"
+    else
+        local yy quarter
+        yy=$(date +%y)
+        quarter=$(( ($(date +%m) - 1) / 3 + 1 ))
+        printf '%sQ%s' "$yy" "$quarter"
+    fi
+}
+VERSION_TAG=$(calc_version_tag)
+
+# ---- 包清单展开（变量在 wrtafterai.conf 中维护）----
+pkg_lines() {
+    local p
+    for p in $1; do
+        printf 'CONFIG_PACKAGE_%s=y\n' "$p"
+    done
+}
+FEED_PLUGIN_BLOCK=$(pkg_lines "${FEED_PLUGINS:-}")
+DISK_TOOL_BLOCK=$(pkg_lines "${DISK_TOOLS:-}")
+NET_TOOL_BLOCK=$(pkg_lines "${NET_TOOLS:-}")
+LOG_TOOL_BLOCK=$(pkg_lines "${LOG_TOOLS:-}")
+BASE_NET_TOOL_BLOCK=$(pkg_lines "${BASE_NET_TOOLS:-}")
+THEME_BLOCK=$(pkg_lines "${THEMES:-}")
+
 SEED="$REPO_ROOT/.config.seed"
 BANNER="$REPO_ROOT/files/etc/banner"
-ZZZ="$REPO_ROOT/package/wrtafterai/default-settings/files/zzz-default-settings"
+ZZZ="$REPO_ROOT/package/wrtafterai/wrtafterai-settings/files/zzz-default-settings"
 
 # ---------- 生成 .config.seed ----------
 read -r -d '' SEED_TMPL <<EOF || true
@@ -59,13 +87,24 @@ CONFIG_GRUB_TITLE="${DISPLAY_NAME}"
 CONFIG_GRUB_BOOTOPTS="quiet"
 
 # ---------- 初始化与发行版信息 ----------
+# 注意：ImmortalWrt 25.12 中这些符号有依赖链 IMAGEOPT → PREINITOPT/VERSIONOPT，
+# 必须全部开启，否则 make defconfig 会静默丢弃，导致仍显示 ImmortalWrt 默认值
+CONFIG_IMAGEOPT=y
+CONFIG_PREINITOPT=y
 CONFIG_TARGET_PREINIT_IP="${LAN_IP}"
+CONFIG_VERSIONOPT=y
 CONFIG_VERSION_DIST="${DIST_NAME}"
 CONFIG_VERSION_MANUFACTURER="${MANUFACTURER}"
 CONFIG_VERSION_PRODUCT="${DISPLAY_NAME}"
-CONFIG_VERSION_HOME="https://${DOMAIN}"
+CONFIG_VERSION_HOME_URL="https://${DOMAIN}"
 CONFIG_VERSION_REPO="${VERSION_REPO}"
 CONFIG_VERSION_BUG_URL="https://github.com/${GITHUB_USER}/${DIST_NAME}/issues"
+
+# ---------- 版本代号（进文件名，如 wrtafterai-26Q4-x86-64-...）----------
+# VERSION_NUMBER 填季度代号；关掉 revision 进文件名，只保留代号
+CONFIG_VERSION_NUMBER="${VERSION_TAG}"
+CONFIG_VERSION_FILENAMES=y
+CONFIG_VERSION_CODE_FILENAMES=n
 
 # ---------- 包管理（25.12 原生 apk） ----------
 CONFIG_USE_APK=y
@@ -73,18 +112,14 @@ CONFIG_USE_APK=y
 # ---------- WrtAfterAI 自有包 ----------
 CONFIG_PACKAGE_wrtafterai-settings=y
 CONFIG_PACKAGE_luci-app-wrtafterai=y
+CONFIG_PACKAGE_luci-i18n-wrtafterai-zh-cn=y
 
 # ---------- 插件（wrtafterai-package feed，与 SYNC_LIST 对应） ----------
-CONFIG_PACKAGE_docker=y
-CONFIG_PACKAGE_dockerd=y
-CONFIG_PACKAGE_luci-app-dockerman=y
-CONFIG_PACKAGE_luci-app-openclash=y
-CONFIG_PACKAGE_luci-app-netdata=y
-CONFIG_PACKAGE_luci-app-softethervpn=y
-CONFIG_PACKAGE_luci-app-vlmcsd=y
+# SoftEtherVPN 保留在 feed 供按需安装，不在默认固件中
+${FEED_PLUGIN_BLOCK}
 
 # ---------- 主题与兼容层 ----------
-CONFIG_PACKAGE_luci-theme-glass=y
+${THEME_BLOCK}
 CONFIG_PACKAGE_luci-compat=y
 
 # ---------- MCP 智能体接入（wrtafterai-mcp，跑在路由器本体） ----------
@@ -92,11 +127,23 @@ CONFIG_PACKAGE_wrtafterai-mcp=y
 CONFIG_PACKAGE_cloudflared=y
 CONFIG_PACKAGE_nlbwmon=y
 
-# ---------- 基础网络工具 ----------
-CONFIG_PACKAGE_ip-full=y
-CONFIG_PACKAGE_ipv6helper=y
-CONFIG_PACKAGE_ddns-scripts=y
-CONFIG_PACKAGE_ddns-scripts-aliyun=y
+# ---------- 远程访问（Tailscale exit node + subnet router） ----------
+# 用 ImmortalWrt 官方 tailscale + 官方 luci-app-tailscale-community（无文件冲突）
+# 不用 kenzok8 版 luci-app-tailscale：它自带 config/init.d 会与官方包冲突
+CONFIG_PACKAGE_tailscale=y
+CONFIG_PACKAGE_luci-app-tailscale-community=y
+
+# ---------- 硬盘管理工具 ----------
+${DISK_TOOL_BLOCK}
+
+# ---------- 网络工具（基础 + 增强） ----------
+${NET_TOOL_BLOCK}
+
+# ---------- 日志与系统工具 ----------
+${LOG_TOOL_BLOCK}
+
+# ---------- 上游基础网络能力 ----------
+${BASE_NET_TOOL_BLOCK}
 EOF
 
 # ---------- 生成 banner ----------
@@ -135,6 +182,15 @@ uci -q batch <<-UCIEOF
 	set dropbear.@dropbear[0].Interface='lan'
 UCIEOF
 uci commit dropbear
+
+# Tailscale 远程访问默认配置
+# enabled 默认关闭：首次需在 LuCI（服务 → Tailscale）登录后启用
+# 防火墙/NAT/出口配置由 luci-app-tailscale-community 的 setup_firewall 在 UI 操作时生成
+uci -q batch <<-UCIEOF
+	set tailscale.@settings[0].fw_mode='nftables'
+	set tailscale.@settings[0].accept_dns='${TS_ACCEPT_DNS}'
+UCIEOF
+uci commit tailscale
 
 logger -t ${DIST_NAME} "${DISPLAY_NAME} initialized (ImmortalWrt base, apk native)"
 exit 0

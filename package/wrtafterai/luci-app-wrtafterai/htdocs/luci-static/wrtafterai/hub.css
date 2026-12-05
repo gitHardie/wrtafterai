@@ -1,0 +1,41 @@
+/* WrtAfterAI Hub - a thin page layer built entirely from the theme primitives.
+   Palette, spacing, radius and typography come from cascade.css tokens;
+   this file only wires the page's data into those primitives. */
+
+.wa-hub { min-width: 0; }
+.wa-hub > h2:first-child { margin: 0 0 var(--wa-gap); }
+
+.wa-hub-hero { gap: var(--wa-gap-lg); padding-bottom: var(--wa-gap-lg); }
+.wa-hub-logo img { width: 56px; height: 56px; }
+.wa-hub-title-line h1 { margin: 0; }
+.wa-hub-hero-main { min-width: 0; flex: 1; }
+.wa-hub-slogan { margin: 4px 0 var(--wa-gap-sm); color: var(--wa-muted); font-size: 12px; }
+
+.wa-hub-page-head { margin: 0 0 var(--wa-gap); }
+.wa-hub-page-head h2 { margin: 0 0 2px; font-size: 17px; font-weight: 500; }
+.wa-hub-page-head p { margin: 0; color: var(--wa-muted); font-size: 12px; }
+
+.wa-hub-lead { margin: 0 0 var(--wa-gap); padding: 11px 13px; }
+.wa-hub-lead p { margin: 0; font-size: 12px; line-height: 1.7; }
+
+.wa-hub-statusbar { margin: 0 0 var(--wa-gap-lg); }
+.wa-hub-statusbar .wa-metric-value { font-size: 13px; overflow-wrap: anywhere; }
+
+.wa-hub-section { margin: 0 0 var(--wa-gap); }
+.wa-hub-section > h3 { margin: 0 0 var(--wa-gap); padding: 0 0 var(--wa-gap-sm); border-bottom: 1px solid var(--wa-border); font-size: 14px; font-weight: 500; }
+
+.wa-hub-maintain-grid { gap: var(--wa-gap); }
+.wa-hub-maintain h4 { margin: 4px 0 5px; font-size: 13px; font-weight: 500; }
+.wa-hub-maintain p { margin: 0; color: var(--wa-muted); font-size: 12px; line-height: 1.6; }
+
+.wa-hub-link-card { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; padding: 10px; border: 1px solid var(--wa-border); border-radius: var(--wa-radius-sm); background: var(--wa-surface-2); color: var(--wa-text); text-decoration: none; }
+.wa-hub-link-card:hover { border-color: var(--wa-accent); text-decoration: none; }
+.wa-hub-link-card > span { color: var(--wa-accent); font-family: var(--wa-mono); font-size: 11px; }
+.wa-hub-link-card > strong { font-size: 12px; font-weight: 500; }
+
+.wa-hub-cta { min-height: 26px; padding: 3px 9px; font-size: 11px; text-decoration: none; }
+.wa-hub-reco-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--wa-gap); margin-top: var(--wa-gap-sm); }
+.wa-hub-source { color: var(--wa-muted); font-size: 10px; }
+.wa-hub-tags { margin-top: var(--wa-gap-sm); }
+
+.wa-hub-footer { margin-top: var(--wa-gap-lg); color: var(--wa-muted); font-size: 10px; text-align: center; }

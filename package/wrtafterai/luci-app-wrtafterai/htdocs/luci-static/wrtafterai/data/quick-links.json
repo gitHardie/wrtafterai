@@ -1,40 +1,11 @@
 {
 	"links": [
-		{
-			"name": "OpenClash",
-			"url": "/cgi-bin/luci/admin/services/openclash",
-			"icon": "🌐",
-			"external": false
-		},
-		{
-			"name": "Docker",
-			"url": "/cgi-bin/luci/admin/docker/containers",
-			"icon": "🐳",
-			"external": false
-		},
-		{
-			"name": "Netdata",
-			"url": "/cgi-bin/luci/admin/services/netdata",
-			"icon": "📊",
-			"external": false
-		},
-		{
-			"name": "VPN",
-			"url": "/cgi-bin/luci/admin/services/softethervpn",
-			"icon": "🔒",
-			"external": false
-		},
-		{
-			"name": "System",
-			"url": "/cgi-bin/luci/admin/system/system",
-			"icon": "⚙️",
-			"external": false
-		},
-		{
-			"name": "Network",
-			"url": "/cgi-bin/luci/admin/network/network",
-			"icon": "📡",
-			"external": false
-		}
+		{ "name": "MCP 授权", "url": "/cgi-bin/luci/admin/system/admin/mcp", "icon": "AI", "external": false },
+		{ "name": "Tailscale", "url": "/cgi-bin/luci/admin/services/tailscale", "icon": "TS", "external": false },
+		{ "name": "Docker", "url": "/cgi-bin/luci/admin/docker/containers", "icon": "DK", "external": false },
+		{ "name": "Netdata", "url": "/cgi-bin/luci/admin/services/netdata", "icon": "ND", "external": false },
+		{ "name": "Disk Man", "url": "/cgi-bin/luci/admin/system/diskman/disks", "icon": "HD", "external": false },
+		{ "name": "System", "url": "/cgi-bin/luci/admin/system/system", "icon": "SY", "external": false },
+		{ "name": "Network", "url": "/cgi-bin/luci/admin/network/network", "icon": "NW", "external": false }
 	]
 }
