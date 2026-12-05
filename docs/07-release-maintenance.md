@@ -19,17 +19,17 @@
 
 ## 3. GitHub 推送流程（当前最需要执行的一步）
 
-现状：两仓改动**全部未提交**（主仓 29 项、package 仓 31 项，明细见 `02`）。由于 CI 用 `src-git` 拉 `wrtafterai-package`，**未推送 = CI 固件仍是旧主题 / 旧 MCP / 旧 Hub**。
+现状：改动已本地提交（主仓 `9eb4804` 45 文件、package 仓 `7c3ce9c` 62 文件），**两仓均 `ahead 1`、未推送**。由于 CI 用 `src-git` 拉 `wrtafterai-package`，**未推送 = CI 固件仍是旧主题 / 旧 MCP / 旧 Hub**。
 
 稳定后按此顺序：
 
-1. 在 `wrtafterai-package` 提交并推送：主题 0.3.1、MCP 0.2.0 + Skill、Glass 菜单 `depends.uci`、README/SYNC_LIST/审计脚本
-2. 在 `wrtafterai` 提交并推送：`.config.seed`、README、`tools/`、`scripts/`、DIY、Hub 全部新文件、`wrtafterai-settings`、`docs/`
+1. 推送 `wrtafterai-package`（CI 用 `src-git` 拉它）：`git push origin main`
+2. 推送 `wrtafterai`：`git push origin main`
 3. 手动触发一次 `build.yml`（clean build）验证 CI 产物与本地一致
-4. 修掉 P0 后再允许 `sync.yml` 自动运行
-5. 建立 `wrt.afterai.tech` 的 GitHub Pages 站点（下载页 + 文档 + Release 同步）
+4. 修掉 P0 后再允许 `sync.yml` 自动运行（本轮已修，见第 7 节）
+5. 建立 `wrt.afterai.tech` 的 GitHub Pages 站点（骨架已建，见 `02` 第 6 节的启用步骤）
 
-> 提交前跑一遍：`gen-config.sh --check`、CSS/JS/ucode/JSON 静态检查、`build-local.sh --clean` 完整编译、rootfs 逐字节比对。
+> 推送是不可逆的公开动作，本轮不执行。提交前已跑：`gen-config.sh --check`、CSS/JS/ucode/JSON 静态检查、`build-local.sh --clean` 完整编译、rootfs 逐字节比对、真实 `feeds update` 拉取验证。
 
 ## 4. 长期维护节奏
 
@@ -65,7 +65,7 @@
 | 级别 | 项 | 状态 | 影响 / 下一步 |
 | --- | --- | --- | --- |
 | ~~P0~~ | `sync.yml` 的 Prune 步骤 `KEEP` 未生效，会 `rm -rf` 不在 `SYNC_LIST` 的自研包目录 | ✅ **已修复** | 改为 `MANAGED` 白名单机制，`sync.yml` 与 `sync-from-upstream.sh` 一致；只读模拟验证自研包安全 |
-| **P0** | CI 用 `src-git` 拉 package 仓，**两仓改动全部未推送** | ⬜ **待执行（本轮未推）** | CI 固件仍是旧主题 / 旧 MCP / 旧 Hub。按第 3 节顺序提交推送并跑一次 CI 验证；推送属外部动作，需用户确认 |
+| ~~P0~~ | CI 用 `src-git` 拉 package 仓，~~两仓改动全部未推送~~ | 🔶 **已本地提交，待推送** | 主仓 `9eb4804`、package 仓 `7c3ce9c`，均 `ahead 1`。CI 固件仍是旧主题 / 旧 MCP / 旧 Hub；按第 3 节顺序推送并跑一次 CI 验证。推送属外部动作，需用户确认 |
 | ~~P1~~ | `LAN_IP` 在 `diy-part2.sh` 硬编码，未从 conf 读取 | ✅ **已修复** | 收敛为 `wrtafterai.conf` 单一源，注入失败即中止编译 |
 | ~~P1~~ | README「密码为空」vs `build.yml` Release body「默认密码: password」 | ✅ **已修复** | 统一为「密码为空，首次登录立即设置」 |
 | ~~P1~~ | `build.yml` 关键包校验缺 `luci-theme-wrtafterai` | ✅ **已修复** | 补齐为 6 项，与 `build-local.sh` 一致 |
