@@ -111,7 +111,13 @@ LuCI 的 `.ut` 模板在**浏览器请求时**才由 ucode 编译，固件编译
 
 > ⚠️ **覆盖层必须比镜像，不能比 `staging_dir/target-*/root-x86`**。
 > `include/image.mk:423` 的 `$(call prepare_rootfs,$(mkfs_cur_target_dir),$(TOPDIR)/files)` 说明 `files/` 是在 **mkfs 生成镜像阶段**才注入的；`staging_dir/root-x86` 只含 apk 安装内容，比它会得到「14/14 缺失」的假阴性。
-> 正确做法：`gzip -dc <squashfs-rootfs.img.gz> > /tmp/rootfs.img` → `unsquashfs -q -f -d /tmp/x /tmp/rootfs.img` → 逐一 `cmp` 与 `files/` 比对。
+> 正确做法：`gzip -dc <squashfs-rootfs.img.gz> > /tmp/rootfs.img` → `unsquashfs -q -f -d /tmp/x /tmp/rootfs.img` → 逐一 `cmp` 与 `files/` 比对。注意 `unsquashfs` 对设备节点等常返回退出码 2 但文件已完整解出，不要据此判失败。
+
+### 增量复验（2026-12-06 10:12，✅ 成功）
+
+`793d687` 去掉 `zzz-default-settings` 的 `mediaurlbase` 硬写后，跑 `build-local.sh --skip-download --skip-feeds`，**EXIT=0**，耗时 5 分钟，镜像 SHA256 `4cf81d4c727f1e3ae3a18682a260ae4074c2e1389c349c51c3b8b3004640220f`（131 MB）。日志：`~/WorkBuddy/.../.workbuddy/cache/build-20261206-incremental.log`。
+
+解包 squashfs 复核：首启脚本与源码**逐字节一致**、其中 `set luci.main.mediaurlbase` 出现 **0 次**；`30_luci-theme-wrtafterai` 仍在并注册 `luci.themes.WrtAfterAI`（`PKG_UPGRADE` 不覆盖）；覆盖层 14/14 一致；镜像内 `config_generate:166` 仍为 `192.168.31.100`；独立 Hub apk 仍为 0 个。出厂 `/etc/config/luci` 的 `mediaurlbase` 是上游 `bootstrap`，全新刷机时由主题包 uci-defaults 设为 `wrtafterai`。
 
 ## 6. 已知坑清单
 

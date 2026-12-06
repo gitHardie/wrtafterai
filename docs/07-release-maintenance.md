@@ -79,7 +79,7 @@
 | P2 | `luci-app-xunlei` 残留 | ⬜ **保留未删** | 已从 `SYNC_LIST` 移除但目录仍在 package 仓；修复后的 prune 会正确处理它。本轮按文件同步规则只做只读模拟，未删除 |
 | P2 | 主题 / MCP / Skill 版本号各自维护 | ⬜ **待办** | 发布前统一核对，必要时在 conf 中集中声明 |
 
-> 本轮（2026-12-05）已改 6 类；**2026-12-06 追加结构调整**：Hub 由独立包改为 `files/` 覆盖层内置（含 menu.d/ACL/ucode/静态资源）、`hub.js` 改为官网→GitHub raw→本地三级 JSON 加载、`gen-config.sh` 去掉两个包并重新生成三件套、两个构建脚本与 CI 增加 Hub 内置文件校验、官网与文档迁至 `gh-pages` 分支、`pages.yml` 删除、CI 改为每月 1/15 两次、README 精简、去掉 `zzz-default-settings` 的 `mediaurlbase` 硬写。**结构调整后的 `--clean` 完整编译已成功（EXIT=0，`c9e627e…`，14/14 覆盖层进镜像）**；随后 `793d687` 改动需增量复验。**未做**：git 推送、Pages 启用与 DNS、官网 JSON 跨域头实测。
+> 本轮（2026-12-05）已改 6 类；**2026-12-06 追加结构调整**：Hub 由独立包改为 `files/` 覆盖层内置（含 menu.d/ACL/ucode/静态资源）、`hub.js` 改为官网→GitHub raw→本地三级 JSON 加载、`gen-config.sh` 去掉两个包并重新生成三件套、两个构建脚本与 CI 增加 Hub 内置文件校验、官网与文档迁至 `gh-pages` 分支、`pages.yml` 删除、CI 改为每月 1/15 两次、README 精简、去掉 `zzz-default-settings` 的 `mediaurlbase` 硬写。**结构调整后的 `--clean` 完整编译（EXIT=0，`c9e627e…`，14/14 覆盖层进镜像）与 `793d687` 的增量复验（EXIT=0，`4cf81d4c…`）均已通过**，当前镜像为最终可测基线。**未做**：git 推送、Pages 启用与 DNS、官网 JSON 跨域头实测、实机刷机验收。
 
 ## 8. 文档维护约定
 
