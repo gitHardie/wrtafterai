@@ -68,7 +68,7 @@
 | 级别 | 项 | 状态 | 影响 / 下一步 |
 | --- | --- | --- | --- |
 | ~~P0~~ | `sync.yml` 的 Prune 步骤 `KEEP` 未生效，会 `rm -rf` 不在 `SYNC_LIST` 的自研包目录 | ✅ **已修复** | 改为 `MANAGED` 白名单机制，`sync.yml` 与 `sync-from-upstream.sh` 一致；只读模拟验证自研包安全 |
-| ~~P0~~ | CI 用 `src-git` 拉 package 仓，~~两仓改动全部未推送~~ | 🔶 **已本地提交，待推送** | 主仓 `793d687`（`main`，`ahead 6`）、package 仓 `7c3ce9c`（`ahead 1`）、`gh-pages` 分支均未推送。CI 固件仍是旧主题 / 旧 MCP / 旧 Hub；按第 3 节顺序推送并跑一次 CI 验证。推送属外部动作，需用户确认 |
+| ~~P0~~ | CI 用 `src-git` 拉 package 仓，~~两仓改动全部未推送~~ | 🔶 **已本地提交，待推送** | 主仓 `793d687`（`main`，`ahead 5`）、package 仓 `7c3ce9c`（`ahead 1`）、`gh-pages` 分支均未推送。CI 固件仍是旧主题 / 旧 MCP / 旧 Hub；按第 3 节顺序推送并跑一次 CI 验证。推送属外部动作，需用户确认 |
 | ~~P1~~ | `LAN_IP` 在 `diy-part2.sh` 硬编码，未从 conf 读取 | ✅ **已修复** | 收敛为 `wrtafterai.conf` 单一源，注入失败即中止编译 |
 | ~~P1~~ | README「密码为空」vs `build.yml` Release body「默认密码: password」 | ✅ **已修复** | 统一为「密码为空，首次登录立即设置」 |
 | ~~P1~~ | `build.yml` 关键包校验缺 `luci-theme-wrtafterai` | ✅ **已修复** | 补齐为 6 项，与 `build-local.sh` 一致 |
