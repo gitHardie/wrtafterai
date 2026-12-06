@@ -1,9 +1,10 @@
 name: WrtAfterAI Firmware Builder
 
 on:
-  # 每周一凌晨2点自动编译（UTC 周日18点 = 北京周一2点）
+  # 每月 1 / 15 日凌晨 2 点自动编译（UTC 前一日 18:00 = 北京当日/次日 2:00）
+  # 约每两周一次，日期固定便于记忆；GitHub Actions cron 不支持原生双周表达
   schedule:
-    - cron: '0 18 * * 0'
+    - cron: '0 18 1,15 * *'
   workflow_dispatch:
     inputs:
       clean_build:
