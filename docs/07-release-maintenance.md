@@ -1,0 +1,85 @@
+# 07 发布、验收与维护
+
+## 1. 版本规则
+
+| 项 | 规则 | 生成位置 |
+| --- | --- | --- |
+| `VERSION_NUMBER` | 季度代号 `YYQn`（如 `26Q4`），按编译日期自动算 | `scripts/version.sh` / `gen-config.sh` 的 `calc_version_tag` |
+| `VERSION_CODE` | 编译日期 `YYYYMMDD`，区分同季度多次构建 | `scripts/version.sh` |
+| 镜像文件名 | `wrtafterai-26q4-x86-64-generic-squashfs-combined-efi.img.gz`（`CONFIG_VERSION_FILENAMES=y`，大写被 OpenWrt 转小写） | `.config.seed` |
+| Release tag | `v26Q4`（`build.yml` 用 `v${{ VERSION_NUMBER }}`，**大小写与文件名不同**） | `.github/workflows/build.yml` |
+| Release 名 | `WrtAfterAI v26Q4 (20261205)` | 同上 |
+| 手动指定季度 | `VERSION_TAG_MODE=manual` + `VERSION_TAG_OVERRIDE=27Q1` | `tools/wrtafterai.conf` |
+
+## 2. 发布流程
+
+- **本地**：`bash scripts/build-local.sh --clean` → 核对 rootfs → 记录 SHA256
+- **CI**：`build.yml` 每周一 02:00（北京）自动编译，或手动触发（可选 clean build）；产出 Release + `sha256sums.txt` + `version.txt`，`delete-older-releases` 保留最近 10 个
+- **package 仓**：`build-test.yml` 做逐包编译测试与 apk 审计门禁；`sync.yml` 每周一 11:00 从上游同步插件（**见 P0 隐患，修复前不要触发**）
+
+## 3. GitHub 推送流程（当前最需要执行的一步）
+
+现状：改动已本地提交（主仓 `9eb4804` 45 文件、package 仓 `7c3ce9c` 62 文件），**两仓均 `ahead 1`、未推送**。由于 CI 用 `src-git` 拉 `wrtafterai-package`，**未推送 = CI 固件仍是旧主题 / 旧 MCP / 旧 Hub**。
+
+稳定后按此顺序：
+
+1. 推送 `wrtafterai-package`（CI 用 `src-git` 拉它）：`git push origin main`
+2. 推送 `wrtafterai`：`git push origin main`
+3. 手动触发一次 `build.yml`（clean build）验证 CI 产物与本地一致
+4. 修掉 P0 后再允许 `sync.yml` 自动运行（本轮已修，见第 7 节）
+5. 建立 `wrt.afterai.tech` 的 GitHub Pages 站点（骨架已建，见 `02` 第 6 节的启用步骤）
+
+> 推送是不可逆的公开动作，本轮不执行。提交前已跑：`gen-config.sh --check`、CSS/JS/ucode/JSON 静态检查、`build-local.sh --clean` 完整编译、rootfs 逐字节比对、真实 `feeds update` 拉取验证。
+
+## 4. 长期维护节奏
+
+| 频率 | 动作 |
+| --- | --- |
+| 每次设计变更 | 改 conf/源码 → `gen-config.sh` → 更新 `docs/` → 提交推送 |
+| 内容更新 | 改 Hub 的 `data/*.json` → 推 GitHub → 6h 内生效（无需重编固件） |
+| 每周 | CI 自动编译 / 自动同步插件（修复 P0 后） |
+| 每月 / 上游有安全更新时 | `03` 的上游合并流程：fetch → 定性本地改动 → 清理可再生产物 → ff-only 合并 → `--clean` 完整编译 |
+| 每季度 | 版本代号自动切换；核对 Release、官网下载页、apk 源 |
+
+## 5. 实机验收清单（刷机后逐项）
+
+- [ ] 默认管理地址 `http://192.168.31.100` 可访问，主机名 `wrtafterai`，root 密码为空
+- [ ] 首次登录立即设置 root 密码；SSH 仅 LAN
+- [ ] 默认主题为 `luci-theme-wrtafterai`，明暗切换正常
+- [ ] 状态页（Overview）网络块、系统日志、进程列表、挂载点、磁盘页布局正常；tooltip 不被裁剪、按钮不换行
+- [ ] Hub 四页面可打开，远程/本地数据、6h 缓存、空推广位隐藏正常
+- [ ] Glass 设置页在默认主题下**不出现**，切到 Glass 才出现
+- [ ] MCP 面板：无预置 token → 生成 → 客户端认证 → 吊销失效；Skill zip 可下载
+- [ ] Tailscale 可登录并配置 exit node + subnet router
+- [ ] 默认工具集齐全（diskman、SMART、nmap、rsyslog 等），SoftEther 未默认安装
+- [ ] `sha256sums` 校验通过，sysupgrade 不回滚
+
+## 6. 刷机失败 / 回滚（当前待解决问题）
+
+2026-12-05 用户反馈新固件刷新失败回滚。已按 `03` 第 7 节执行一次「合并上游 + `--clean` 完整干净编译」，**编译成功（EXIT=0）**，新镜像 SHA256 `b1cea81c4e1700118f888bb5d69894f3522aa476c3ae5a495afbc7c6cb5e71a3`（131 MB，21:56）。这排除了增量残留与 apk 打包元数据不一致两类嫌疑。
+
+**仍需实机确认**：引导方式（EFI vs Legacy）、是否保留旧配置、目标磁盘容量与 4096 MB rootfs 分区、串口/控制台日志中的失败阶段。仅凭「回滚」无法定位到主题或业务代码，不要据此改动设计基线。建议先用**不保留配置**的全新写入方式验证新镜像。
+
+## 7. 隐患与待办总表（2026-12-05 更新）
+
+| 级别 | 项 | 状态 | 影响 / 下一步 |
+| --- | --- | --- | --- |
+| ~~P0~~ | `sync.yml` 的 Prune 步骤 `KEEP` 未生效，会 `rm -rf` 不在 `SYNC_LIST` 的自研包目录 | ✅ **已修复** | 改为 `MANAGED` 白名单机制，`sync.yml` 与 `sync-from-upstream.sh` 一致；只读模拟验证自研包安全 |
+| ~~P0~~ | CI 用 `src-git` 拉 package 仓，~~两仓改动全部未推送~~ | 🔶 **已本地提交，待推送** | 主仓 `9eb4804`、package 仓 `7c3ce9c`，均 `ahead 1`。CI 固件仍是旧主题 / 旧 MCP / 旧 Hub；按第 3 节顺序推送并跑一次 CI 验证。推送属外部动作，需用户确认 |
+| ~~P1~~ | `LAN_IP` 在 `diy-part2.sh` 硬编码，未从 conf 读取 | ✅ **已修复** | 收敛为 `wrtafterai.conf` 单一源，注入失败即中止编译 |
+| ~~P1~~ | README「密码为空」vs `build.yml` Release body「默认密码: password」 | ✅ **已修复** | 统一为「密码为空，首次登录立即设置」 |
+| ~~P1~~ | `build.yml` 关键包校验缺 `luci-theme-wrtafterai` | ✅ **已修复** | 补齐为 6 项，与 `build-local.sh` 一致 |
+| ~~P1~~ | `routing` / `telephony` / `openclash` feed 未锁分支 | ✅ **已锁定并验证** | `feeds.conf.default`：`routing`/`telephony` → `;openwrt-25.12`；OpenClash → `^e553e82e…`（v0.48.002，与原 master HEAD 相同）。真实 `feeds update` 拉取成功，HEAD 与锁定值一致 |
+| ~~P2~~ | 官网 `wrt.afterai.tech` GitHub Pages 站点未建立 | ✅ **站点骨架已建，待启用** | 主仓 `site/` 已含首页、`CNAME`、`.nojekyll`、`docs/index.html` 与 `pages.yml`；本地静态服务验证 200。仍需推送后在仓库 Settings 启用 Pages + DNS CNAME。`releases/25.12` apk 源仍未开放 |
+| P2 | 自有包分散在两个 feed（`wrtafterai` / `wrtafterai_local`） | ⬜ **待收敛（建议）** | Hub/settings 迁入 package 仓可统一成一个 feed；涉及 4 处配置联动，需单独评估 |
+| P2 | `luci-app-xunlei` 残留 | ⬜ **保留未删** | 已从 `SYNC_LIST` 移除但目录仍在 package 仓；修复后的 prune 会正确处理它。本轮按文件同步规则只做只读模拟，未删除 |
+| P2 | 主题 / MCP / Skill 版本号各自维护 | ⬜ **待办** | 发布前统一核对，必要时在 conf 中集中声明 |
+
+> 本轮（2026-12-05）**已改代码的有 6 类**：`diy-part2.sh`（IP 单一源）、`sync.yml` + `sync-from-upstream.sh`（P0 防误删）、`build.yml`（关键包校验 + 密码文案）、`feeds.conf.default`（锁定三个第三方 feed）、新建 `site/` 与 `pages.yml`（官网骨架）。**未做的只有 1 类**：git 提交/推送——属外部动作，需用户确认。**feeds 锁分支已单独用真实 `feeds update` 验证可拉取**，且构建树 `feeds.conf.default` 已恢复，不影响本次已验证的编译基线。设计基线、主题、Hub、MCP 均保持现状。
+
+## 8. 文档维护约定
+
+- 每轮实机验收后回来勾选第 5 节并更新已修复项
+- 每次解决 P0/P1 后把对应行移到「已修复」并注明版本
+- 新增设计能力时，先判断归属（产品基线 / 主题 / Hub / MCP / 构建），写到对应文档，再改代码
+- `docs/` 与主仓代码一起推送，官网以本目录为唯一文档源
