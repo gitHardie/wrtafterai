@@ -14,7 +14,7 @@
 ## 2. 发布流程
 
 - **本地**：`bash scripts/build-local.sh --clean` → 核对 rootfs → 记录 SHA256
-- **CI**：`build.yml` 每周一 02:00（北京）自动编译，或手动触发（可选 clean build）；产出 Release + `sha256sums.txt` + `version.txt`，`delete-older-releases` 保留最近 10 个
+- **CI**：`build.yml` 每月 1 / 15 日 02:00（北京）自动编译两次（约每两周一次，日期固定便于记忆），或手动触发（可选 clean build）；产出 Release + `sha256sums.txt` + `version.txt`，`delete-older-releases` 保留最近 10 个
 - **package 仓**：`build-test.yml` 做逐包编译测试与 apk 审计门禁；`sync.yml` 每周一 11:00 从上游同步插件（**见 P0 隐患，修复前不要触发**）
 
 ## 3. GitHub 推送流程（当前最需要执行的一步）
@@ -37,7 +37,8 @@
 | --- | --- |
 | 每次设计变更 | 改 conf/源码 → `gen-config.sh` → 更新 `docs/` → 提交推送 |
 | 内容更新 | 改 Hub 的 `data/*.json` → 推 GitHub → 6h 内生效（无需重编固件） |
-| 每周 | CI 自动编译 / 自动同步插件（修复 P0 后） |
+| 每月 1/15 日 | CI 自动编译 |
+| 每周一 11:00 | 自动同步插件（修复 P0 后） |
 | 每月 / 上游有安全更新时 | `03` 的上游合并流程：fetch → 定性本地改动 → 清理可再生产物 → ff-only 合并 → `--clean` 完整编译 |
 | 每季度 | 版本代号自动切换；核对 Release、官网下载页、apk 源 |
 
@@ -70,12 +71,12 @@
 | ~~P1~~ | README「密码为空」vs `build.yml` Release body「默认密码: password」 | ✅ **已修复** | 统一为「密码为空，首次登录立即设置」 |
 | ~~P1~~ | `build.yml` 关键包校验缺 `luci-theme-wrtafterai` | ✅ **已修复** | 补齐为 6 项，与 `build-local.sh` 一致 |
 | ~~P1~~ | `routing` / `telephony` / `openclash` feed 未锁分支 | ✅ **已锁定并验证** | `feeds.conf.default`：`routing`/`telephony` → `;openwrt-25.12`；OpenClash → `^e553e82e…`（v0.48.002，与原 master HEAD 相同）。真实 `feeds update` 拉取成功，HEAD 与锁定值一致 |
-| ~~P2~~ | 官网 `wrt.afterai.tech` GitHub Pages 站点未建立 | ✅ **站点骨架已建，待启用** | 主仓 `site/` 已含首页、`CNAME`、`.nojekyll`、`docs/index.html` 与 `pages.yml`；本地静态服务验证 200。仍需推送后在仓库 Settings 启用 Pages + DNS CNAME。`releases/25.12` apk 源仍未开放 |
+| ~~P2~~ | 官网 `wrt.afterai.tech` GitHub Pages 站点未建立 | ✅ **站点已建，待启用** | 站点与文档已迁至主仓 `gh-pages` 分支（含首页、`CNAME`、`.nojekyll`、`docs/index.html`、`data/*.json`），采用 Deploy from a branch。仍需推送后启用 Pages + DNS CNAME；JSON 跨域头待启用后实测。`releases/25.12` apk 源仍未开放 |
 | P2 | 自有包分散在两个 feed（`wrtafterai` / `wrtafterai_local`） | ⬜ **待收敛（建议）** | Hub/settings 迁入 package 仓可统一成一个 feed；涉及 4 处配置联动，需单独评估 |
 | P2 | `luci-app-xunlei` 残留 | ⬜ **保留未删** | 已从 `SYNC_LIST` 移除但目录仍在 package 仓；修复后的 prune 会正确处理它。本轮按文件同步规则只做只读模拟，未删除 |
 | P2 | 主题 / MCP / Skill 版本号各自维护 | ⬜ **待办** | 发布前统一核对，必要时在 conf 中集中声明 |
 
-> 本轮（2026-12-05）**已改代码的有 6 类**：`diy-part2.sh`（IP 单一源）、`sync.yml` + `sync-from-upstream.sh`（P0 防误删）、`build.yml`（关键包校验 + 密码文案）、`feeds.conf.default`（锁定三个第三方 feed）、新建 `site/` 与 `pages.yml`（官网骨架）。**未做的只有 1 类**：git 提交/推送——属外部动作，需用户确认。**feeds 锁分支已单独用真实 `feeds update` 验证可拉取**，且构建树 `feeds.conf.default` 已恢复，不影响本次已验证的编译基线。设计基线、主题、Hub、MCP 均保持现状。
+> 本轮（2026-12-05）已改 6 类；**2026-12-06 追加结构调整**：Hub 由独立包改为 `files/` 覆盖层内置（含 menu.d/ACL/ucode/静态资源）、`hub.js` 改为官网→GitHub raw→本地三级 JSON 加载、`gen-config.sh` 去掉两个包并重新生成三件套、两个构建脚本与 CI 增加 Hub 内置文件校验、官网与文档迁至 `gh-pages` 分支、`pages.yml` 删除、CI 改为每月 1/15 两次、README 精简。**未做**：git 推送、Pages 启用与 DNS、结构调整后的完整编译复验。
 
 ## 8. 文档维护约定
 

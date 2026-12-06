@@ -38,7 +38,7 @@
 
 | 工作流 | 仓库 | 触发 | 作用 |
 | --- | --- | --- | --- |
-| `build.yml` | 主仓 | 每周一 02:00（北京）+ 手动（可选 clean） | 完整编译固件、生成 Release（`v26Q4`）、保留最近 10 个 Release |
+| `build.yml` | 主仓 | 每月 1/15 日 02:00（北京）+ 手动（可选 clean） | 完整编译固件、生成 Release（`v26Q4`）、保留最近 10 个 Release |
 | `build-test.yml` | package 仓 | push 到 main（Makefile / audit 脚本变更）+ 手动 | 逐包编译测试 `SYNC_LIST` 中的包，apk 审计门禁 |
 | `sync.yml` | package 仓 | 每周一 11:00（北京）+ 手动 | 从 `kenzok8/small-package` 同步插件 → 清理移除包 → apk 自动修复 → 审计 → 提交推送 / 失败开 Issue |
 
@@ -74,20 +74,23 @@ done
 
 ## 6. 官网 `wrt.afterai.tech`（GitHub Pages）
 
-- 定位：固件下载页 + 文档站 + Release 镜像入口；`CONFIG_VERSION_HOME_URL` 与 `CONFIG_VERSION_REPO`（`https://wrt.afterai.tech/releases/25.12`）都指向它
-- **现状（2026-12-05）**：站点骨架已建于主仓 `site/`，**尚未推送、Pages 未启用**；`releases/25.12` apk 源仍未开放（README 标注「规划中」）
+- 定位：固件下载页 + 文档站 + Hub 动态内容主源；`CONFIG_VERSION_HOME_URL` 与 `CONFIG_VERSION_REPO` 指向它
+- **现状（2026-12-06）**：站点与全部设计文档**都在主仓 `gh-pages` 分支**（orphan 分支，`bd44719`），`main` 分支已不含这些内容；**尚未推送、Pages 未启用**；`releases/25.12` apk 源仍未开放
 
-| 文件 | 作用 |
+| 文件（gh-pages 分支） | 作用 |
 | --- | --- |
-| `site/index.html` | 单文件首页：品牌 Hero、默认配置速查、能力矩阵、下载区、文档入口。明暗切换 + 复制按钮 + 明暗记忆；品牌色墨 `#0B0E14` / 宣纸 `#F5F7FA` / 余烬橙 `#FF7A29` / 青蓝 `#2DD4FF` |
-| `site/CNAME` | 自定义域名 `wrt.afterai.tech`（Pages 发布根目录必需） |
-| `site/.nojekyll` | 禁用 Jekyll，避免忽略静态资源 |
-| `site/docs/index.html` | 设计文档阅读版，**由 `docs/build-html.py` 生成**，Markdown 才是唯一源 |
-| `.github/workflows/pages.yml` | push 到 main（路径 `site/**` / `docs/**` / 本 workflow）或手动触发，重建文档页后部署 Pages |
+| `index.html` | 单文件首页：品牌 Hero、默认配置速查、能力矩阵、下载区、文档入口。明暗切换 + 记忆；品牌色墨 `#0B0E14` / 宣纸 `#F5F7FA` / 余烬橙 `#FF7A29` / 青蓝 `#2DD4FF` |
+| `CNAME` | 自定义域名 `wrt.afterai.tech` |
+| `.nojekyll` | 禁用 Jekyll，避免忽略静态资源 |
+| `docs/*.md` + `docs/build-html.py` | 7 篇设计文档 + 索引 + 生成器（Markdown 是唯一源） |
+| `docs/index.html` | 文档阅读版（生成物，因 Pages 采用分支部署必须入库） |
+| `data/*.json` | 7 个 Hub 动态内容 JSON，**官网展示与 LuCI Hub 共用同一份** |
 
-**下载区设计**：首页通过 GitHub Releases API 拉取最近 5 个 Release 的 `.img.gz` 资产并直接给出下载链接；接口不可用或仓库尚未公开时回退为「前往 GitHub Releases」链接。不硬编码任何 Release 版本号，不编造下载项。
+**部署方式**：采用 **Deploy from a branch（gh-pages / root）**，不使用 Actions 部署工作流（`pages.yml` 已删除）。内容不多，改 Markdown 后本地跑 `python3 docs/build-html.py docs/index.html` 再提交 gh-pages 即生效；改 `data/*.json` 直接提交即可，无需重编固件。
 
-**启用步骤（推送后）**：在仓库 Settings → Pages 选「GitHub Actions」作为来源 → 配置 DNS：`wrt.afterai.tech` CNAME 指向 `gitHardie.github.io` → 手动触发一次 `pages.yml`。本地已用静态服务验证 `/`、`/docs/`、`/CNAME`、`/.nojekyll` 均 200。
+**下载区设计**：首页通过 GitHub Releases API 拉取最近 5 个 Release 的 `.img.gz` 资产；接口不可用或仓库尚未公开时回退为「前往 GitHub Releases」链接，不编造版本号。
+
+**启用步骤（推送后）**：在仓库 Settings → Pages 选「Deploy from a branch → gh-pages / root」→ 配置 DNS：`wrt.afterai.tech` CNAME 指向 `gitHardie.github.io`。本地曾以静态服务验证 `/`、`/docs/`、`/CNAME`、`/.nojekyll` 均 200；**官网 JSON 的跨域响应头需 Pages 启用后实测**（固件内已有两级回退，不阻断使用）。
 
 ## 7. 当前未提交改动（稳定后必须推送）
 

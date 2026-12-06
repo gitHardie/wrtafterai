@@ -1,0 +1,9 @@
+{
+	"items": [
+		{
+			"title": "WrtAfterAI 正式上线",
+			"date": "2026-07-08",
+			"body": "WrtAfterAI 固件基于 ImmortalWrt 25.12（原生 apk 包管理）构建，集成常用插件、MCP 智能体接入与 Tailscale 远程访问，面向家庭智能路由场景。"
+		}
+	]
+}

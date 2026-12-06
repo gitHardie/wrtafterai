@@ -15,7 +15,7 @@
 | 6 构建期修改 | `diy-part2.sh`、`cp files/`、可选 `make clean` | — |
 | 7 编译 | `make download -j8` → `make -j$(nproc)`，失败转 `make -j1 V=s` | 单线程输出详细日志 |
 
-本地校验 6 个关键包：`luci-app-wrtafterai`、`luci-theme-wrtafterai`、`wrtafterai-settings`、`tailscale`、`luci-app-tailscale-community`、`wrtafterai-mcp`。
+本地校验 5 个关键包（`luci-theme-wrtafterai`、`wrtafterai-settings`、`tailscale`、`luci-app-tailscale-community`、`wrtafterai-mcp`）＋ 4 个 Hub 覆盖层文件（ucode 模板、menu.d、rpcd ACL、`hub.js`）。Hub 自 2026-12-06 起不是包。
 
 ### 参数语义
 
@@ -85,11 +85,11 @@ LuCI 的 `.ut` 模板在**浏览器请求时**才由 ucode 编译，固件编译
 | --- | --- |
 | 上游版本 | `7e9c221aed`（12-03） |
 | DIY Part 2 / IP 注入 | `[OK] 默认 IP = 192.168.31.100`；构建树 `config_generate:166` 确认为 `192.168.31.100` |
-| 关键包校验 | 6/6 通过（`luci-app-wrtafterai`、`luci-theme-wrtafterai`、`wrtafterai-settings`、`tailscale`、`luci-app-tailscale-community`、`wrtafterai-mcp`） |
+| 关键包校验 | 6/6 通过（`luci-app-wrtafterai`、`luci-theme-wrtafterai`、`wrtafterai-settings`、`tailscale`、`luci-app-tailscale-community`、`wrtafterai-mcp`）——**结构调整前基线** |
 | ucode 预检 | 10 个模板/脚本语法通过 |
 | 主要镜像 | `wrtafterai-26q4-x86-64-generic-squashfs-combined-efi.img.gz`，131 MB |
 | SHA256 | `b1cea81c4e1700118f888bb5d69894f3522aa476c3ae5a495afbc7c6cb5e71a3` |
-| 关键 apk | `luci-app-wrtafterai-1.1.0-r1`、`luci-theme-wrtafterai-0.3.1-r1`、`wrtafterai-settings-1.0.0-r1`、`tailscale-1.104.1-r1`、`wrtafterai-mcp-0.2.0-r1` 全部产出 |
+| 关键 apk | `luci-app-wrtafterai-1.1.0-r1`、`luci-theme-wrtafterai-0.3.1-r1`、`wrtafterai-settings-1.0.0-r1`、`tailscale-1.104.1-r1`、`wrtafterai-mcp-0.2.0-r1` 全部产出——**结构调整前基线**；新基线不再产出 `luci-app-wrtafterai` apk |
 
 日志尾部大量 `WARNING: Makefile ... has a dependency on 'xxx', which does not exist`（batman-adv / olsr / bmx7 / mesa 等未选包）是 `feeds install -a` 的**常规噪音**，不阻断构建，见第 6 节坑清单。
 

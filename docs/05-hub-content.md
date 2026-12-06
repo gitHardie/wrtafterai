@@ -1,10 +1,10 @@
 # 05 Hub 与内容
 
-> 包位置：`~/wrtafterai/package/wrtafterai/luci-app-wrtafterai/`，包名 `luci-app-wrtafterai`。
+> 内置位置（2026-12-06 起）：`~/wrtafterai/files/` 构建期覆盖层，**不是独立 apk 包**，不可卸载。原 `luci-app-wrtafterai` 包目录已删除。
 
 ## 1. 四个页面
 
-菜单定义 `root/usr/share/luci/menu.d/luci-app-wrtafterai.json`：
+菜单定义 `files/usr/share/luci/menu.d/luci-app-wrtafterai.json`：
 
 | 路径 | 标题 | order | action |
 | --- | --- | --- | --- |
@@ -14,7 +14,7 @@
 | `admin/wrtafterai/skills` | 技能库 | 30 | template `wrtafterai/hub` |
 | `admin/wrtafterai/releases` | 版本与更新 | 40 | template `wrtafterai/hub` |
 
-四页共用**同一套** `ucode/template/wrtafterai/hub.ut`，按 `ctx.request_path[1]` 切换内容；共享 `hub.js` / `hub.css`。ACL 均依赖 `luci-app-wrtafterai`。
+四页共用**同一套** `files/usr/share/ucode/luci/template/wrtafterai/hub.ut`，按 `ctx.request_path[1]` 切换内容；共享 `files/www/luci-static/wrtafterai/` 下的 `hub.js` / `hub.css`。ACL 组名沿用 `luci-app-wrtafterai`（历史命名，不再是包名）。
 
 ## 2. 内容风格（属于设计定义）
 
@@ -42,16 +42,16 @@
 ## 4. 数据链路
 
 ```
-GitHub raw（主源，仓库公开后生效）
+官网 `https://wrt.afterai.tech/data`（gh-pages 分支 `data/*.json`，主源）→ GitHub raw `main/files/www/luci-static/wrtafterai/data`（次选）
    │  失败
    ▼
-固件内 /luci-static/wrtafterai/data/*.json（本地 fallback）
+固件内 `/luci-static/wrtafterai/data/*.json`（最终 fallback，离线可用）
    │
    ▼
 localStorage 缓存 6 小时（key 前缀 wrtafterai.hub.）
 ```
 
-远程地址指向主仓 `package/wrtafterai/luci-app-wrtafterai/htdocs/luci-static/wrtafterai/data`。**更新内容的流程是：改 JSON → 提交 → 推送 GitHub → 6 小时内自动生效**；离线或仓库未公开时自动回退固件内 JSON。
+三级数据源顺序固定为「官网 → GitHub raw → 固件内 JSON」，全部走 **JSON 动态加载 + 主题原语渲染**，不使用 iframe（避免跨源框中框、主题变量不共享、明暗不同步、离线空白）。**更新内容的流程是：改 gh-pages 分支 `data/*.json` → 提交 → 推送 → 6 小时内自动生效**，无需重编固件；官网未启用或离线时自动回退。
 
 ### 可配置开关（`hub.js` 顶部 `window.*`）
 

@@ -1,0 +1,17 @@
+{
+	"items": [
+		{
+			"id": "wrtafterai-router",
+			"title": "wrtafterai-router",
+			"summary": "通过 MCP 管理 WrtAfterAI 路由器的多平台通用技能。",
+			"description": "覆盖系统状态、网络、无线、客户端、连接数、流量、DHCP、防火墙、硬盘与日志查询；写操作需读写令牌与二次确认。",
+			"version": "0.2.0",
+			"status": "可下载",
+			"source": "WrtAfterAI",
+			"source_url": "https://github.com/gitHardie/wrtafterai-package",
+			"download": "/luci-static/wrtafterai/skill/wrtafterai-mcp-skill-0.2.0.zip",
+			"platforms": [ "WorkBuddy", "Claude Code", "Coze", "通用 MCP 客户端" ],
+			"tags": [ "router", "mcp", "network", "disk", "logs" ]
+		}
+	]
+}

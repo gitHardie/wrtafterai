@@ -1,0 +1,26 @@
+{
+	"versions": [
+		{
+			"version": "25.12.2",
+			"date": "2026-12-05",
+			"changes": [
+				"SoftEtherVPN is no longer installed by default; still available in the package feed",
+				"Added disk management: Disk Man, SMART, partitioning and filesystem tools",
+				"Added basic and enhanced network diagnostics: ethtool, iperf3, mtr, vnstat, nmap, arp-scan and more",
+				"Added log tools: logrotate, rsyslog, htop",
+				"wrtafterai-mcp upgraded from read-only queries to controlled write tools with dry-run and confirmation"
+			]
+		},
+		{
+			"version": "25.12.1",
+			"date": "2026-11-28",
+			"changes": [
+				"Base migrated to ImmortalWrt 25.12 with native apk package manager",
+				"Added Tailscale exit node + subnet router for remote access",
+				"Added wrtafterai-mcp: AI agent access with token auth and audit log",
+				"Integrated Docker, Netdata and VLMCSD",
+				"Default LAN IP: 192.168.31.100"
+			]
+		}
+	]
+}

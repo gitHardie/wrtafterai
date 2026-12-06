@@ -2,7 +2,7 @@
 
 > 一套文档，回答「这个固件到底是什么、定义在哪里、怎么改、怎么发」。
 > 整理日期：2026-12-05 ｜ 依据：两仓工作树实测 + 合并上游后完整编译日志 + 上游 `immortalwrt/openwrt-25.12` @ `7e9c221aed`
-> 当前代码状态：主题 `0.3.1`、MCP `0.2.0`、Hub 为新版原语化实现；**合并上游后 `--clean` 完整编译已成功（EXIT=0）**；**两仓改动已本地提交，尚未推送 GitHub**（主仓 `9eb4804`、package 仓 `7c3ce9c`，均 `ahead 1`）。
+> 当前代码状态（2026-12-06）：主题 `0.3.1`、MCP `0.2.0`；合并上游后 `--clean` 完整编译曾成功（EXIT=0）。`main` 已收敛为项目本体（`f9a9711`），官网与本文档在 `gh-pages` 分支（`bd44719`），package 仓 `7c3ce9c`；**三处均未推送 GitHub**。本轮结构调整后需重新完整编译验证。
 
 ## 为什么要有这套文档
 
@@ -39,21 +39,22 @@
 - 默认管理地址：`http://192.168.31.100`，主机名 `wrtafterai`，root 密码为空
 - 默认主题：`luci-theme-wrtafterai`（高密度运维台 / Quiet Intelligence 演进）
 - 版本代号：`26Q4`（按编译季度自动生成，进镜像文件名）
-- 自有能力：`wrtafterai-settings` 首启配置、`luci-app-wrtafterai` Hub、`wrtafterai-mcp` + Skill、独立主题、Glass 回退
-- 官网：`https://wrt.afterai.tech`（GitHub Pages，**站点骨架已建于主仓 `site/`，待推送后启用**）
+- 自有能力：`wrtafterai-settings` 首启配置、WrtAfterAI Hub（`files/` 覆盖层内置）、`wrtafterai-mcp` + Skill、独立主题、Glass 回退
+- 官网：`https://wrt.afterai.tech`（GitHub Pages，站点文件与本文档**均在主仓 `gh-pages` 分支**）
 
 ## 本轮（2026-12-05）已落地的两件实事
 
 1. **默认 IP 收敛为唯一设计源**：`diy-part2.sh` 不再硬编码 `192.168.31.100`，改为运行期读取 `tools/wrtafterai.conf` 的 `LAN_IP`，注入失败即让编译失败。回答了「补丁目标 `config_generate` 的 `192.168.1.1` 已恢复」的困惑——那是**构建树里的上游可再生产物**，不是设计定义；设计定义在两个仓库里，每次编译重新注入，本次完整编译已验证产物仍为 `192.168.31.100`。
 2. **推送前 P0/P1 加固**：修掉 `sync.yml` 会 `rm -rf` 自研包的致命缺陷、补齐 CI 关键包校验、统一默认密码文案。详见 `07` 第 7 节总表。
 4. **三个第三方 feed 锁定**：`routing` / `telephony` 固定到 `openwrt-25.12` 分支，OpenClash 用 `^commit` 绝对锁定到 `v0.48.002`（与原 master HEAD 相同，零代码变更）；已用真实 `feeds update` 验证可拉取、HEAD 一致。
-5. **官网骨架落地**：主仓 `site/`（首页 + `CNAME` + `.nojekyll` + 文档阅读页）与 `.github/workflows/pages.yml`，本地静态服务验证通过。文件归属与启用步骤见 `02` 第 6 节。
+5. **结构收敛（2026-12-06）**：官网与全部设计文档迁入主仓 `gh-pages` 分支，`main` 只留项目本体 + 精简 README；Hub 由独立 apk 包改为 `files/` 覆盖层内置；自动编译改为每月 1/15 两次。详见 `02` 第 6 节与 `05`。
 
 ## 尚未执行（需确认后再动）
 
-- **推送 GitHub**（不可逆的公开动作，CI 用 `src-git`）：两仓已本地提交并 `ahead 1`，顺序见 `07` 第 3 节
-- **启用 GitHub Pages**：推送后在仓库 Settings 选 GitHub Actions 为来源，并配置 `wrt.afterai.tech` 的 DNS CNAME
-- **自有包双 feed 收敛**（P2 建议）：Hub/settings 迁入 package 仓可统一成一个 feed，涉及 4 处配置联动，需单独评估
+- **推送 GitHub**（不可逆的公开动作，CI 用 `src-git`）：三处本地提交均未推送，顺序见 `07` 第 3 节
+- **启用 GitHub Pages**：推送后在仓库 Settings 选「Deploy from a branch → gh-pages / root」，并配置 `wrt.afterai.tech` 的 DNS CNAME
+- **重新完整编译**：Hub 内置化与 `main` 收敛改变了已验证基线，需重新编译 + rootfs 比对
+- **自有包双 feed 收敛**（P2 建议）：settings 仍在 `wrtafterai_local` feed，涉及 4 处配置联动，需单独评估
 
 ## 阅读版（单文件 HTML）
 
