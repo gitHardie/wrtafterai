@@ -59,6 +59,8 @@
 
 2026-12-05 用户反馈新固件刷新失败回滚。已按 `03` 第 7 节执行一次「合并上游 + `--clean` 完整干净编译」，**编译成功（EXIT=0）**，新镜像 SHA256 `b1cea81c4e1700118f888bb5d69894f3522aa476c3ae5a495afbc7c6cb5e71a3`（131 MB，21:56）。这排除了增量残留与 apk 打包元数据不一致两类嫌疑。
 
+2026-12-06 结构调整（Hub 内置化 + `main` 收敛）后再次 `--clean` 完整编译，**EXIT=0**，镜像 `c9e627e13926d09cda313234953b910f442f25fe61d03be254db8d186c7ebbf8`（131 MB，10:03）；`files/` 14 个覆盖层文件与镜像逐字节一致，独立 Hub apk 与 i18n 子包均为 0 个。
+
 **仍需实机确认**：引导方式（EFI vs Legacy）、是否保留旧配置、目标磁盘容量与 4096 MB rootfs 分区、串口/控制台日志中的失败阶段。仅凭「回滚」无法定位到主题或业务代码，不要据此改动设计基线。建议先用**不保留配置**的全新写入方式验证新镜像。
 
 ## 7. 隐患与待办总表（2026-12-05 更新）
@@ -66,17 +68,18 @@
 | 级别 | 项 | 状态 | 影响 / 下一步 |
 | --- | --- | --- | --- |
 | ~~P0~~ | `sync.yml` 的 Prune 步骤 `KEEP` 未生效，会 `rm -rf` 不在 `SYNC_LIST` 的自研包目录 | ✅ **已修复** | 改为 `MANAGED` 白名单机制，`sync.yml` 与 `sync-from-upstream.sh` 一致；只读模拟验证自研包安全 |
-| ~~P0~~ | CI 用 `src-git` 拉 package 仓，~~两仓改动全部未推送~~ | 🔶 **已本地提交，待推送** | 主仓 `9eb4804`、package 仓 `7c3ce9c`，均 `ahead 1`。CI 固件仍是旧主题 / 旧 MCP / 旧 Hub；按第 3 节顺序推送并跑一次 CI 验证。推送属外部动作，需用户确认 |
+| ~~P0~~ | CI 用 `src-git` 拉 package 仓，~~两仓改动全部未推送~~ | 🔶 **已本地提交，待推送** | 主仓 `793d687`（`main`，`ahead 6`）、package 仓 `7c3ce9c`（`ahead 1`）、`gh-pages` 分支均未推送。CI 固件仍是旧主题 / 旧 MCP / 旧 Hub；按第 3 节顺序推送并跑一次 CI 验证。推送属外部动作，需用户确认 |
 | ~~P1~~ | `LAN_IP` 在 `diy-part2.sh` 硬编码，未从 conf 读取 | ✅ **已修复** | 收敛为 `wrtafterai.conf` 单一源，注入失败即中止编译 |
 | ~~P1~~ | README「密码为空」vs `build.yml` Release body「默认密码: password」 | ✅ **已修复** | 统一为「密码为空，首次登录立即设置」 |
 | ~~P1~~ | `build.yml` 关键包校验缺 `luci-theme-wrtafterai` | ✅ **已修复** | 补齐为 6 项，与 `build-local.sh` 一致 |
 | ~~P1~~ | `routing` / `telephony` / `openclash` feed 未锁分支 | ✅ **已锁定并验证** | `feeds.conf.default`：`routing`/`telephony` → `;openwrt-25.12`；OpenClash → `^e553e82e…`（v0.48.002，与原 master HEAD 相同）。真实 `feeds update` 拉取成功，HEAD 与锁定值一致 |
 | ~~P2~~ | 官网 `wrt.afterai.tech` GitHub Pages 站点未建立 | ✅ **站点已建，待启用** | 站点与文档已迁至主仓 `gh-pages` 分支（含首页、`CNAME`、`.nojekyll`、`docs/index.html`、`data/*.json`），采用 Deploy from a branch。仍需推送后启用 Pages + DNS CNAME；JSON 跨域头待启用后实测。`releases/25.12` apk 源仍未开放 |
-| P2 | 自有包分散在两个 feed（`wrtafterai` / `wrtafterai_local`） | ⬜ **待收敛（建议）** | Hub/settings 迁入 package 仓可统一成一个 feed；涉及 4 处配置联动，需单独评估 |
+| P2 | 自有包分散在两个 feed（`wrtafterai` / `wrtafterai_local`） | ⬜ **待收敛（建议）** | Hub 已内置化，仅 `wrtafterai-settings` 仍挂 `wrtafterai_local`；迁入 package 仓可统一成一个 feed，涉及 4 处配置联动，需单独评估 |
+| ~~P1~~ | `zzz-default-settings` 无条件写 `mediaurlbase`，与主题包 uci-defaults 冲突 | ✅ **已修复（`793d687`）** | 主题是可选包，硬写会在卸载主题后指向不存在的静态资源、且升级覆盖用户主题选择。改为由主题包 `30_luci-theme-wrtafterai` 单独负责（已注册 `luci.themes.WrtAfterAI` 且 `PKG_UPGRADE` 不覆盖） |
 | P2 | `luci-app-xunlei` 残留 | ⬜ **保留未删** | 已从 `SYNC_LIST` 移除但目录仍在 package 仓；修复后的 prune 会正确处理它。本轮按文件同步规则只做只读模拟，未删除 |
 | P2 | 主题 / MCP / Skill 版本号各自维护 | ⬜ **待办** | 发布前统一核对，必要时在 conf 中集中声明 |
 
-> 本轮（2026-12-05）已改 6 类；**2026-12-06 追加结构调整**：Hub 由独立包改为 `files/` 覆盖层内置（含 menu.d/ACL/ucode/静态资源）、`hub.js` 改为官网→GitHub raw→本地三级 JSON 加载、`gen-config.sh` 去掉两个包并重新生成三件套、两个构建脚本与 CI 增加 Hub 内置文件校验、官网与文档迁至 `gh-pages` 分支、`pages.yml` 删除、CI 改为每月 1/15 两次、README 精简。**未做**：git 推送、Pages 启用与 DNS、结构调整后的完整编译复验。
+> 本轮（2026-12-05）已改 6 类；**2026-12-06 追加结构调整**：Hub 由独立包改为 `files/` 覆盖层内置（含 menu.d/ACL/ucode/静态资源）、`hub.js` 改为官网→GitHub raw→本地三级 JSON 加载、`gen-config.sh` 去掉两个包并重新生成三件套、两个构建脚本与 CI 增加 Hub 内置文件校验、官网与文档迁至 `gh-pages` 分支、`pages.yml` 删除、CI 改为每月 1/15 两次、README 精简、去掉 `zzz-default-settings` 的 `mediaurlbase` 硬写。**结构调整后的 `--clean` 完整编译已成功（EXIT=0，`c9e627e…`，14/14 覆盖层进镜像）**；随后 `793d687` 改动需增量复验。**未做**：git 推送、Pages 启用与 DNS、官网 JSON 跨域头实测。
 
 ## 8. 文档维护约定
 

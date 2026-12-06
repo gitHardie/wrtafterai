@@ -2,7 +2,7 @@
 
 > 一套文档，回答「这个固件到底是什么、定义在哪里、怎么改、怎么发」。
 > 整理日期：2026-12-05 ｜ 依据：两仓工作树实测 + 合并上游后完整编译日志 + 上游 `immortalwrt/openwrt-25.12` @ `7e9c221aed`
-> 当前代码状态（2026-12-06）：主题 `0.3.1`、MCP `0.2.0`；合并上游后 `--clean` 完整编译曾成功（EXIT=0）。`main` 已收敛为项目本体（`f9a9711`），官网与本文档在 `gh-pages` 分支（`bd44719`），package 仓 `7c3ce9c`；**三处均未推送 GitHub**。本轮结构调整后需重新完整编译验证。
+> 当前代码状态（2026-12-06）：主题 `0.3.1`、MCP `0.2.0`。`main` 已收敛为项目本体（`793d687`），官网与本文档在 `gh-pages` 分支，package 仓 `7c3ce9c`；**三处均未推送 GitHub**。结构调整后的 `--clean` 完整编译已成功（EXIT=0，镜像 `c9e627e…`）；随后修复了首启主题设置冲突，需增量复验。
 
 ## 为什么要有这套文档
 
@@ -53,7 +53,7 @@
 
 - **推送 GitHub**（不可逆的公开动作，CI 用 `src-git`）：三处本地提交均未推送，顺序见 `07` 第 3 节
 - **启用 GitHub Pages**：推送后在仓库 Settings 选「Deploy from a branch → gh-pages / root」，并配置 `wrt.afterai.tech` 的 DNS CNAME
-- **重新完整编译**：Hub 内置化与 `main` 收敛改变了已验证基线，需重新编译 + rootfs 比对
+- **增量复验**：`793d687` 去掉 `zzz-default-settings` 的 `mediaurlbase` 硬写后，需重新出镜像并比对首启脚本；此前完整编译已验证 Hub 内置化
 - **自有包双 feed 收敛**（P2 建议）：settings 仍在 `wrtafterai_local` feed，涉及 4 处配置联动，需单独评估
 
 ## 阅读版（单文件 HTML）

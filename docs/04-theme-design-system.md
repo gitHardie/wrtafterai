@@ -29,7 +29,7 @@
 | `theme.js` | 通用原语标记器（白名单、幂等） | — |
 | `ucode/template/themes/wrtafterai/{header,footer,sysauth}.ut` | LuCI 主题契约 | — |
 | `htdocs/luci-static/resources/{menu,status}-wrtafterai.js` | 菜单搜索（Ctrl/Cmd+K）、状态指示 | — |
-| `root/etc/uci-defaults/30_luci-theme-wrtafterai` | 首启主题默认值 | — |
+| `root/etc/uci-defaults/30_luci-theme-wrtafterai` | 注册 `luci.themes.WrtAfterAI=/luci-static/wrtafterai`；仅全新安装时设 `luci.main.mediaurlbase` 为默认，`PKG_UPGRADE` 不覆盖用户选择 | 主仓首启脚本不重复设置，保证主题始终是可选包 |
 | `root/usr/share/rpcd/acl.d/luci-theme-wrtafterai.json` | ACL | — |
 
 ## 3. 原语清单

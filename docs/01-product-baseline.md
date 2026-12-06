@@ -21,7 +21,7 @@
 | 3 | root 密码 | **空**（上游默认） | 未设置；README 有安全提示 | 首次登录 LuCI / SSH 无需密码 |
 | 4 | SSH | 仅 LAN 监听，端口 22 | `zzz-default-settings` → `dropbear.@dropbear[0].Interface='lan'` | `uci get dropbear.@dropbear[0].Interface` |
 | 5 | 时区 / NTP | `CST-8` / `Asia/Shanghai`；`ntp1.aliyun.com`、`ntp.tencent.com`、`ntp.ntsc.ac.cn`、`time.apple.com` | `wrtafterai.conf` → `TIMEZONE/ZONENAME/NTP_SERVERS` → `zzz-default-settings` | `uci show system.ntp` |
-| 6 | 默认主题 | `luci-theme-wrtafterai`，`mediaurlbase=/luci-static/wrtafterai` | `wrtafterai.conf` → `DEFAULT_THEME/THEME_MEDIAURL`；`zzz-default-settings` | `uci get luci.main.mediaurlbase` |
+| 6 | 默认主题 | `luci-theme-wrtafterai`，`mediaurlbase=/luci-static/wrtafterai` | `wrtafterai.conf` → `DEFAULT_THEME/THEME_MEDIAURL`（设计定义）→ 主题包 `30_luci-theme-wrtafterai` 的 uci-defaults 注册 `luci.themes.WrtAfterAI` 并在全新安装时设为默认（`PKG_UPGRADE` 不覆盖用户选择）；**`zzz-default-settings` 不参与** | `uci get luci.main.mediaurlbase`；`uci get luci.themes.WrtAfterAI` |
 | 7 | 回退主题 | `luci-theme-glass`（可选/回退；其设置页只在 Glass 激活时显示） | `wrtafterai.conf` → `THEMES`；Glass 菜单 `depends.uci` | 切换主题后看菜单显隐 |
 | 8 | 版本代号 | `YYQn`（如 `26Q4`），按编译日期自动算，进文件名 | `wrtafterai.conf` → `VERSION_TAG_MODE=auto`；`tools/gen-config.sh` → `CONFIG_VERSION_NUMBER`；`scripts/version.sh` | 镜像文件名 `wrtafterai-26q4-...` |
 | 9 | 分区 | kernel 256 MB / rootfs 4096 MB | `wrtafterai.conf` → `KERNEL_PARTSIZE/ROOTFS_PARTSIZE` | `.config` 中 `CONFIG_TARGET_*_PARTSIZE` |

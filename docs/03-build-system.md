@@ -95,6 +95,24 @@ LuCI 的 `.ut` 模板在**浏览器请求时**才由 ucode 编译，固件编译
 
 > 这次编译回答了「补丁目标恢复」的疑问：构建树里的 `config_generate` 合并后确实是上游原值，但 diy-part2 在步骤 6 重新注入，产物与镜像中的默认 IP 均为 `192.168.31.100`。
 
+### 结构调整后完整编译结果（2026-12-06 10:03，✅ 成功）
+
+`bash scripts/build-local.sh --clean` 完整干净编译，**退出码 0**，耗时约 42 分钟。日志：`~/WorkBuddy/.../.workbuddy/cache/build-20261206-overlay.log`。
+
+| 项 | 结果 |
+| --- | --- |
+| 关键包校验 | 5/5 通过（`luci-theme-wrtafterai`、`wrtafterai-settings`、`tailscale`、`luci-app-tailscale-community`、`wrtafterai-mcp`）＋ 4 个 Hub 覆盖层文件就位 |
+| ucode 预检 | 10 个模板/脚本语法通过 |
+| DIY Part 2 / IP 注入 | `[OK] 默认 IP = 192.168.31.100（来源 tools/wrtafterai.conf）`；镜像内 `config_generate:166` 一致 |
+| 主要镜像 | `wrtafterai-26q4-x86-64-generic-squashfs-combined-efi.img.gz`，131 MB |
+| SHA256 | `c9e627e13926d09cda313234953b910f442f25fe61d03be254db8d186c7ebbf8` |
+| 关键 apk | 5 个全部产出；**`luci-app-wrtafterai` 与 `luci-i18n-wrtafterai-zh-cn` 均为 0 个**，Hub 已不再是包 |
+| 覆盖层进镜像 | `files/` 14 个文件与 squashfs 镜像内**逐字节一致（14/14）**，含 `hub.ut`、menu.d、rpcd ACL、`hub.css/js/logo.svg` 与 7 个 JSON |
+
+> ⚠️ **覆盖层必须比镜像，不能比 `staging_dir/target-*/root-x86`**。
+> `include/image.mk:423` 的 `$(call prepare_rootfs,$(mkfs_cur_target_dir),$(TOPDIR)/files)` 说明 `files/` 是在 **mkfs 生成镜像阶段**才注入的；`staging_dir/root-x86` 只含 apk 安装内容，比它会得到「14/14 缺失」的假阴性。
+> 正确做法：`gzip -dc <squashfs-rootfs.img.gz> > /tmp/rootfs.img` → `unsquashfs -q -f -d /tmp/x /tmp/rootfs.img` → 逐一 `cmp` 与 `files/` 比对。
+
 ## 6. 已知坑清单
 
 | 坑 | 表现 | 处理 |
@@ -103,6 +121,7 @@ LuCI 的 `.ut` 模板在**浏览器请求时**才由 ucode 编译，固件编译
 | rust CI 制品 404 | `rust` 在 host 阶段失败 | `diy-part1.sh` 改 `download-ci-llvm=false`（从源码编 LLVM，首次约 20–40 分钟） |
 | ~~feed 未锁分支~~ | ~~`routing` / `telephony` / `openclash` 没写 `;openwrt-25.12`，`feeds update -a` 可能拉到不兼容版本~~ | ✅ **2026-12-05 已锁定**：`routing` / `telephony` 加 `;openwrt-25.12`；OpenClash 上游只有 `master`，改用 `^commit` 绝对锁定到 `e553e82e01c697aefbe1555261a503f425e00ccd`（v0.48.002，与该日 master HEAD 相同，零代码变更）。已用真实 `scripts/feeds update` 验证三者可拉取且 HEAD 与锁定值一致：`bfe1c69` / `c58ec5a` / `e553e82`。升级时只改 `feeds.conf.default` |
 | `make defconfig` 静默丢弃 | 依赖缺失的包不报错、直接消失 | 关键包校验是唯一可靠兜底，新增自有包必须加进校验列表 |
+| 覆盖层验证比错对象 | 比 `staging_dir/root-x86` 得到「文件全缺失」的假阴性 | `files/` 在 mkfs 阶段注入，只能解包 squashfs 镜像比对，见第 5 节 |
 | ucode 预检误报 | `ipkg-*/` 打包中间产物缺库 | `pick_ucode()` 实测挑选 |
 | chroot 测试残留 | `package/cleanup` 失败、rootfs 被删空 | 用 `wsl -u root rm -rf /tmp/.uci/*`，检查无残留挂载 |
 | `set -euo pipefail` | `VAR=$(func)` 中 func 返回 1 直接退出 | 写 `VAR=$(func || true)` |
