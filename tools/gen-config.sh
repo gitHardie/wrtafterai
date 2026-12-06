@@ -174,10 +174,11 @@ ${NTP_BLOCK}
 UCIEOF
 uci commit system
 
-uci -q batch <<-UCIEOF
-	set luci.main.mediaurlbase='${THEME_MEDIAURL}'
-UCIEOF
-uci commit luci
+# 主题由 luci-theme-wrtafterai 的 uci-defaults 负责：
+# 注册 luci.themes.WrtAfterAI=${THEME_MEDIAURL}，仅全新安装时设为默认，
+# PKG_UPGRADE 时不覆盖用户选择。此处不写 luci.main.mediaurlbase，
+# 否则「主题是可选包」被破坏：卸载主题后 LuCI 会指向不存在的静态资源目录，
+# 且升级时会把用户自选主题强行改回。
 
 uci -q batch <<-UCIEOF
 	set dropbear.@dropbear[0].Interface='lan'
