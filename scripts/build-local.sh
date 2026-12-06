@@ -98,9 +98,14 @@ make defconfig || fail "make defconfig 失败"
 
 # 关键包校验
 say "步骤 4/7 关键包存在性校验"
-for pkg in luci-app-wrtafterai luci-theme-wrtafterai wrtafterai-settings tailscale luci-app-tailscale-community wrtafterai-mcp; do
+for pkg in luci-theme-wrtafterai wrtafterai-settings tailscale luci-app-tailscale-community wrtafterai-mcp; do
     grep -q "CONFIG_PACKAGE_${pkg}=y" .config || fail "关键包缺失: $pkg（检查 feeds 与依赖）"
     echo "  ✅ $pkg"
+done
+# Hub 不是包，而是 files/ 覆盖层内置；缺文件同样必须拦截
+for f in usr/share/ucode/luci/template/wrtafterai/hub.ut usr/share/luci/menu.d/luci-app-wrtafterai.json usr/share/rpcd/acl.d/luci-app-wrtafterai.json www/luci-static/wrtafterai/hub.js; do
+    [ -f "$HW_ROOT/files/$f" ] || fail "Hub 覆盖层文件缺失: files/$f"
+    echo "  ✅ files/$f"
 done
 
 # ---------- 5. ucode 语法预检 ----------
@@ -187,7 +192,7 @@ OUT_DIR="$BUILD_ROOT/bin/targets/x86/64"
 echo "  固件镜像:"
 ls -lh "$OUT_DIR"/*.img* 2>/dev/null | sed 's/^/    /' || echo "    （无镜像）"
 echo "  关键 apk 包:"
-for pkg in luci-app-wrtafterai luci-theme-wrtafterai wrtafterai-settings tailscale luci-app-tailscale-community wrtafterai-mcp; do
+for pkg in luci-theme-wrtafterai wrtafterai-settings tailscale luci-app-tailscale-community wrtafterai-mcp; do
     found=$(find "$BUILD_ROOT/bin" -name "${pkg}-*.apk" 2>/dev/null | head -1)
     if [ -n "$found" ]; then
         echo "    ✅ $(basename "$found")"

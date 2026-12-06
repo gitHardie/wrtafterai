@@ -110,9 +110,10 @@ CONFIG_VERSION_CODE_FILENAMES=n
 CONFIG_USE_APK=y
 
 # ---------- WrtAfterAI 自有包 ----------
+# Hub（WrtAfterAI 菜单四页）不是独立 apk 包，由 files/ 覆盖层在构建期直接内置：
+#   ucode 模板 / menu.d / rpcd ACL / 静态资源与 data/*.json → files/ 对应路径
+# 因此这里只保留首启配置包，避免生成可卸载的 luci-app-* 包与 i18n 子包。
 CONFIG_PACKAGE_wrtafterai-settings=y
-CONFIG_PACKAGE_luci-app-wrtafterai=y
-CONFIG_PACKAGE_luci-i18n-wrtafterai-zh-cn=y
 
 # ---------- 插件（wrtafterai-package feed，与 SYNC_LIST 对应） ----------
 # SoftEtherVPN 保留在 feed 供按需安装，不在默认固件中

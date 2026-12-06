@@ -1,11 +1,14 @@
 /**
  * WrtAfterAI Hub - shared data loader and primitive renderers.
- * GitHub raw primary, local fallback, 6 hour cache.
+ * 官网 gh-pages 主源 → GitHub raw 次选 → 固件内本地回退，6 小时缓存。
+ * 全部走 JSON 动态加载并用主题原语渲染；不使用 iframe，避免跨源框中框、
+ * 主题变量不共享、明暗不同步与离线空白。
  */
 (function () {
 	'use strict';
 
-	var REMOTE = window.WA_HUB_REMOTE || 'https://raw.githubusercontent.com/gitHardie/wrtafterai/main/package/wrtafterai/luci-app-wrtafterai/htdocs/luci-static/wrtafterai/data';
+	var REMOTE = window.WA_HUB_REMOTE || 'https://wrt.afterai.tech/data';
+	var SECONDARY = window.WA_HUB_SECONDARY || 'https://raw.githubusercontent.com/gitHardie/wrtafterai/main/files/www/luci-static/wrtafterai/data';
 	var LOCAL = window.WA_HUB_DATA_ROOT || '/luci-static/wrtafterai/data';
 	var OFFLINE = window.WA_HUB_OFFLINE === true;
 	var PREFIX = 'wrtafterai.hub.';
@@ -25,17 +28,25 @@
 		try { localStorage.setItem(PREFIX + key, JSON.stringify({ ts: Date.now(), data: data })); } catch (e) {}
 	}
 
+	function loadJSON(base, file) {
+		return fetch(base + '/' + file + '?_=' + Date.now(), {
+			cache: 'no-cache',
+			headers: { Accept: 'application/json' }
+		}).then(function (res) {
+			if (!res.ok) throw new Error('http ' + res.status);
+			return res.json();
+		});
+	}
+
 	function fetchJSON(file, callback) {
 		var cached = readCache(file);
 		if (cached) { callback(cached); return; }
-		var remoteStep = OFFLINE ? Promise.reject(new Error('offline')) :
-			fetch(REMOTE + '/' + file + '?_=' + Date.now(), { cache: 'no-cache', headers: { Accept: 'application/json' } })
-				.then(function (res) { if (!res.ok) throw new Error('remote'); return res.json(); });
-		remoteStep
+		var chain = OFFLINE ? Promise.reject(new Error('offline')) : loadJSON(REMOTE, file);
+		chain
 			.catch(function () {
-				return fetch(LOCAL + '/' + file + '?_=' + Date.now(), { cache: 'no-cache' })
-					.then(function (res) { if (!res.ok) throw new Error('local'); return res.json(); });
+				return OFFLINE ? Promise.reject(new Error('offline')) : loadJSON(SECONDARY, file);
 			})
+			.catch(function () { return loadJSON(LOCAL, file); })
 			.then(function (data) { writeCache(file, data); callback(data); })
 			.catch(function (err) { console.log('[WrtAfterAI] ' + file + ': ' + err.message); });
 	}

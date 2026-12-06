@@ -44,7 +44,6 @@ AI 驱动的家庭智能路由器固件。基座 **ImmortalWrt 25.12**（OpenWrt
 | NTP | `ntp1.aliyun.com`、`ntp.tencent.com`、`ntp.ntsc.ac.cn`、`time.apple.com` |
 | 默认主题 | `luci-theme-wrtafterai`（`/luci-static/wrtafterai`，Quiet Intelligence） |
 | 首页 | `https://wrt.afterai.tech` |
-| apk 源 | `https://wrt.afterai.tech/releases/25.12`（规划中，尚未开放） |
 
 ### 分区与镜像
 
@@ -66,7 +65,7 @@ AI 驱动的家庭智能路由器固件。基座 **ImmortalWrt 25.12**（OpenWrt
 
 | 类别 | 包 |
 | --- | --- |
-| 自有包 | `wrtafterai-settings`（首启配置）、`luci-app-wrtafterai`（Hub）、`luci-i18n-wrtafterai-zh-cn`（中文） |
+| 自有包 | `wrtafterai-settings`（首启配置）；WrtAfterAI Hub 不是可卸载包，由 `files/` 覆盖层在构建期直接内置 |
 | 容器 / 服务 | `docker`、`dockerd`、`luci-app-dockerman` |
 | 监控 / 服务 | `luci-app-netdata`、`luci-app-vlmcsd`；SoftEtherVPN 保留在 feed，可按需 `apk add luci-app-softethervpn` |
 | 远程访问 | `tailscale` + `luci-app-tailscale-community`（官方组合） |
@@ -88,9 +87,10 @@ AI 驱动的家庭智能路由器固件。基座 **ImmortalWrt 25.12**（OpenWrt
   （WorkBuddy / Claude Code / Coze / 通用 MCP 客户端，含 SKILL.md、44 个工具清单、配置示例）。
   命令行等价操作为 `wrtafterai-mcp token add/list/revoke`，新增/吊销同样即时生效。
 - **WrtAfterAI Hub**：LuCI 菜单「WrtAfterAI」下包含「关于 / AI 工具 / 技能库 / 版本与更新」四个页面，
-  共用一套 ucode 模板、数据加载层与菜单结构。关于页用一段式产品介绍 + 列表化功能清单，系统信息读
-  ubus + `/proc`；工具、技能、推荐与更新日志等内容从 GitHub raw 拉取（仓库公开后生效），失败回退
-  固件内 JSON，浏览器缓存 6 小时。要更新内容，改仓库 `htdocs/luci-static/wrtafterai/data/*.json` 并提交即可。
+  共用一套 ucode 模板、数据加载层与菜单结构，由 `files/` 覆盖层在构建期内置，不是可卸载包。
+  关于页用一段式产品介绍 + 列表化功能清单，系统信息读 ubus + `/proc`；工具、技能、推荐与更新日志等
+  内容走 JSON 动态加载：官网 `wrt.afterai.tech/data/` 主源 → GitHub raw 次选 → 固件内 JSON 回退，
+  浏览器缓存 6 小时。要更新内容，改 `gh-pages` 分支的 `data/*.json` 并提交即可，无需重编固件。
 
 ## 目录结构
 
@@ -98,16 +98,14 @@ AI 驱动的家庭智能路由器固件。基座 **ImmortalWrt 25.12**（OpenWrt
 ├── .config.seed                        # 编译配置（由 tools/gen-config.sh 生成）
 ├── feeds.conf.default                  # ImmortalWrt 25.12 生态 + 自有 feed
 ├── diy-part1.sh / diy-part2.sh         # 构建期自定义（仅限 config_generate 级系统修改）
-├── files/
+├── files/                              # 构建期覆盖层，直接进 rootfs
 │   ├── etc/banner                      # 登录横幅
-│   └── etc/apk/                        # （规划中）自有 apk 源与签名公钥
+│   ├── usr/share/ucode/luci/template/  # Hub 共用 ucode 模板（hub.ut）
+│   ├── usr/share/luci/menu.d/          # Hub 菜单注册
+│   ├── usr/share/rpcd/acl.d/           # Hub rpcd ACL
+│   └── www/luci-static/wrtafterai/     # Hub 样式、加载器与 data/*.json 本地回退
 ├── package/wrtafterai/
-│   ├── wrtafterai-settings/            # wrtafterai-settings 首启配置包（zzz-default-settings）
-│   │   └── files/zzz-default-settings  # 主机名/时区/NTP/主题/SSH/Tailscale 首启默认值
-│   └── luci-app-wrtafterai/            # WrtAfterAI Hub（关于 / AI 工具 / 技能库 / 版本与更新）
-│       ├── ucode/template/.../hub.ut   # 共用 ucode 模板，按菜单路径切换页面
-│       ├── root/.../menu.d/            # 四项菜单注册 + rpcd ACL
-│       └── htdocs/.../data/*.json      # 动态内容（GitHub raw 主源 + 本地 fallback，6h 缓存）
+│   └── wrtafterai-settings/            # 首启配置包（zzz-default-settings）
 ├── tools/
 │   ├── wrtafterai.conf                 # 配置清单（唯一配置源）
 │   └── gen-config.sh                   # 生成/校验 .config.seed + banner + zzz-default-settings
@@ -115,8 +113,11 @@ AI 驱动的家庭智能路由器固件。基座 **ImmortalWrt 25.12**（OpenWrt
 │   ├── build-local.sh                  # 本地一键编译（src-link 指向两仓库）
 │   ├── version.sh                      # 版本号 YY.ww
 │   └── update-feeds.sh
-└── .github/workflows/build.yml         # 每周自动编译 + Release
+└── .github/workflows/build.yml         # 每月 1/15 自动编译 + Release
 ```
+
+官网与全部设计文档在同仓库的 `gh-pages` 分支（站点根 + `docs/`），采用 Pages 的
+Deploy from a branch 发布，不在 `main` 分支内。
 
 ## 修改配置的正确姿势
 
@@ -143,7 +144,7 @@ bash scripts/build-local.sh --skip-feeds         # 增量编译，网络不稳�
 ```
 
 脚本会自动：克隆/复用 `~/openwrt` 基座 → src-link 挂两个本地仓库 → 载入 `.config.seed`
-→ 校验 5 个关键包（缺一即失败，不出残缺固件）→ 打上游补丁 → 编译 → 列产物清单。
+→ 校验关键包与 Hub 内置文件（缺一即失败，不出残缺固件）→ 打上游补丁 → 编译 → 列产物清单。
 
 产物：`~/openwrt/bin/targets/x86/64/wrtafterai-25.12-...-squashfs-combined-efi.img.gz`
 
@@ -155,24 +156,8 @@ bash scripts/build-local.sh --skip-feeds         # 增量编译，网络不稳�
 
 ### CI
 
-每周一自动编译，产物发布到 GitHub Releases（`vYY.ww`）。仓库公开后启用。
-
-## 自有 apk feed（规划中）
-
-25.12 路由器端包管理为 apk，自有源 = 仓库服务器 + 签名密钥：
-
-1. 签名密钥：`openssl genrsa -out wrtafterai.pem 2048`；公钥放固件 `files/etc/apk/keys/wrtafterai.pub`，私钥存 CI secrets 与 feed 服务器
-2. feed 源地址：`https://wrt.afterai.tech/releases/25.12`（写入 `CONFIG_VERSION_REPO`）
-3. 路由器端自定义源：`/etc/apk/repositories.d/customfeeds.list`
-4. 参考：OpenWrt [opkg-to-apk cheatsheet](https://openwrt.org/docs/guide-user/additional-software/opkg-to-apk-cheatsheet)
-
-## 从 rclaw 迁移的变更（2026-10-07）
-
-- 改名 rclaw → **wrtafterai**，与 AfterAI 品牌统一；域名 wrt.afterai.tech
-- 基座 coolsnowwolf/lede → **ImmortalWrt 25.12**；发行版信息改由 `CONFIG_VERSION_*` 原生生成（废除 sed openwrt_release）
-- 移除 `luci-app-xunlei`（闭源无维护，apk 下不可靠适配）
-- luci-app-wrtafterai 移入 `package/` 构建树；新增 `+luci-compat` 依赖
-- 旧 RClaw 设备升级：DISTRIB_ID 已变更，attendedsysupgrade 无法跨发行版识别，需手动刷机一次
+每月 1 / 15 日自动编译两次（约每两周一次），产物发布到 GitHub Releases（`vYY.ww`）。
+仓库公开后启用；也可手动触发 `workflow_dispatch` 并选择 `clean_build` 做全量重编。
 
 ## 商标与许可
 

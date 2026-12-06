@@ -25,7 +25,3 @@ Thumbs.db
 *.bak
 *.tmp
 *.log
-
-# 官网文档阅读页是生成物（由 docs/build-html.py 从 Markdown 重建，
-# .github/workflows/pages.yml 部署时自动生成），Markdown 才是唯一源
-site/docs/index.html
