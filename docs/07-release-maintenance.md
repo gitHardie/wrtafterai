@@ -19,7 +19,7 @@
 
 ## 3. GitHub 推送流程（当前最需要执行的一步）
 
-现状：改动已本地提交（主仓 `9eb4804` 45 文件、package 仓 `7c3ce9c` 62 文件），**两仓均 `ahead 1`、未推送**。由于 CI 用 `src-git` 拉 `wrtafterai-package`，**未推送 = CI 固件仍是旧主题 / 旧 MCP / 旧 Hub**。
+现状：改动已本地提交（主仓 `ff1a895`、package 仓 `9b7ce16`、官网 `gh-pages` 分支），**两仓 `ahead 6` / `ahead 3`、均未推送**。由于 CI 用 `src-git` 拉 `wrtafterai-package`，**未推送 = CI 固件仍是旧主题 / 旧 MCP / 旧 Hub**。
 
 稳定后按此顺序：
 
@@ -36,7 +36,7 @@
 | 频率 | 动作 |
 | --- | --- |
 | 每次设计变更 | 改 conf/源码 → `gen-config.sh` → 更新 `docs/` → 提交推送 |
-| 内容更新 | 改 Hub 的 `data/*.json` → 推 GitHub → 6h 内生效（无需重编固件） |
+| 内容更新 | 改 gh-pages 分支 `data/*.json`（文案在 `content.json`）→ 推 GitHub → 6h 内生效（无需重编固件）；Hub 版式独立，不随主题切换变化 |
 | 每月 1/15 日 | CI 自动编译 |
 | 每周一 11:00 | 自动同步插件（修复 P0 后） |
 | 每月 / 上游有安全更新时 | `03` 的上游合并流程：fetch → 定性本地改动 → 清理可再生产物 → ff-only 合并 → `--clean` 完整编译 |
@@ -78,6 +78,8 @@
 | ~~P1~~ | `zzz-default-settings` 无条件写 `mediaurlbase`，与主题包 uci-defaults 冲突 | ✅ **已修复（`793d687`）** | 主题是可选包，硬写会在卸载主题后指向不存在的静态资源、且升级覆盖用户主题选择。改为由主题包 `30_luci-theme-wrtafterai` 单独负责（已注册 `luci.themes.WrtAfterAI` 且 `PKG_UPGRADE` 不覆盖） |
 | P2 | `luci-app-xunlei` 残留 | ⬜ **保留未删** | 已从 `SYNC_LIST` 移除但目录仍在 package 仓；修复后的 prune 会正确处理它。本轮按文件同步规则只做只读模拟，未删除 |
 | P2 | 主题 / MCP / Skill 版本号各自维护 | ⬜ **待办** | 发布前统一核对，必要时在 conf 中集中声明 |
+
+**2026-12-07 追加**：主题 `0.3.2` 修掉无标题 CBI 字段的 200px 塌缩；Hub 建立独立 `hub-*` 设计体系（四色公共色板、自有原语、作用域 reset、div+role 容器、明暗与响应式），改用固定 `/luci-static/wrtafterai/` 资产路径，全部文案外置到 `content.json`；两端构建校验补该文件。Edge headless 跨 8 套主题 CSS + 无主题 CSS 实测版式一致；增量编译 EXIT=0，镜像 `82922414…`，覆盖层 15/15 逐字节一致。**首个版本发布前的本地验证已完成**，下一步按第 3 节顺序推送并由 `build.yml` 产出 `v26Q4` Release。
 
 > 本轮（2026-12-05）已改 6 类；**2026-12-06 追加结构调整**：Hub 由独立包改为 `files/` 覆盖层内置（含 menu.d/ACL/ucode/静态资源）、`hub.js` 改为官网→GitHub raw→本地三级 JSON 加载、`gen-config.sh` 去掉两个包并重新生成三件套、两个构建脚本与 CI 增加 Hub 内置文件校验、官网与文档迁至 `gh-pages` 分支、`pages.yml` 删除、CI 改为每月 1/15 两次、README 精简、去掉 `zzz-default-settings` 的 `mediaurlbase` 硬写。**结构调整后的 `--clean` 完整编译（EXIT=0，`c9e627e…`，14/14 覆盖层进镜像）与 `793d687` 的增量复验（EXIT=0，`4cf81d4c…`）均已通过**，当前镜像为最终可测基线。**未做**：git 推送、Pages 启用与 DNS、官网 JSON 跨域头实测、实机刷机验收。
 

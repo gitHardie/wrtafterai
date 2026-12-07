@@ -149,3 +149,4 @@ LuCI 的 `.ut` 模板在**浏览器请求时**才由 ucode 编译，固件编译
 - 输出目录：`~/openwrt/bin/targets/x86/64/`
 - 主要镜像：`wrtafterai-<季度>-x86-64-generic-squashfs-combined-efi.img.gz`（另有非 EFI、`rootfs.img.gz`、`kernel.bin`、`rootfs.tar.gz`、`.manifest`、`sha256sums`）
 - 核验：主题版本文件、7 个 CSS 与 `theme.js`、`hub.js`、Glass 菜单 `depends.uci` 是否与源码逐字节一致（`cmp`），并记录 SHA256。
+- 2026-12-07 增量复验：`build-local.sh --skip-download --skip-feeds` EXIT=0，`wrtafterai-26q4-...-combined-efi.img.gz` SHA256 `829224147dc1186bc003371fb0bc9e1ad988288fa141154ef007ea59aab72e0f`；解包 squashfs 后 **Hub 覆盖层 15/15 逐字节一致**（新增 `data/content.json`），镜像内 `hub.ut` 已改用固定 `/luci-static/wrtafterai/` 资产路径，主题版本 0.3.2。关键文件校验从 4 个 Hub 内置文件增加到 5 个（含 `content.json`）。

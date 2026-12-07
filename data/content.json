@@ -1,0 +1,91 @@
+{
+	"brand": {
+		"name": "WrtAfterAI",
+		"edition": "AfterAI Edition",
+		"slogan": "AI. 然后呢？—— 一台为智能体准备好的家庭路由器",
+		"footer": "WrtAfterAI · AfterAI · Based on ImmortalWrt 25.12 · GPL-2.0"
+	},
+	"nav": [
+		{ "id": "about", "label": "关于", "url": "/cgi-bin/luci/admin/wrtafterai/about" },
+		{ "id": "tools", "label": "AI 工具", "url": "/cgi-bin/luci/admin/wrtafterai/tools" },
+		{ "id": "skills", "label": "技能库", "url": "/cgi-bin/luci/admin/wrtafterai/skills" },
+		{ "id": "releases", "label": "版本与更新", "url": "/cgi-bin/luci/admin/wrtafterai/releases" }
+	],
+	"badges": [ "apk", "MCP 44" ],
+	"labels": {
+		"open": "打开",
+		"more": "了解更多",
+		"download": "下载 Skill",
+		"build": "Build",
+		"source": "来源",
+		"version": "版本"
+	},
+	"metrics": [ "CPU", "内存", "存储", "运行", "内核", "主机" ],
+	"pages": {
+		"about": {
+			"title": "关于",
+			"subtitle": "认识这台路由器",
+			"lead": "WrtAfterAI 是基于 ImmortalWrt 25.12 的家庭路由器固件，面向希望用 AI 智能体参与网络与设备管理的用户。它把稳定的路由底座、远程访问、常见运维工具和可审计的 MCP 控制接口放在同一个开箱即用的系统里：你既可以照常使用 LuCI，也可以让本地 Agent 查询状态、排查问题，并在授权范围内执行常用管理操作。",
+			"sections": {
+				"features": "固件包含什么",
+				"maintain": "谁在做 · 怎么更新",
+				"promotion": "推荐与发现",
+				"quicklinks": "快捷入口",
+				"announcement": "公告",
+				"projects": "项目"
+			},
+			"maintain": [
+				{ "tag": "MAINTAINERS", "title": "创建与维护", "body": "AfterAI 团队维护，GPL-2.0 开源。固件与插件分两个仓库，源码与变更全部可查。" },
+				{ "tag": "RELEASE CADENCE", "title": "更新节奏", "body": "版本按季度代号管理。本页公告、推荐与变更记录从官网拉取，本地缓存 6 小时，离线时回退到固件内置内容。" },
+				{ "tag": "FEEDBACK", "title": "反馈与参与", "body": "遇到问题去 GitHub Issues 反馈；功能建议与插件需求也欢迎提交。" }
+			],
+			"projects": [
+				{ "name": "固件仓库", "url": "https://github.com/gitHardie/wrtafterai" },
+				{ "name": "插件仓库", "url": "https://github.com/gitHardie/wrtafterai-package" },
+				{ "name": "报告问题", "url": "https://github.com/gitHardie/wrtafterai/issues" },
+				{ "name": "官方网站", "url": "https://wrt.afterai.tech" }
+			]
+		},
+		"tools": {
+			"title": "AI 工具",
+			"subtitle": "把路由器接入智能体工作流",
+			"lead": "这里收录与 WrtAfterAI 配套的 AI 工具与接入方式。所有条目都标明来源、版本与入口；第三方工具保留原始链接，不由固件项目代为背书。",
+			"sections": {
+				"tools": "工具清单",
+				"connect": "接入方式"
+			},
+			"steps": [
+				{ "title": "生成访问令牌", "body": "在 LuCI「系统 → 管理权 → MCP 授权」里新建命名令牌，按用途选择只读或读写权限。" },
+				{ "title": "填入 MCP 配置", "body": "把路由器地址与令牌写入本地 Agent 的 MCP 配置；安装配套技能后可以直接使用工具清单里的能力。" },
+				{ "title": "按需选择权限", "body": "日常查询使用只读令牌；需要执行管理操作时再换读写令牌，写操作仍需干跑预览与二次确认。" }
+			]
+		},
+		"skills": {
+			"title": "技能库",
+			"subtitle": "可安装、可复用的路由器技能",
+			"lead": "技能库面向希望在 WorkBuddy、Claude Code、Coze 或其他 MCP 客户端里直接管理路由器的用户。每个技能包都包含说明、工具参考、安全边界与配置示例。",
+			"sections": {
+				"skills": "可安装技能",
+				"boundary": "安全边界"
+			},
+			"boundary": {
+				"lead": "技能不会获得任意 shell 或任意 UCI 权限。写操作需要读写令牌、干跑预览与二次确认；高危操作不在首批工具范围内。",
+				"points": [
+					"令牌按名称落库，可复制、可吊销，默认不预置任何密钥",
+					"写工具走白名单，操作前自动备份 UCI 配置，失败可回滚",
+					"每次调用写入审计日志，包含工具名、参数摘要与结果",
+					"只读令牌覆盖状态、网络、客户端、流量、硬盘与日志查询"
+				]
+			}
+		},
+		"releases": {
+			"title": "版本与更新",
+			"subtitle": "固件变化与维护记录",
+			"lead": "版本按季度代号管理。更新日志来自固件仓库，页面会缓存最近一次成功获取的内容；离线时仍可查看固件内置的记录。",
+			"sections": {
+				"changelog": "更新日志",
+				"announcement": "公告"
+			}
+		}
+	}
+}
