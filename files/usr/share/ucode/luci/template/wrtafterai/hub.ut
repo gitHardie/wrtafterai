@@ -9,19 +9,6 @@
 	if (page != 'about' && page != 'tools' && page != 'skills' && page != 'releases')
 		page = 'about';
 
-	let page_title = _('关于');
-	let page_subtitle = _('认识这台路由器');
-	if (page == 'tools') {
-		page_title = _('AI 工具');
-		page_subtitle = _('把路由器接入智能体工作流');
-	} else if (page == 'skills') {
-		page_title = _('技能库');
-		page_subtitle = _('可安装、可复用的路由器技能');
-	} else if (page == 'releases') {
-		page_title = _('版本与更新');
-		page_subtitle = _('固件变化与维护记录');
-	}
-
 	let release = {};
 	let release_raw = readfile('/etc/openwrt_release');
 	if (release_raw) {
@@ -69,103 +56,112 @@
 	}
 %}
 
-<link rel="stylesheet" href="{{ resource }}/wrtafterai/hub.css" />
-<script>window.WA_HUB_PAGE = '{{ page }}';</script>
+<!-- Hub is a self-contained design island: absolute asset paths, own CSS
+     primitives and own palette. It must render identically under any LuCI
+     theme (mediaurlbase/resourcebase are theme-dependent, never use them). -->
+<link rel="stylesheet" href="/luci-static/wrtafterai/hub.css" />
+<script>
+window.WA_HUB_PAGE = '{{ page }}';
+</script>
 
-<div class="wa-hub wa-stack" data-wa-page="{{ page }}">
-	<div class="wa-hub-hero wa-cluster">
-		<div class="wa-hub-logo"><img src="{{ resource }}/wrtafterai/logo.svg" alt="WrtAfterAI" onerror="this.style.display='none'" /></div>
-		<div class="wa-hub-hero-main wa-stack">
-			<div class="wa-hub-title-line"><h1>WrtAfterAI</h1><span class="wa-badge">AfterAI Edition</span></div>
-			<p class="wa-hub-slogan">AI. 然后呢？—— 一台为智能体准备好的家庭路由器</p>
-			<div class="wa-cluster">
-				<span class="wa-badge primary">{{ version }}</span>
-				<span class="wa-badge">{{ arch }}</span>
-				<span class="wa-badge">apk</span>
-				<span class="wa-badge">MCP 44</span>
-				{% if (revision): %}<span class="wa-badge">Build {{ revision }}</span>{% endif %}
+<div class="hub" data-hub-page="{{ page }}" data-hub-theme="light">
+	<div class="hub-masthead" role="banner">
+		<div class="hub-brandmark"><img src="/luci-static/wrtafterai/logo.svg" alt="" onerror="this.style.display='none'" /></div>
+		<div class="hub-masthead-copy">
+			<div class="hub-title-line"><h1 data-hub-text="brand.name"></h1><span class="hub-badge hub-badge-cyan" data-hub-text="brand.edition"></span></div>
+			<p class="hub-slogan" data-hub-text="brand.slogan"></p>
+			<div class="hub-badges" id="hub-badges" data-hub-build="{{ revision }}">
+				<span class="hub-badge hub-badge-accent">{{ version }}</span>
+				<span class="hub-badge">{{ arch }}</span>
 			</div>
 		</div>
 	</div>
 
-	<div class="wa-hub-page-head">
-		<h2>{{ page_title }}</h2>
-		<p>{{ page_subtitle }}</p>
+	<div class="hub-nav" id="hub-nav" role="navigation" aria-label="WrtAfterAI Hub"></div>
+
+	<div class="hub-page-head">
+		<h2 data-hub-text="pages.{{ page }}.title"></h2>
+		<p data-hub-text="pages.{{ page }}.subtitle"></p>
 	</div>
+	<p class="hub-lead" data-hub-text="pages.{{ page }}.lead"></p>
 
 	{% if (page == 'about'): %}
-	<div class="wa-hub-lead wa-notice info">
-		<p>WrtAfterAI 是基于 ImmortalWrt 25.12 的家庭路由器固件，面向希望用 AI 智能体参与网络与设备管理的用户。它把稳定的路由底座、远程访问、常见运维工具和可审计的 MCP 控制接口放在同一个开箱即用的系统里：你既可以照常使用 LuCI，也可以让本地 Agent 查询状态、排查问题，并在授权范围内执行常用管理操作。</p>
+	<div class="hub-metrics">
+		<div class="hub-metric"><span class="hub-metric-label" data-hub-text="metrics.0"></span><span class="hub-metric-value">{{ cpu }}</span></div>
+		<div class="hub-metric"><span class="hub-metric-label" data-hub-text="metrics.1"></span><span class="hub-metric-value">{{ mem_mb }} MB</span></div>
+		<div class="hub-metric"><span class="hub-metric-label" data-hub-text="metrics.2"></span><span class="hub-metric-value">{{ storage }}</span></div>
+		<div class="hub-metric"><span class="hub-metric-label" data-hub-text="metrics.3"></span><span class="hub-metric-value">{{ uptime_str }}</span></div>
+		<div class="hub-metric"><span class="hub-metric-label" data-hub-text="metrics.4"></span><span class="hub-metric-value">{{ kernel }}</span></div>
+		<div class="hub-metric"><span class="hub-metric-label" data-hub-text="metrics.5"></span><span class="hub-metric-value">{{ hostname }}</span></div>
 	</div>
 
-	<div class="wa-hub-statusbar wa-metrics">
-		<div class="wa-metric"><span class="wa-metric-label">CPU</span><span class="wa-metric-value">{{ cpu }}</span></div>
-		<div class="wa-metric"><span class="wa-metric-label">内存</span><span class="wa-metric-value">{{ mem_mb }} MB</span></div>
-		<div class="wa-metric"><span class="wa-metric-label">存储</span><span class="wa-metric-value">{{ storage }}</span></div>
-		<div class="wa-metric"><span class="wa-metric-label">运行</span><span class="wa-metric-value">{{ uptime_str }}</span></div>
-		<div class="wa-metric"><span class="wa-metric-label">内核</span><span class="wa-metric-value">{{ kernel }}</span></div>
-		<div class="wa-metric"><span class="wa-metric-label">主机</span><span class="wa-metric-value">{{ hostname }}</span></div>
+	<div class="hub-section" data-hub-section="features" hidden>
+		<h3 class="hub-section-title" data-hub-text="pages.about.sections.features"></h3>
+		<div class="hub-feed" id="hub-features"></div>
 	</div>
 
-	<div class="wa-hub-section wa-panel" id="features-section" style="display:none;">
-		<h3>固件包含什么</h3>
-		<div class="wa-feed" id="features-content"></div>
+	<div class="hub-section">
+		<h3 class="hub-section-title" data-hub-text="pages.about.sections.maintain"></h3>
+		<div class="hub-grid hub-grid-3" id="hub-maintain"></div>
 	</div>
 
-	<div class="wa-hub-section wa-hub-maintain wa-panel">
-		<h3>谁在做 · 怎么更新</h3>
-		<div class="wa-hub-maintain-grid wa-grid">
-			<div class="wa-object"><div class="wa-object-body"><span class="wa-badge">MAINTAINERS</span><h4>创建与维护</h4><p>AfterAI 团队维护，GPL-2.0 开源。固件与插件分两个仓库，源码与变更全部可查。</p></div></div>
-			<div class="wa-object"><div class="wa-object-body"><span class="wa-badge">RELEASE CADENCE</span><h4>更新节奏</h4><p>季度版本代号 {{ version }}。本页公告、推荐与变更记录从 GitHub 拉取，本地缓存 6 小时。</p></div></div>
-			<div class="wa-object"><div class="wa-object-body"><span class="wa-badge">FEEDBACK</span><h4>反馈与参与</h4><p>遇到问题去 GitHub Issues 反馈；功能建议与插件需求也欢迎提交。</p></div></div>
-		</div>
+	<div class="hub-section" data-hub-section="promotion" hidden>
+		<h3 class="hub-section-title" data-hub-text="pages.about.sections.promotion"></h3>
+		<div class="hub-grid hub-grid-2" id="hub-promotion"></div>
 	</div>
 
-	<div class="wa-hub-section wa-panel" id="promotion-section" style="display:none;">
-		<h3>推荐与发现</h3>
-		<div class="wa-grid" id="promotion-content"></div>
+	<div class="hub-section" data-hub-section="quicklinks" hidden>
+		<h3 class="hub-section-title" data-hub-text="pages.about.sections.quicklinks"></h3>
+		<div class="hub-tiles" id="hub-quicklinks"></div>
 	</div>
 
-	<div class="wa-hub-section wa-panel" id="quicklinks-section" style="display:none;">
-		<h3>快捷入口</h3>
-		<div class="wa-grid" id="quicklinks-content"></div>
+	<div class="hub-section" data-hub-section="announcement" hidden>
+		<h3 class="hub-section-title" data-hub-text="pages.about.sections.announcement"></h3>
+		<div class="hub-feed" id="hub-announcement"></div>
 	</div>
 
-	<div class="wa-hub-section wa-panel" id="announcement-section" style="display:none;">
-		<h3>公告</h3><div class="wa-feed" id="announcement-content"></div>
-	</div>
-
-	<div class="wa-hub-section wa-panel">
-		<h3>项目</h3>
-		<div class="wa-cluster">
-			<a class="cbi-button" href="https://github.com/gitHardie/wrtafterai" target="_blank" rel="noopener noreferrer">固件仓库</a>
-			<a class="cbi-button" href="https://github.com/gitHardie/wrtafterai-package" target="_blank" rel="noopener noreferrer">插件仓库</a>
-			<a class="cbi-button" href="https://github.com/gitHardie/wrtafterai/issues" target="_blank" rel="noopener noreferrer">报告问题</a>
-			<a class="cbi-button" href="https://wrt.afterai.tech" target="_blank" rel="noopener noreferrer">官方网站</a>
-		</div>
+	<div class="hub-section">
+		<h3 class="hub-section-title" data-hub-text="pages.about.sections.projects"></h3>
+		<div class="hub-actions" id="hub-projects"></div>
 	</div>
 	{% endif %}
 
 	{% if (page == 'tools'): %}
-	<div class="wa-hub-lead wa-notice info"><p>这里收录与 WrtAfterAI 配套的 AI 工具与接入方式。所有条目都标明来源、版本与入口；第三方工具保留原始链接，不由固件项目代为背书。</p></div>
-	<div class="wa-hub-section wa-panel" id="tools-section" style="display:none;"><h3>工具清单</h3><div class="wa-feed" id="tools-content"></div></div>
-	<div class="wa-hub-section wa-panel"><h3>接入方式</h3><p>在 LuCI「系统 → 管理权 → MCP 授权」生成令牌，然后把路由器地址与令牌填入本地 Agent 的 MCP 配置。日常查询建议使用只读令牌；需要执行管理操作时再使用读写令牌。</p></div>
+	<div class="hub-section" data-hub-section="tools" hidden>
+		<h3 class="hub-section-title" data-hub-text="pages.tools.sections.tools"></h3>
+		<div class="hub-cards" id="hub-tools"></div>
+	</div>
+	<div class="hub-section">
+		<h3 class="hub-section-title" data-hub-text="pages.tools.sections.connect"></h3>
+		<div class="hub-steps" id="hub-steps"></div>
+	</div>
 	{% endif %}
 
 	{% if (page == 'skills'): %}
-	<div class="wa-hub-lead wa-notice info"><p>技能库面向希望在 WorkBuddy、Claude Code、Coze 或其他 MCP 客户端里直接管理路由器的用户。每个技能包都包含说明、工具参考、安全边界与配置示例。</p></div>
-	<div class="wa-hub-section wa-panel" id="skills-section" style="display:none;"><h3>可安装技能</h3><div class="wa-feed" id="skills-content"></div></div>
-	<div class="wa-hub-section wa-panel"><h3>安全边界</h3><p>技能不会获得任意 shell 或任意 UCI 权限。写操作需要读写令牌、干跑预览与二次确认；高危操作不在首批工具范围内。</p></div>
+	<div class="hub-section" data-hub-section="skills" hidden>
+		<h3 class="hub-section-title" data-hub-text="pages.skills.sections.skills"></h3>
+		<div class="hub-cards" id="hub-skills"></div>
+	</div>
+	<div class="hub-section">
+		<h3 class="hub-section-title" data-hub-text="pages.skills.sections.boundary"></h3>
+		<p class="hub-section-lead" id="hub-boundary-lead"></p>
+		<ul class="hub-points" id="hub-boundary-points"></ul>
+	</div>
 	{% endif %}
 
 	{% if (page == 'releases'): %}
-	<div class="wa-hub-lead wa-notice info"><p>版本按季度代号管理，例如 {{ version }}。更新日志来自固件仓库，页面会缓存最近一次成功获取的内容；离线时仍可查看固件内置的记录。</p></div>
-	<div class="wa-hub-section wa-panel" id="changelog-section" style="display:none;"><h3>更新日志</h3><div class="wa-timeline" id="changelog-content"></div></div>
-	<div class="wa-hub-section wa-panel" id="announcement-section" style="display:none;"><h3>公告</h3><div class="wa-feed" id="announcement-content"></div></div>
+	<div class="hub-section" data-hub-section="changelog" hidden>
+		<h3 class="hub-section-title" data-hub-text="pages.releases.sections.changelog"></h3>
+		<div class="hub-timeline" id="hub-changelog"></div>
+	</div>
+	<div class="hub-section" data-hub-section="announcement" hidden>
+		<h3 class="hub-section-title" data-hub-text="pages.releases.sections.announcement"></h3>
+		<div class="hub-feed" id="hub-announcement"></div>
+	</div>
 	{% endif %}
 
-	<div class="wa-hub-footer">WrtAfterAI · AfterAI · Based on ImmortalWrt 25.12 · GPL-2.0</div>
+	<div class="hub-footer" data-hub-text="brand.footer"></div>
 </div>
 
-<script src="{{ resource }}/wrtafterai/hub.js"></script>
+<script src="/luci-static/wrtafterai/hub.js"></script>
 {% include('footer') %}

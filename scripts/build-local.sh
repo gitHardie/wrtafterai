@@ -103,7 +103,7 @@ for pkg in luci-theme-wrtafterai wrtafterai-settings tailscale luci-app-tailscal
     echo "  ✅ $pkg"
 done
 # Hub 不是包，而是 files/ 覆盖层内置；缺文件同样必须拦截
-for f in usr/share/ucode/luci/template/wrtafterai/hub.ut usr/share/luci/menu.d/luci-app-wrtafterai.json usr/share/rpcd/acl.d/luci-app-wrtafterai.json www/luci-static/wrtafterai/hub.js; do
+for f in usr/share/ucode/luci/template/wrtafterai/hub.ut usr/share/luci/menu.d/luci-app-wrtafterai.json usr/share/rpcd/acl.d/luci-app-wrtafterai.json www/luci-static/wrtafterai/hub.js www/luci-static/wrtafterai/data/content.json; do
     [ -f "$HW_ROOT/files/$f" ] || fail "Hub 覆盖层文件缺失: files/$f"
     echo "  ✅ files/$f"
 done
