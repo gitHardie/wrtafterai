@@ -2,7 +2,7 @@
 
 > 一套文档，回答「这个固件到底是什么、定义在哪里、怎么改、怎么发」。
 > 整理日期：2026-12-05 ｜ 依据：两仓工作树实测 + 合并上游后完整编译日志 + 上游 `immortalwrt/openwrt-25.12` @ `7e9c221aed`
-> 当前代码状态（2026-12-07）：主题 `0.3.2`、MCP `0.2.0`、Hub 独立设计体系 + 内容外置。`main` 已收敛为项目本体（`ff1a895`），官网与本文档在 `gh-pages` 分支，package 仓 `9b7ce16`；**三处均未推送 GitHub**。结构调整后 `--clean` 完整编译（`c9e627e…`）、首启设置修复的增量复验（`4cf81d4c…`）与 Hub 独立设计后的增量复验（`82922414…`，覆盖层 15/15）**均已成功（EXIT=0）**，当前 `82922414…` 为最终可测基线。
+> 当前代码状态（2026-12-07）：主题 `0.3.2`、MCP `0.2.0`、Hub 独立设计体系 + 内容外置。`main` 已收敛为项目本体（`a3a684c`），官网与本文档在 `gh-pages` 分支（`0ca344f`），package 仓 `9b7ce16`；**三处均已推送、两仓已公开，首个版本 `v26Q4` 已发布**。结构调整后 `--clean` 完整编译（`c9e627e…`）、首启设置修复的增量复验（`4cf81d4c…`）与 Hub 独立设计后的增量复验（`82922414…`，覆盖层 15/15）**均已成功（EXIT=0）**，当前 `82922414…` 为最终可测基线。
 
 ## 为什么要有这套文档
 
@@ -49,12 +49,15 @@
 4. **三个第三方 feed 锁定**：`routing` / `telephony` 固定到 `openwrt-25.12` 分支，OpenClash 用 `^commit` 绝对锁定到 `v0.48.002`（与原 master HEAD 相同，零代码变更）；已用真实 `feeds update` 验证可拉取、HEAD 一致。
 5. **结构收敛（2026-12-06）**：官网与全部设计文档迁入主仓 `gh-pages` 分支，`main` 只留项目本体 + 精简 README；Hub 由独立 apk 包改为 `files/` 覆盖层内置；自动编译改为每月 1/15 两次。详见 `02` 第 6 节与 `05`。
 
-## 尚未执行（需确认后再动）
+## 已完成 / 剩余外部动作
 
-- **推送 GitHub**（不可逆的公开动作，CI 用 `src-git`）：三处本地提交均未推送，顺序见 `07` 第 3 节
-- **启用 GitHub Pages**：推送后在仓库 Settings 选「Deploy from a branch → gh-pages / root」，并配置 `wrt.afterai.tech` 的 DNS CNAME
-- **实机验收**：当前镜像 `82922414…` 需刷机验证（建议不保留旧配置），并确认主题切换/卸载后 Hub 仍完整、LuCI 仍正常
-- **自有包双 feed 收敛**（P2 建议）：settings 仍在 `wrtafterai_local` feed，涉及 4 处配置联动，需单独评估
+- ✅ 三处分支已推送、两仓已公开：主仓 `a3a684c`、package 仓 `9b7ce16`、官网 `gh-pages` `0ca344f`
+- ✅ 首个版本已发布：[Release `v26Q4`](https://github.com/gitHardie/wrtafterai/releases/tag/v26Q4)，含 3 个固件镜像 + `sha256sums` + `version.txt`
+- ✅ GitHub Pages 已启用（Deploy from a branch → `gh-pages` / root，`cname=wrt.afterai.tech`，状态 `built`）；用强制解析实测 `data/content.json` 为 HTTP 200、`content-type: application/json`、`access-control-allow-origin: *`
+- ⬜ **DNS CNAME**：需在域名服务商把 `wrt.afterai.tech` 指向 `gitHardie.github.io`；未配置时官网主源不可达，Hub 自动回退 GitHub raw 与固件内置 JSON
+- ⬜ **CI Actions 额度**：`build.yml` 多次触发均在 `Set up job` 阶段 6 秒内失败、日志为空（`ubuntu-22.04` 与 `ubuntu-24.04` 皆然），属账号级 runner 分配限制，需在 GitHub 账号 Billing / Actions 页面核查
+- ⬜ **实机验收**：当前镜像 `82922414…` 需刷机验证（建议不保留旧配置），并确认主题切换/卸载后 Hub 仍完整、LuCI 仍正常
+- ⬜ **自有包双 feed 收敛**（P2 建议）：settings 仍在 `wrtafterai_local` feed，涉及 4 处配置联动，需单独评估
 
 ## 阅读版（单文件 HTML）
 

@@ -17,19 +17,22 @@
 - **CI**：`build.yml` 每月 1 / 15 日 02:00（北京）自动编译两次（约每两周一次，日期固定便于记忆），或手动触发（可选 clean build）；产出 Release + `sha256sums.txt` + `version.txt`，`delete-older-releases` 保留最近 10 个
 - **package 仓**：`build-test.yml` 做逐包编译测试与 apk 审计门禁；`sync.yml` 每周一 11:00 从上游同步插件（**见 P0 隐患，修复前不要触发**）
 
-## 3. GitHub 推送流程（当前最需要执行的一步）
+## 3. GitHub 推送与首版发布（2026-12-07 已执行）
 
-现状：改动已本地提交（主仓 `ff1a895`、package 仓 `9b7ce16`、官网 `gh-pages` 分支），**两仓 `ahead 6` / `ahead 3`、均未推送**。由于 CI 用 `src-git` 拉 `wrtafterai-package`，**未推送 = CI 固件仍是旧主题 / 旧 MCP / 旧 Hub**。
+已按顺序完成：
 
-稳定后按此顺序：
+1. 推送 `wrtafterai-package` → `9b7ce16`（CI 用 `src-git` 拉它）
+2. 推送 `wrtafterai/main` → `ff1a895`（中途一次 TLS 握手瞬时失败，重试成功；`gh-pages` 分支推送不受影响）
+3. 推送 `gh-pages` → `0ca344f`（远端首个 gh-pages 分支，`-u origin gh-pages`）
+4. 两个仓库由 private 改为 **public**（私有仓在 Free 计划下无法启用 Pages，且 CI 无凭据拉不到私有 package 仓）
+5. 启用 GitHub Pages：`POST /repos/.../pages`，`source.branch=gh-pages`、`path=/`、`cname=wrt.afterai.tech`，状态 `built`；强制解析实测 `data/content.json` HTTP 200 + `access-control-allow-origin: *`
+6. **发布首个版本**：因 CI 无法分配 runner（见下），改用发布 API 创建 [Release `v26Q4`](https://github.com/gitHardie/wrtafterai/releases/tag/v26Q4)（name `WrtAfterAI v26Q4 (20261207)`），上传 3 个固件镜像 + `sha256sums` + `version.txt`，共 5 个资产、约 384 MB，均 HTTP 201
 
-1. 推送 `wrtafterai-package`（CI 用 `src-git` 拉它）：`git push origin main`
-2. 推送 `wrtafterai`：`git push origin main`
-3. 手动触发一次 `build.yml`（clean build）验证 CI 产物与本地一致
-4. 修掉 P0 后再允许 `sync.yml` 自动运行（本轮已修，见第 7 节）
-5. 建立 `wrt.afterai.tech` 的 GitHub Pages 站点（骨架已建，见 `02` 第 6 节的启用步骤）
+### CI 现状（账号级限制，非代码缺陷）
 
-> 推送是不可逆的公开动作，本轮不执行。提交前已跑：`gen-config.sh --check`、CSS/JS/ucode/JSON 静态检查、`build-local.sh --clean` 完整编译、rootfs 逐字节比对、真实 `feeds update` 拉取验证。
+`build.yml` 在公开前后多次 `workflow_dispatch` 触发，均在 **`Set up job` 阶段 6 秒内失败**、日志为空、`runner` 从未分配；`ubuntu-22.04` 与 `ubuntu-24.04` 两种标签相同，Actions 权限 `enabled=true`、`allowed_actions=all`，计费接口无查询权限。判断为账号级 Actions 额度 / runner 分配限制，需到 GitHub 账号 Billing → Actions 核查。已顺带把 runner 固定为 `ubuntu-24.04`（22.04 已进入弃用期）并补 `permissions: contents: write`（仓库默认 token 权限是 read，否则 Create Release 会失败）。
+
+> 本地发布前置检查：`gen-config.sh --check`、CSS/JS/ucode/JSON 静态检查、增量编译 EXIT=0、squashfs 覆盖层 15/15 逐字节比对、真实 `feeds update` 拉取验证。
 
 ## 4. 长期维护节奏
 
@@ -68,12 +71,12 @@
 | 级别 | 项 | 状态 | 影响 / 下一步 |
 | --- | --- | --- | --- |
 | ~~P0~~ | `sync.yml` 的 Prune 步骤 `KEEP` 未生效，会 `rm -rf` 不在 `SYNC_LIST` 的自研包目录 | ✅ **已修复** | 改为 `MANAGED` 白名单机制，`sync.yml` 与 `sync-from-upstream.sh` 一致；只读模拟验证自研包安全 |
-| ~~P0~~ | CI 用 `src-git` 拉 package 仓，~~两仓改动全部未推送~~ | 🔶 **已本地提交，待推送** | 主仓 `793d687`（`main`，`ahead 5`）、package 仓 `7c3ce9c`（`ahead 1`）、`gh-pages` 分支均未推送。CI 固件仍是旧主题 / 旧 MCP / 旧 Hub；按第 3 节顺序推送并跑一次 CI 验证。推送属外部动作，需用户确认 |
+| ~~P0~~ | CI 用 `src-git` 拉 package 仓，~~两仓改动全部未推送~~ | ✅ **已推送并公开** | 主仓 `a3a684c`、package 仓 `9b7ce16`、`gh-pages` `0ca344f` 均已推送；两仓 `private=false`。首个版本 `v26Q4` 已由发布 API 发布（CI 受账号级 runner 限制，详见第 3 节） |
 | ~~P1~~ | `LAN_IP` 在 `diy-part2.sh` 硬编码，未从 conf 读取 | ✅ **已修复** | 收敛为 `wrtafterai.conf` 单一源，注入失败即中止编译 |
 | ~~P1~~ | README「密码为空」vs `build.yml` Release body「默认密码: password」 | ✅ **已修复** | 统一为「密码为空，首次登录立即设置」 |
 | ~~P1~~ | `build.yml` 关键包校验缺 `luci-theme-wrtafterai` | ✅ **已修复** | 补齐为 6 项，与 `build-local.sh` 一致 |
 | ~~P1~~ | `routing` / `telephony` / `openclash` feed 未锁分支 | ✅ **已锁定并验证** | `feeds.conf.default`：`routing`/`telephony` → `;openwrt-25.12`；OpenClash → `^e553e82e…`（v0.48.002，与原 master HEAD 相同）。真实 `feeds update` 拉取成功，HEAD 与锁定值一致 |
-| ~~P2~~ | 官网 `wrt.afterai.tech` GitHub Pages 站点未建立 | ✅ **站点已建，待启用** | 站点与文档已迁至主仓 `gh-pages` 分支（含首页、`CNAME`、`.nojekyll`、`docs/index.html`、`data/*.json`），采用 Deploy from a branch。仍需推送后启用 Pages + DNS CNAME；JSON 跨域头待启用后实测。`releases/25.12` apk 源仍未开放 |
+| ~~P2~~ | 官网 `wrt.afterai.tech` GitHub Pages 站点未建立 | ✅ **已启用，待 DNS CNAME** | 站点与文档在主仓 `gh-pages` 分支（含首页、`CNAME`、`.nojekyll`、`docs/index.html`、`data/*.json`），Deploy from a branch → `gh-pages` / root，状态 `built`、`cname=wrt.afterai.tech`；JSON 跨域头 `access-control-allow-origin: *` 已实测。仅余域名商侧 CNAME 指向 `gitHardie.github.io`；`releases/25.12` apk 源仍未开放 |
 | P2 | 自有包分散在两个 feed（`wrtafterai` / `wrtafterai_local`） | ⬜ **待收敛（建议）** | Hub 已内置化，仅 `wrtafterai-settings` 仍挂 `wrtafterai_local`；迁入 package 仓可统一成一个 feed，涉及 4 处配置联动，需单独评估 |
 | ~~P1~~ | `zzz-default-settings` 无条件写 `mediaurlbase`，与主题包 uci-defaults 冲突 | ✅ **已修复（`793d687`）** | 主题是可选包，硬写会在卸载主题后指向不存在的静态资源、且升级覆盖用户主题选择。改为由主题包 `30_luci-theme-wrtafterai` 单独负责（已注册 `luci.themes.WrtAfterAI` 且 `PKG_UPGRADE` 不覆盖） |
 | P2 | `luci-app-xunlei` 残留 | ⬜ **保留未删** | 已从 `SYNC_LIST` 移除但目录仍在 package 仓；修复后的 prune 会正确处理它。本轮按文件同步规则只做只读模拟，未删除 |
@@ -81,7 +84,7 @@
 
 **2026-12-07 追加**：主题 `0.3.2` 修掉无标题 CBI 字段的 200px 塌缩；Hub 建立独立 `hub-*` 设计体系（四色公共色板、自有原语、作用域 reset、div+role 容器、明暗与响应式），改用固定 `/luci-static/wrtafterai/` 资产路径，全部文案外置到 `content.json`；两端构建校验补该文件。Edge headless 跨 8 套主题 CSS + 无主题 CSS 实测版式一致；增量编译 EXIT=0，镜像 `82922414…`，覆盖层 15/15 逐字节一致。**首个版本发布前的本地验证已完成**，下一步按第 3 节顺序推送并由 `build.yml` 产出 `v26Q4` Release。
 
-> 本轮（2026-12-05）已改 6 类；**2026-12-06 追加结构调整**：Hub 由独立包改为 `files/` 覆盖层内置（含 menu.d/ACL/ucode/静态资源）、`hub.js` 改为官网→GitHub raw→本地三级 JSON 加载、`gen-config.sh` 去掉两个包并重新生成三件套、两个构建脚本与 CI 增加 Hub 内置文件校验、官网与文档迁至 `gh-pages` 分支、`pages.yml` 删除、CI 改为每月 1/15 两次、README 精简、去掉 `zzz-default-settings` 的 `mediaurlbase` 硬写。**结构调整后的 `--clean` 完整编译（EXIT=0，`c9e627e…`，14/14 覆盖层进镜像）与 `793d687` 的增量复验（EXIT=0，`4cf81d4c…`）均已通过**，当前镜像为最终可测基线。**未做**：git 推送、Pages 启用与 DNS、官网 JSON 跨域头实测、实机刷机验收。
+> 本轮（2026-12-05）已改 6 类；**2026-12-06 追加结构调整**：Hub 由独立包改为 `files/` 覆盖层内置（含 menu.d/ACL/ucode/静态资源）、`hub.js` 改为官网→GitHub raw→本地三级 JSON 加载、`gen-config.sh` 去掉两个包并重新生成三件套、两个构建脚本与 CI 增加 Hub 内置文件校验、官网与文档迁至 `gh-pages` 分支、`pages.yml` 删除、CI 改为每月 1/15 两次、README 精简、去掉 `zzz-default-settings` 的 `mediaurlbase` 硬写。**结构调整后的 `--clean` 完整编译（EXIT=0，`c9e627e…`，14/14 覆盖层进镜像）与 `793d687` 的增量复验（EXIT=0，`4cf81d4c…`）均已通过**，当前镜像为最终可测基线。**未做**：域名商侧 DNS CNAME、实机刷机验收、CI Actions 额度核查。
 
 ## 8. 文档维护约定
 
