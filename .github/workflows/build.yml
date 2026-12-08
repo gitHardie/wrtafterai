@@ -95,10 +95,15 @@ jobs:
         [ -f $GITHUB_WORKSPACE/$DIY_P1_SH ] && chmod +x $GITHUB_WORKSPACE/$DIY_P1_SH && bash $GITHUB_WORKSPACE/$DIY_P1_SH
         make defconfig
         # 关键包存在性校验：defconfig 静默丢弃依赖缺失的包，必须显式拦截
-        # 与 scripts/build-local.sh 步骤 4/7 保持一致（含自研主题，防止被静默丢弃）
-        for pkg in luci-theme-wrtafterai wrtafterai-settings tailscale luci-app-tailscale-community wrtafterai-mcp; do
+        # 与 scripts/build-local.sh 步骤 4/7 保持一致
+        for pkg in wrtafterai-settings tailscale luci-app-tailscale-community wrtafterai-mcp; do
           grep -q "CONFIG_PACKAGE_${pkg}=y" .config || { echo "❌ 关键包缺失: $pkg"; exit 1; }
           echo "✅ 关键包就位: $pkg"
+        done
+        # 主题是可选包：声明了就必须保留，没声明则跳过（自定义编译可换别的主题）
+        for pkg in $(grep -oE '^CONFIG_PACKAGE_luci-theme-[a-z0-9-]+=y' "$GITHUB_WORKSPACE/$CONFIG_FILE" | sed -E 's/^CONFIG_PACKAGE_(.*)=y$/\1/' | sort -u); do
+          grep -q "CONFIG_PACKAGE_${pkg}=y" .config || { echo "❌ 声明的主题被 defconfig 丢弃: $pkg"; exit 1; }
+          echo "✅ 可选主题就位: $pkg"
         done
         # Hub 由 files/ 覆盖层内置，不是 apk 包；逐项校验内置文件
         for f in usr/share/ucode/luci/template/wrtafterai/hub.ut usr/share/luci/menu.d/luci-app-wrtafterai.json usr/share/rpcd/acl.d/luci-app-wrtafterai.json www/luci-static/wrtafterai/hub.js www/luci-static/wrtafterai/data/content.json; do

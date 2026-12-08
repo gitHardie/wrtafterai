@@ -98,10 +98,16 @@ make defconfig || fail "make defconfig 失败"
 
 # 关键包校验
 say "步骤 4/7 关键包存在性校验"
-for pkg in luci-theme-wrtafterai wrtafterai-settings tailscale luci-app-tailscale-community wrtafterai-mcp; do
+for pkg in wrtafterai-settings tailscale luci-app-tailscale-community wrtafterai-mcp luci-app-wrtafterai-aigw; do
     grep -q "CONFIG_PACKAGE_${pkg}=y" .config || fail "关键包缺失: $pkg（检查 feeds 与依赖）"
     echo "  ✅ $pkg"
 done
+# 主题是可选包：配置里声明了就必须被 defconfig 保留（防静默丢弃），
+# 没声明则跳过，允许自定义编译改用别的主题甚至不装 WrtAfterAI 主题。
+while IFS= read -r pkg; do
+    grep -q "CONFIG_PACKAGE_${pkg}=y" .config || fail "配置中声明的主题被 defconfig 丢弃: $pkg（检查 feed 与依赖）"
+    echo "  ✅ 可选主题 $pkg"
+done < <(grep -oE '^CONFIG_PACKAGE_luci-theme-[a-z0-9-]+=y' "$HW_ROOT/.config.seed" | sed -E 's/^CONFIG_PACKAGE_(.*)=y$/\1/' | sort -u)
 # Hub 不是包，而是 files/ 覆盖层内置；缺文件同样必须拦截
 for f in usr/share/ucode/luci/template/wrtafterai/hub.ut usr/share/luci/menu.d/luci-app-wrtafterai.json usr/share/rpcd/acl.d/luci-app-wrtafterai.json www/luci-static/wrtafterai/hub.js www/luci-static/wrtafterai/data/content.json; do
     [ -f "$HW_ROOT/files/$f" ] || fail "Hub 覆盖层文件缺失: files/$f"
@@ -192,7 +198,7 @@ OUT_DIR="$BUILD_ROOT/bin/targets/x86/64"
 echo "  固件镜像:"
 ls -lh "$OUT_DIR"/*.img* 2>/dev/null | sed 's/^/    /' || echo "    （无镜像）"
 echo "  关键 apk 包:"
-for pkg in luci-theme-wrtafterai wrtafterai-settings tailscale luci-app-tailscale-community wrtafterai-mcp; do
+for pkg in wrtafterai-settings tailscale luci-app-tailscale-community wrtafterai-mcp luci-app-wrtafterai-aigw; do
     found=$(find "$BUILD_ROOT/bin" -name "${pkg}-*.apk" 2>/dev/null | head -1)
     if [ -n "$found" ]; then
         echo "    ✅ $(basename "$found")"
@@ -200,5 +206,10 @@ for pkg in luci-theme-wrtafterai wrtafterai-settings tailscale luci-app-tailscal
         echo "    ⚠️  未找到 ${pkg}-*.apk"
     fi
 done
+echo "  主题 apk（可选包，按 .config.seed 声明）:"
+while IFS= read -r pkg; do
+    found=$(find "$BUILD_ROOT/bin" -name "${pkg}-*.apk" 2>/dev/null | head -1)
+    [ -n "$found" ] && echo "    ✅ $(basename "$found")" || echo "    ⚠️  未找到 ${pkg}-*.apk"
+done < <(grep -oE '^CONFIG_PACKAGE_luci-theme-[a-z0-9-]+=y' "$HW_ROOT/.config.seed" | sed -E 's/^CONFIG_PACKAGE_(.*)=y$/\1/' | sort -u)
 echo
 echo "固件目录: $OUT_DIR"

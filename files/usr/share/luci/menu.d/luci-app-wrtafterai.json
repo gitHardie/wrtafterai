@@ -1,53 +1,63 @@
 {
-	"admin/wrtafterai": {
-		"title": "WrtAfterAI",
-		"order": 90,
-		"depends": {
-			"acl": [ "luci-app-wrtafterai" ]
-		}
-	},
-	"admin/wrtafterai/about": {
-		"title": "关于",
-		"order": 10,
-		"action": {
-			"type": "template",
-			"path": "wrtafterai/hub"
-		},
-		"depends": {
-			"acl": [ "luci-app-wrtafterai" ]
-		}
-	},
-	"admin/wrtafterai/tools": {
-		"title": "AI 工具",
-		"order": 20,
-		"action": {
-			"type": "template",
-			"path": "wrtafterai/hub"
-		},
-		"depends": {
-			"acl": [ "luci-app-wrtafterai" ]
-		}
-	},
-	"admin/wrtafterai/skills": {
-		"title": "技能库",
-		"order": 30,
-		"action": {
-			"type": "template",
-			"path": "wrtafterai/hub"
-		},
-		"depends": {
-			"acl": [ "luci-app-wrtafterai" ]
-		}
-	},
-	"admin/wrtafterai/releases": {
-		"title": "版本与更新",
-		"order": 40,
-		"action": {
-			"type": "template",
-			"path": "wrtafterai/hub"
-		},
-		"depends": {
-			"acl": [ "luci-app-wrtafterai" ]
-		}
-	}
+  "admin/wrtafterai": {
+    "title": "WrtAfterAI",
+    "order": 90,
+    "depends": {
+      "acl": [
+        "luci-app-wrtafterai"
+      ]
+    }
+  },
+  "admin/wrtafterai/about": {
+    "title": "关于",
+    "order": 5,
+    "action": {
+      "type": "template",
+      "path": "wrtafterai/hub"
+    },
+    "depends": {
+      "acl": [
+        "luci-app-wrtafterai"
+      ]
+    }
+  },
+  "admin/wrtafterai/tools": {
+    "title": "AI 工具",
+    "order": 20,
+    "action": {
+      "type": "template",
+      "path": "wrtafterai/hub"
+    },
+    "depends": {
+      "acl": [
+        "luci-app-wrtafterai"
+      ]
+    }
+  },
+  "admin/wrtafterai/skills": {
+    "title": "技能库",
+    "order": 30,
+    "action": {
+      "type": "template",
+      "path": "wrtafterai/hub"
+    },
+    "depends": {
+      "acl": [
+        "luci-app-wrtafterai"
+      ]
+    }
+  },
+  "admin/wrtafterai/releases": {
+    "title": "版本与更新",
+    "order": 40,
+    "action": {
+      "type": "template",
+      "path": "wrtafterai/hub"
+    },
+    "depends": {
+      "acl": [
+        "luci-app-wrtafterai"
+      ]
+    }
+  }
 }

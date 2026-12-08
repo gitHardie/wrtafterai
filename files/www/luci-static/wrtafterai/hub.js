@@ -1,6 +1,7 @@
 /**
  * WrtAfterAI Hub - self-contained renderer.
- * 官网 gh-pages 主源 → GitHub raw 次选 → 固件内本地回退，6 小时缓存。
+ * 固件内本地 JSON 优先（秒开，不依赖外网）→ GitHub raw / 官网回退，6 小时缓存。
+ * 内容更新：访问时追加 ?wa_refresh=1 可强制从官网拉取一次并覆盖本地缓存。
  * 版式由 hub.css 的 hub-* 原语固定，文案与条目全部来自 data/*.json，
  * 因此更新内容只需改 JSON，不需要重编固件、也不需要动模板。
  * 不依赖任何主题变量或主题原语，切换 LuCI 主题后视觉保持一致。
@@ -9,11 +10,17 @@
 	'use strict';
 
 	var REMOTE = window.WA_HUB_REMOTE || 'https://wrt.afterai.tech/data';
-	var SECONDARY = window.WA_HUB_SECONDARY || 'https://raw.githubusercontent.com/gitHardie/wrtafterai/main/files/www/luci-static/wrtafterai/data';
+	var SECONDARY = window.WA_HUB_SECONDARY || 'https://raw.githubusercontent.com/gitHardie/wrtafterai/gh-pages/data';
 	var LOCAL = window.WA_HUB_DATA_ROOT || '/luci-static/wrtafterai/data';
 	var OFFLINE = window.WA_HUB_OFFLINE === true;
-	var PREFIX = 'wrtafterai.hub.';
+	var FORCE_REMOTE = /[?&]wa_refresh=1/.test(window.location.search);
+	var PREFIX = 'wrtafterai.hub.' + (window.WA_HUB_BUILD || '') + '.';
 	var TTL = 6 * 60 * 60 * 1000;
+	var SYNC_TTL = 24 * 60 * 60 * 1000;  // 官网内容每日最多同步一次
+	var SYNC_KEY = 'wrtafterai.hub.lastSync';
+	var SYNC_FILES = ['content.json', 'features.json', 'promotion.json',
+		'quick-links.json', 'announcement.json', 'tools.json',
+		'skills.json', 'changelog.json'];
 	var PAGE = window.WA_HUB_PAGE || 'about';
 	var L = { open: '打开', more: '了解更多', download: '下载 Skill', build: 'Build', source: '来源', version: '版本' };
 
@@ -22,34 +29,48 @@
 			var raw = localStorage.getItem(PREFIX + key);
 			if (!raw) return null;
 			var entry = JSON.parse(raw);
-			if (!entry || !entry.ts || Date.now() - entry.ts > TTL) return null;
+			if (!entry || !entry.ts || Date.now() - entry.ts > (entry.ttl || TTL)) return null;
 			return entry.data;
 		} catch (e) { return null; }
 	}
 
-	function writeCache(key, data) {
-		try { localStorage.setItem(PREFIX + key, JSON.stringify({ ts: Date.now(), data: data })); } catch (e) {}
+	function writeCache(key, data, ttl) {
+		try { localStorage.setItem(PREFIX + key, JSON.stringify({ ts: Date.now(), ttl: ttl || TTL, data: data })); } catch (e) {}
 	}
 
 	function loadJSON(base, file) {
-		return fetch(base + '/' + file + '?_=' + Date.now(), {
-			cache: 'no-cache',
-			headers: { Accept: 'application/json' }
-		}).then(function (res) {
+		var ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+		var tmr = ctl ? setTimeout(function () { ctl.abort(); }, 2500) : null;
+		var opts = { cache: 'no-cache', headers: { Accept: 'application/json' } };
+		if (ctl) opts.signal = ctl.signal;
+		return fetch(base + '/' + file + '?_=' + Date.now(), opts).then(function (res) {
+			if (tmr) clearTimeout(tmr);
 			if (!res.ok) throw new Error('http ' + res.status);
 			return res.json();
+		}, function (e) {
+			if (tmr) clearTimeout(tmr);
+			throw e;
 		});
 	}
 
 	function fetchJSON(file, callback) {
 		var cached = readCache(file);
-		if (cached) { callback(cached); return; }
-		var chain = OFFLINE ? Promise.reject(new Error('offline')) : loadJSON(REMOTE, file);
+		if (cached && !FORCE_REMOTE) { callback(cached); return; }
+		var chain;
+		if (FORCE_REMOTE && !OFFLINE) {
+			// 显式刷新：官网 → raw → 本地兜底
+			chain = loadJSON(REMOTE, file)
+				.catch(function () { return loadJSON(SECONDARY, file); })
+				.catch(function () { return loadJSON(LOCAL, file); });
+		} else {
+			// 默认本地优先：固件内置 JSON 秒开，仅缺失时回退远程
+			chain = loadJSON(LOCAL, file)
+				.catch(function () {
+					return OFFLINE ? Promise.reject(new Error('offline')) : loadJSON(SECONDARY, file);
+				})
+				.catch(function () { return loadJSON(REMOTE, file); });
+		}
 		chain
-			.catch(function () {
-				return OFFLINE ? Promise.reject(new Error('offline')) : loadJSON(SECONDARY, file);
-			})
-			.catch(function () { return loadJSON(LOCAL, file); })
 			.then(function (data) { writeCache(file, data); callback(data); })
 			.catch(function (err) { console.log('[WrtAfterAI] ' + file + ': ' + err.message); });
 	}
@@ -294,17 +315,96 @@
 		show('announcement', 'hub-announcement', html);
 	}
 
+	/* 版本分两层：quarter 是季度代号（进固件文件名，一季度可多次发版），
+	   version 是具体发版号 YYMMDD。Hub 只展示最近 recent 条，完整历史走 archive_url。
+	   JSON 保持全量，离线回退与在线内容一致，展示条数由渲染层统一控制。 */
 	function renderReleases(data) {
 		if (!data || !data.versions || !data.versions.length) return;
-		var html = data.versions.map(function (ver) {
+		var recent = parseInt(data.recent, 10);
+		if (!(recent > 0)) recent = 2;
+		var shown = data.versions.slice(0, recent);
+		var html = '';
+
+		if (data.quarter) {
+			html += '<div class="hub-release-series">' +
+				'<span class="hub-badge hub-badge-accent">' + escapeHtml(data.quarter) + '</span>' +
+				'<span class="hub-release-series-note">' + escapeHtml(data.series_label || '') + '</span>' +
+				'</div>';
+		}
+
+		html += shown.map(function (ver) {
 			return '<div class="hub-release"><div class="hub-release-head">' +
 				'<span class="hub-release-version">v' + escapeHtml(ver.version) + '</span>' +
+				(ver.quarter ? '<span class="hub-tag">' + escapeHtml(ver.quarter) + '</span>' : '') +
 				'<time class="hub-release-date">' + escapeHtml(ver.date) + '</time></div>' +
 				'<ul class="hub-changes">' + (ver.changes || []).map(function (c) {
 					return '<li>' + escapeHtml(c) + '</li>';
 				}).join('') + '</ul></div>';
 		}).join('');
+
+		var archive = safeUrl(data.archive_url);
+		if (archive) {
+			html += '<div class="hub-release-archive">' +
+				btn(archive, true, data.archive_label || '在 GitHub 查看完整更新日志') +
+				'</div>';
+		}
 		show('changelog', 'hub-changelog', html);
+	}
+
+	function renderGuide(content) {
+		var box = document.getElementById('hub-guide');
+		var items = pathValue(content, 'pages.about.guide.items');
+		if (!box || !items || !items.length) return;
+		box.innerHTML = items.map(function (item) {
+			return '<div class="hub-card">' +
+				'<span class="hub-card-eyebrow">' + escapeHtml(item.tag || '') + '</span>' +
+				'<h4 class="hub-card-title">' + escapeHtml(item.title || '') + '</h4>' +
+				'<p class="hub-card-body">' + escapeHtml(item.body || '') + '</p>' +
+				'<div class="hub-card-foot"><code class="hub-guide-path">' + escapeHtml(item.path || '') + '</code></div></div>';
+		}).join('');
+	}
+
+	function tourDone() {
+		try { localStorage.setItem('wrtafterai.tour.seen', '1'); } catch (e) {}
+		var box = document.getElementById('hub-tour');
+		if (box) box.hidden = true;
+	}
+
+	function renderTour(content) {
+		if (window.WA_HUB_TOUR_SEEN === true) return;
+		try { if (localStorage.getItem('wrtafterai.tour.seen') === '1') return; } catch (e) {}
+		var box = document.getElementById('hub-tour');
+		if (!box) return;
+		var steps = pathValue(content, 'tour.steps') || [];
+		if (!steps.length) return;
+		var i = 0;
+		var title = document.getElementById('hub-tour-title');
+		var body = document.getElementById('hub-tour-body');
+		var path = document.getElementById('hub-tour-path');
+		var count = document.getElementById('hub-tour-count');
+		var next = document.getElementById('hub-tour-next');
+		var skip = document.getElementById('hub-tour-skip');
+		var close = document.getElementById('hub-tour-close');
+
+		function paint() {
+			var st = steps[i] || {};
+			title.textContent = st.title || '';
+			body.textContent = st.body || '';
+			path.textContent = st.path || '';
+			count.textContent = (i + 1) + ' / ' + steps.length;
+			next.textContent = (i === steps.length - 1)
+				? ((content.tour && content.tour.finish) || '完成') : ((content.tour && content.tour.next) || '下一步');
+		}
+		function finish() {
+			if (i < steps.length - 1) { i += 1; paint(); return; }
+			tourDone();
+			window.location.href = '?wa_tour=1';
+		}
+		next.addEventListener('click', finish);
+		close.addEventListener('click', function () { window.location.href = '?wa_tour=1'; });
+		skip.addEventListener('click', function () { tourDone(); window.location.href = '?wa_tour=1'; });
+		paint();
+		box.hidden = false;
 	}
 
 	function applyContent(content) {
@@ -316,9 +416,32 @@
 		applyText(content);
 		renderNav(content, PAGE);
 		renderBadges(content);
-		if (PAGE == 'about') { renderMaintain(content); renderProjects(content); }
+		if (PAGE == 'about') { renderGuide(content); renderMaintain(content); renderProjects(content); }
 		else if (PAGE == 'tools') renderSteps(content);
 		else if (PAGE == 'skills') renderBoundary(content);
+	}
+
+	// 后台每日同步官网内容：串行低并发、不阻塞渲染、失败静默。
+	function backgroundSync() {
+		if (OFFLINE || FORCE_REMOTE) return;
+		var last = 0;
+		try { last = parseInt(localStorage.getItem(SYNC_KEY) || '0', 10) || 0; } catch (e) {}
+		if (Date.now() - last < SYNC_TTL) return;
+		try { localStorage.setItem(SYNC_KEY, String(Date.now())); } catch (e) {}
+		var i = 0, synced = 0;
+		function next() {
+			if (i >= SYNC_FILES.length) {
+				console.log('[WrtAfterAI] background sync done: ' + synced + '/' + SYNC_FILES.length);
+				return;
+			}
+			var file = SYNC_FILES[i++];
+			loadJSON(REMOTE, file)
+				.catch(function () { return loadJSON(SECONDARY, file); })
+				.then(function (data) { writeCache(file, data, SYNC_TTL); synced++; })
+				.catch(function () {})
+				.then(next);
+		}
+		next();
 	}
 
 	function loadPage() {
@@ -339,7 +462,9 @@
 
 	document.addEventListener('DOMContentLoaded', function () {
 		applyTheme();
-		fetchJSON('content.json', applyContent);
+		fetchJSON('content.json', function (content) { applyContent(content); renderTour(content); });
 		loadPage();
+		// 首屏渲染完成后再后台同步，绝不阻塞显示
+		setTimeout(backgroundSync, 1500);
 	});
 })();

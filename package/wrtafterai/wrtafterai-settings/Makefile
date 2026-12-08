@@ -26,7 +26,7 @@ endef
 
 define Package/wrtafterai-settings/description
   WrtAfterAI firmware first-boot defaults:
-  hostname, timezone, NTP, default theme, SSH LAN-only baseline.
+  hostname, timezone, NTP, default theme, SSH LAN-only baseline, default password and first-boot data partition.
 endef
 
 define Build/Prepare
@@ -38,8 +38,9 @@ define Build/Compile
 endef
 
 define Package/wrtafterai-settings/install
-	$(INSTALL_DIR) $(1)/etc/uci-defaults
+	$(INSTALL_DIR) $(1)/etc/uci-defaults $(1)/usr/libexec/wrtafterai
 	$(INSTALL_BIN) ./files/zzz-default-settings $(1)/etc/uci-defaults/zzz-default-settings
+	$(INSTALL_BIN) ./files/firstboot-data.sh $(1)/usr/libexec/wrtafterai/firstboot-data.sh
 endef
 
 $(eval $(call BuildPackage,wrtafterai-settings))

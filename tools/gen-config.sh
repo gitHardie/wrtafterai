@@ -25,7 +25,7 @@ MODE="write"
 source "$CONF"
 
 # ---- 必填校验 ----
-for var in DIST_NAME DISPLAY_NAME GITHUB_USER BASE_BRANCH LAN_IP HOSTNAME DOMAIN; do
+for var in DIST_NAME DISPLAY_NAME GITHUB_USER BASE_BRANCH LAN_IP HOSTNAME DOMAIN DEFAULT_THEME DEFAULT_THEME_MEDIAURL; do
     [ -n "${!var:-}" ] || { echo "错误: $var 未配置 ($CONF)"; exit 1; }
 done
 
@@ -56,6 +56,13 @@ NET_TOOL_BLOCK=$(pkg_lines "${NET_TOOLS:-}")
 LOG_TOOL_BLOCK=$(pkg_lines "${LOG_TOOLS:-}")
 BASE_NET_TOOL_BLOCK=$(pkg_lines "${BASE_NET_TOOLS:-}")
 THEME_BLOCK=$(pkg_lines "${THEMES:-}")
+
+# 默认主题必须是真实会编进固件的包，否则 LuCI 会指向不存在的静态资源目录。
+# luci-theme-bootstrap 由 luci-base 提供，不需要出现在 THEMES 里。
+case " ${THEMES:-} luci-theme-bootstrap " in
+    *" ${DEFAULT_THEME} "*) ;;
+    *) echo "错误: DEFAULT_THEME=${DEFAULT_THEME} 不在 THEMES 中，也不是 luci-theme-bootstrap ($CONF)"; exit 1 ;;
+esac
 
 SEED="$REPO_ROOT/.config.seed"
 BANNER="$REPO_ROOT/files/etc/banner"
@@ -174,11 +181,32 @@ ${NTP_BLOCK}
 UCIEOF
 uci commit system
 
-# 主题由 luci-theme-wrtafterai 的 uci-defaults 负责：
-# 注册 luci.themes.WrtAfterAI=${THEME_MEDIAURL}，仅全新安装时设为默认，
-# PKG_UPGRADE 时不覆盖用户选择。此处不写 luci.main.mediaurlbase，
-# 否则「主题是可选包」被破坏：卸载主题后 LuCI 会指向不存在的静态资源目录，
-# 且升级时会把用户自选主题强行改回。
+# 出厂默认 root 密码（仅当当前为空时设置，不覆盖升级后用户改过的密码）
+if grep -q '^root::' /etc/shadow 2>/dev/null; then
+	if (echo '${ROOT_PASSWORD}'; sleep 1; echo '${ROOT_PASSWORD}') | passwd root >/dev/null 2>&1; then
+		# 记录出厂密码 hash：Hub 首启页据此判断用户是否已改密
+		awk -F: '\$1=="root"{print \$2}' /etc/shadow > /etc/wrtafterai-default-password.hash 2>/dev/null || true
+		logger -t ${DIST_NAME} 'default root password applied (change it on first login)'
+	fi
+fi
+
+# 首启用系统盘尾部空闲空间自动建立 /mnt/data（幂等，失败不阻断启动）
+# 只跑一次：成功后本 uci-default 被 boot 删除；重复执行也因状态检测而跳过。
+if [ -x /usr/libexec/wrtafterai/firstboot-data.sh ]; then
+	/usr/libexec/wrtafterai/firstboot-data.sh || \
+		logger -t ${DIST_NAME} 'first-boot data partition setup failed, boot continues'
+fi
+
+# 默认主题由 tools/wrtafterai.conf 的 DEFAULT_THEME / DEFAULT_THEME_MEDIAURL 决定。
+# 主题包只负责注册 luci.themes.WrtAfterAI=${DEFAULT_THEME_MEDIAURL}，不抢默认：
+# 这样自定义编译可以用别的主题作默认，也不会在升级时覆盖用户已选的主题。
+# 仅当该主题的静态资源确实存在时才设置，避免指向已被裁掉的主题目录。
+if [ -d "/www${DEFAULT_THEME_MEDIAURL}" ]; then
+	uci -q set luci.main.mediaurlbase='${DEFAULT_THEME_MEDIAURL}'
+	uci -q commit luci
+else
+	logger -t ${DIST_NAME} "default theme not installed: ${DEFAULT_THEME_MEDIAURL}; keep upstream default"
+fi
 
 uci -q batch <<-UCIEOF
 	set dropbear.@dropbear[0].Interface='lan'

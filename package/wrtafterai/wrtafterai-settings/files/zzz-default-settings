@@ -13,11 +13,31 @@ uci -q batch <<-UCIEOF
 UCIEOF
 uci commit system
 
-# 主题由 luci-theme-wrtafterai 的 uci-defaults 负责：
-# 注册 luci.themes.WrtAfterAI=/luci-static/wrtafterai，仅全新安装时设为默认，
-# PKG_UPGRADE 时不覆盖用户选择。此处不写 luci.main.mediaurlbase，
-# 否则「主题是可选包」被破坏：卸载主题后 LuCI 会指向不存在的静态资源目录，
-# 且升级时会把用户自选主题强行改回。
+# 出厂默认 root 密码（仅当当前为空时设置，不覆盖升级后用户改过的密码）
+if grep -q '^root::' /etc/shadow 2>/dev/null; then
+	if (echo 'afterai'; sleep 1; echo 'afterai') | passwd root >/dev/null 2>&1; then
+		# 记录出厂密码 hash：Hub 首启页据此判断用户是否已改密
+		awk -F: '$1=="root"{print $2}' /etc/shadow > /etc/wrtafterai-default-password.hash 2>/dev/null || true
+		logger -t wrtafterai 'default root password applied (change it on first login)'
+	fi
+fi
+
+# 首启用系统盘尾部空闲空间自动建立 /mnt/data（幂等，失败不阻断启动）
+# 只跑一次：成功后本 uci-default 被 boot 删除；重复执行也因状态检测而跳过。
+if [ -x /usr/libexec/wrtafterai/firstboot-data.sh ]; then
+	/usr/libexec/wrtafterai/firstboot-data.sh || 		logger -t wrtafterai 'first-boot data partition setup failed, boot continues'
+fi
+
+# 默认主题由 tools/wrtafterai.conf 的 DEFAULT_THEME / DEFAULT_THEME_MEDIAURL 决定。
+# 主题包只负责注册 luci.themes.WrtAfterAI=/luci-static/wrtafterai，不抢默认：
+# 这样自定义编译可以用别的主题作默认，也不会在升级时覆盖用户已选的主题。
+# 仅当该主题的静态资源确实存在时才设置，避免指向已被裁掉的主题目录。
+if [ -d "/www/luci-static/wrtafterai" ]; then
+	uci -q set luci.main.mediaurlbase='/luci-static/wrtafterai'
+	uci -q commit luci
+else
+	logger -t wrtafterai "default theme not installed: /luci-static/wrtafterai; keep upstream default"
+fi
 
 uci -q batch <<-UCIEOF
 	set dropbear.@dropbear[0].Interface='lan'

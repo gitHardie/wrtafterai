@@ -1,25 +1,53 @@
 {
+	"_schema": {
+		"quarter": "当前季度代号（YYQn，如 26Q4），与固件文件名、Release 标签一致；一个季度内可多次发版",
+		"versions": [
+			{
+				"version": "发版号（YYMMDD，如 261208）",
+				"quarter": "所属季度代号（YYQn）",
+				"date": "YYYY-MM-DD",
+				"changes": ["面向用户的变更说明，一条一行"]
+			}
+		],
+		"recent": "Hub 默认展示的最近发版条数",
+		"archive_url": "完整更新日志的 GitHub 链接",
+		"archive_label": "外链按钮文案",
+		"note": "按时间倒序排列，最新在前。quarter 是季度系列（进固件文件名），version 是具体发版号（YYMMDD）。只记录正式发版，不写开发过程条目。"
+	},
+	"quarter": "26Q4",
+	"recent": 2,
+	"archive_url": "https://github.com/gitHardie/wrtafterai/blob/gh-pages/CHANGELOG.md",
+	"archive_label": "在 GitHub 查看完整更新日志",
+	"series_label": "当前版本系列 · 一个季度内可多次发版",
 	"versions": [
 		{
-			"version": "25.12.2",
-			"date": "2026-12-05",
+			"version": "261208",
+			"quarter": "26Q4",
+			"date": "2026-12-08",
 			"changes": [
-				"SoftEtherVPN is no longer installed by default; still available in the package feed",
-				"Added disk management: Disk Man, SMART, partitioning and filesystem tools",
-				"Added basic and enhanced network diagnostics: ethtool, iperf3, mtr, vnstat, nmap, arp-scan and more",
-				"Added log tools: logrotate, rsyslog, htop",
-				"wrtafterai-mcp upgraded from read-only queries to controlled write tools with dry-run and confirmation"
+				"新增「服务 → AI 网关」两段式向导：先部署 New API 容器，再配置局域网可访问地址并交付统一 Base URL",
+				"首启自动把系统盘尾部空闲空间建成 /mnt/data 独立数据分区，Docker 数据目录自动指向它",
+				"AI 网关向导支持在页面内「检查并自动创建 /mnt/data」与重新检测，无需命令行分区",
+				"Hub 取消首次设置页，改为仅出现一次的轻教程指引与关于页常驻《基础指引手册》",
+				"Hub 内容改为固件内置本地优先、每日后台同步官网，页面秒开且离线可回退",
+				"修复 AI 网关向导的渲染异常与状态轮询造成的页面卡顿",
+				"wrtafterai-mcp 新增 Docker 应用白名单目录、一句话部署与事务 watchdog 回滚",
+				"版本与更新页区分季度代号与日期发版号：只显示最近两次发版，完整历史链接到 GitHub",
+				"官网文档重构为「直接使用固件 / 自定义编译」两类用户路径",
+				"独立主题 Quiet Intelligence 0.3.2：修复无标题 CBI 字段被压进 200px 标签列"
 			]
 		},
 		{
-			"version": "25.12.1",
-			"date": "2026-11-28",
+			"version": "261207",
+			"quarter": "26Q4",
+			"date": "2026-12-07",
 			"changes": [
-				"Base migrated to ImmortalWrt 25.12 with native apk package manager",
-				"Added Tailscale exit node + subnet router for remote access",
-				"Added wrtafterai-mcp: AI agent access with token auth and audit log",
-				"Integrated Docker, Netdata and VLMCSD",
-				"Default LAN IP: 192.168.31.100"
+				"首个公开发布版本，基于 ImmortalWrt 25.12（原生 apk 包管理）的 x86/64 固件",
+				"WrtAfterAI Hub：关于 / AI 工具 / 技能库 / 版本与更新四个页面，内容可从官网在线更新",
+				"独立 LuCI 主题 Quiet Intelligence 0.3.2，作为可选包提供，可切换其它主题为默认",
+				"wrtafterai-mcp 0.2.0：44 个工具，命名令牌、干跑预览、二次确认与审计日志",
+				"Tailscale 官方组合，支持出口节点与子网路由；默认 LAN IP 192.168.31.100",
+				"内置 Docker、Netdata、磁盘管理，以及网络与日志诊断工具集"
 			]
 		}
 	]

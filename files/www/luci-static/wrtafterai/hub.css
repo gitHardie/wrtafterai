@@ -208,6 +208,10 @@ a.hub-source:hover { color: var(--hub-ember) !important; }
 .hub-changes { display: flex; flex-direction: column; gap: 5px; }
 .hub-changes li { position: relative; padding-left: 13px; color: var(--hub-muted) !important; font-size: 11.5px !important; line-height: 1.65 !important; }
 .hub-changes li::before { content: "—"; position: absolute; left: 0; color: var(--hub-cyan); }
+.hub-release-head .hub-tag { align-self: center; }
+.hub-release-series { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; padding: 2px 0 4px; }
+.hub-release-series-note { color: var(--hub-faint); font-size: 11px; line-height: 1.5; }
+.hub-release-archive { margin-top: 6px; padding-left: 4px; }
 
 /* ---------- footer ---------- */
 .hub-footer { margin-top: 22px; padding: 12px 0 0; border: 0; border-top: 1px solid var(--hub-line); background: transparent; color: var(--hub-faint) !important; font-family: var(--hub-mono); font-size: 10px !important; text-align: center !important; }
@@ -228,4 +232,41 @@ a.hub-source:hover { color: var(--hub-ember) !important; }
 	.hub-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 	.hub-tiles { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); }
 	.hub-card-foot { flex-direction: column; align-items: flex-start; }
+}
+
+
+/* ---- 首次引导浮层（右下角、跨主题、仅用 hub tokens） ---- */
+.hub-tour {
+	position: fixed; right: 20px; bottom: 20px; z-index: 9999;
+	width: min(360px, calc(100vw - 32px));
+	display: flex; flex-direction: column; gap: 9px;
+	padding: 16px 17px 14px;
+	border: 1px solid var(--hub-line-strong); border-radius: var(--hub-radius);
+	background: var(--hub-surface); color: var(--hub-text);
+	box-shadow: 0 12px 40px rgba(11, 14, 20, .24);
+}
+.hub-tour[hidden] { display: none !important; }
+.hub-tour-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.hub-tour-eyebrow { color: var(--hub-ember); font-family: var(--hub-mono); font-size: 9px; letter-spacing: .12em; text-transform: uppercase; }
+.hub-tour-close {
+	border: 0; background: none; color: var(--hub-faint); cursor: pointer;
+	font-size: 20px; line-height: 1; padding: 0 2px;
+}
+.hub-tour-close:hover { color: var(--hub-text); }
+.hub-tour-title { font-size: 15px !important; font-weight: 650 !important; margin: 0 !important; }
+.hub-tour-body { color: var(--hub-muted) !important; font-size: 12px !important; line-height: 1.7 !important; margin: 0 !important; }
+.hub-tour-path {
+	display: block; padding: 7px 9px; border: 1px dashed var(--hub-line-strong);
+	border-radius: var(--hub-radius-sm); background: var(--hub-ember-soft);
+	color: var(--hub-text); font-family: var(--hub-mono); font-size: 11px; overflow-wrap: anywhere;
+}
+.hub-tour-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 2px; }
+.hub-tour-count { color: var(--hub-faint); font-family: var(--hub-mono); font-size: 10px; }
+.hub-tour-actions { display: inline-flex; align-items: center; gap: 10px; }
+.hub-tour-skip { color: var(--hub-muted) !important; font-size: 11px !important; }
+.hub-tour-skip:hover { color: var(--hub-ember) !important; }
+.hub-guide-path {
+	display: inline-block; padding: 3px 7px; border: 1px solid var(--hub-line);
+	border-radius: var(--hub-radius-sm); color: var(--hub-muted);
+	font-family: var(--hub-mono); font-size: 10px; overflow-wrap: anywhere;
 }

@@ -2,12 +2,16 @@
 
 {%
 	import { readfile } from 'fs';
+	import { cursor } from 'uci';
 
+	/* ctx.path is the resolved dispatch path, e.g. ['admin','wrtafterai','releases'].
+	   Never use a fixed index here: index 1 is 'wrtafterai', not the page name,
+	   which made every menu entry fall back to the about page. */
 	let page = 'about';
-	if (ctx.request_path && ctx.request_path.length > 1)
-		page = ctx.request_path[1];
-	if (page != 'about' && page != 'tools' && page != 'skills' && page != 'releases')
-		page = 'about';
+	let path = ctx.path || ctx.request_path || [];
+	let segment = length(path) ? path[length(path) - 1] : '';
+	let pages = { about: true, tools: true, skills: true, releases: true };
+	if (pages[segment]) page = segment;
 
 	let release = {};
 	let release_raw = readfile('/etc/openwrt_release');
@@ -54,6 +58,19 @@
 		let sm = match(line, /^\S+\s+\/\s+(\S+)/);
 		if (sm) { storage = sm[1]; break; }
 	}
+
+	/* ---- 首次引导标记：服务端读写 UCI，前端零 RPC、零主题依赖 ---- */
+	let uci = cursor();
+	let tour_seen = uci.get('wrtafterai', 'tour', 'seen') == '1';
+	/* 关闭 tour 时前端跳到 ?wa_tour=1，由本模板落库（HttpOnly cookie 也不受影响） */
+	if (http && http.formvalue('wa_tour') == '1') {
+		if (!uci.get('wrtafterai', 'tour'))
+			uci.add('wrtafterai', 'tour');
+		uci.set('wrtafterai', 'tour', 'seen', '1');
+		uci.commit('wrtafterai');
+		tour_seen = true;
+	}
+	let lan_ip = uci.get('network', 'lan', 'ipaddr') || '';
 %}
 
 <!-- Hub is a self-contained design island: absolute asset paths, own CSS
@@ -62,6 +79,7 @@
 <link rel="stylesheet" href="/luci-static/wrtafterai/hub.css" />
 <script>
 window.WA_HUB_PAGE = '{{ page }}';
+	window.WA_HUB_BUILD = '{{ revision }}';
 </script>
 
 <div class="hub" data-hub-page="{{ page }}" data-hub-theme="light">
@@ -86,6 +104,12 @@ window.WA_HUB_PAGE = '{{ page }}';
 	<p class="hub-lead" data-hub-text="pages.{{ page }}.lead"></p>
 
 	{% if (page == 'about'): %}
+
+	<div class="hub-section" data-hub-section="guide" hidden>
+		<h3 class="hub-section-title" data-hub-text="pages.about.sections.guide"></h3>
+		<p class="hub-section-lead" data-hub-text="pages.about.guide.lead"></p>
+		<div class="hub-grid hub-grid-3" id="hub-guide"></div>
+	</div>
 	<div class="hub-metrics">
 		<div class="hub-metric"><span class="hub-metric-label" data-hub-text="metrics.0"></span><span class="hub-metric-value">{{ cpu }}</span></div>
 		<div class="hub-metric"><span class="hub-metric-label" data-hub-text="metrics.1"></span><span class="hub-metric-value">{{ mem_mb }} MB</span></div>
@@ -159,6 +183,27 @@ window.WA_HUB_PAGE = '{{ page }}';
 		<div class="hub-feed" id="hub-announcement"></div>
 	</div>
 	{% endif %}
+
+	<!-- 首次引导浮层：右下角、可快速跳过；UCI 标记后不再出现 -->
+	<div class="hub-tour" id="hub-tour" hidden role="dialog" aria-label="新手指引">
+		<div class="hub-tour-head">
+			<span class="hub-tour-eyebrow" data-hub-text="tour.eyebrow"></span>
+			<button type="button" class="hub-tour-close" id="hub-tour-close" aria-label="快速跳过">×</button>
+		</div>
+		<div class="hub-tour-title" id="hub-tour-title"></div>
+		<div class="hub-tour-body" id="hub-tour-body"></div>
+		<div class="hub-tour-path" id="hub-tour-path"></div>
+		<div class="hub-tour-foot">
+			<span class="hub-tour-count" id="hub-tour-count"></span>
+			<span class="hub-tour-actions">
+				<a class="hub-tour-skip" id="hub-tour-skip" href="?wa_tour=1" data-hub-text="tour.skip"></a>
+				<button type="button" class="hub-btn hub-btn-accent" id="hub-tour-next"></button>
+			</span>
+		</div>
+	</div>
+	<script>
+	window.WA_HUB_TOUR_SEEN = {{ tour_seen ? 'true' : 'false' }};
+	</script>
 
 	<div class="hub-footer" data-hub-text="brand.footer"></div>
 </div>
