@@ -1,9 +1,9 @@
 {
 	"items": [
 		{
-			"title": "WrtAfterAI 正式上线",
-			"date": "2026-07-08",
-			"body": "WrtAfterAI 固件基于 ImmortalWrt 25.12（原生 apk 包管理）构建，集成常用插件、MCP 智能体接入与 Tailscale 远程访问，面向家庭智能路由场景。"
+			"title": "WrtAfterAI 首个正式版本 26Q4 发布",
+			"date": "2026-12-07",
+			"body": "x86/64 固件已在官网与 GitHub Releases 提供下载。刷机后访问 http://192.168.31.100，默认无密码，出厂密码为 afterai，登录后请尽快修改。Hub 里的公告、工具清单与更新日志会在线更新，无需重刷固件。"
 		}
 	]
 }

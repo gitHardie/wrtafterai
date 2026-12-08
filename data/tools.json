@@ -5,14 +5,14 @@
 			"kind": "tool",
 			"title": "WrtAfterAI MCP",
 			"summary": "让本地 Agent 查询路由器状态，并在授权范围内执行常用管理操作。",
-			"description": "提供 44 个工具：29 个只读查询与 15 个受控写操作。写操作统一经过干跑预览、change_id 二次确认、配置备份与审计。",
+			"description": "提供 48 个工具：29 个只读查询与 15 个受控写操作。写操作统一经过干跑预览、change_id 二次确认、配置备份与审计。",
 			"version": "0.2.0",
 			"status": "内置",
 			"source": "WrtAfterAI",
 			"source_url": "https://github.com/gitHardie/wrtafterai-package",
 			"url": "/cgi-bin/luci/admin/system/admin/mcp",
 			"action": "配置授权",
-			"tags": [ "MCP", "Agent", "44 tools" ]
+			"tags": [ "MCP", "Agent", "48 tools" ]
 		},
 		{
 			"id": "wrtafterai-router-skill",
