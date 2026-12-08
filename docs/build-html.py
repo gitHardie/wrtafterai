@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate a single-file HTML reader from the Markdown design docs.
+"""Generate a single-file HTML reader from the Markdown user docs.
 
 Usage:
     python3 build-html.py [output.html]      # default: ./index.html
@@ -12,13 +12,13 @@ import sys
 HERE = pathlib.Path(__file__).resolve().parent
 ORDER = [
     "README.md",
-    "01-product-baseline.md",
-    "02-repository-architecture.md",
-    "03-build-system.md",
-    "04-theme-design-system.md",
-    "05-hub-content.md",
-    "06-mcp-skill.md",
-    "07-release-maintenance.md",
+    "01-overview.md",
+    "02-getting-started.md",
+    "03-features.md",
+    "04-custom-build.md",
+    "05-theme.md",
+    "06-hub-content.md",
+    "07-mcp-skill.md",
 ]
 
 docs = []
@@ -35,7 +35,7 @@ TEMPLATE = r"""<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>WrtAfterAI 设计文档</title>
+<title>WrtAfterAI 使用与定制文档</title>
 <style>
 :root[data-theme="dark"]{
   --bg:#0B0E14; --surface:#111823; --surface2:#182231; --surface3:#1E2A3B;
@@ -111,23 +111,23 @@ button.tb:hover{border-color:var(--accent)}
 <body>
 <div id="app">
   <aside id="side">
-    <div class="brand">Wrt<em>AfterAI</em> · 设计文档</div>
-    <div class="sub">一套文档回答「是什么 / 定义在哪 / 怎么改 / 怎么发」<br>2026-12-05 实测整理 · 主题 0.3.1</div>
+    <div class="brand">Wrt<em>AfterAI</em> · 使用文档</div>
+    <div class="sub">怎么用 / 怎么按自己的需要重新编译<br>当前版本 26Q4 · 主题 0.3.2</div>
     <div class="navlabel">章节</div>
     <div id="nav"></div>
     <div class="navlabel">说明</div>
-    <div class="sub" style="margin:0 6px">Markdown 源文件位于主仓 <code style="font-size:11px">wrtafterai/docs/</code>，本页由 <code style="font-size:11px">build-html.py</code> 自动生成，内容同源。</div>
+    <div class="sub" style="margin:0 6px">Markdown 源文件在主仓 <code style="font-size:11px">gh-pages</code> 分支的 <code style="font-size:11px">docs/</code>，本页由 <code style="font-size:11px">build-html.py</code> 自动生成，内容同源。</div>
   </aside>
   <div id="main">
     <div id="top">
-      <div class="t"><b>WrtAfterAI 设计文档</b> · 共 <span id="cnt">0</span> 篇</div>
+      <div class="t"><b>WrtAfterAI 使用与定制文档</b> · 共 <span id="cnt">0</span> 篇</div>
       <input id="q" placeholder="全文搜索（回车定位）" autocomplete="off">
       <button class="tb" id="theme">切换明暗</button>
       <button class="tb" id="topbtn">回到顶部</button>
     </div>
     <div id="content"></div>
     <div id="status"></div>
-    <div id="foot">WrtAfterAI · based on ImmortalWrt 25.12 · GPLv2 · 文档随主仓推送 GitHub，官网 wrt.afterai.tech 以本目录为文档源</div>
+    <div id="foot">WrtAfterAI · based on ImmortalWrt 25.12 · GPLv2 · 文档位于 gh-pages 分支，官网 wrt.afterai.tech 以本目录为文档源</div>
   </div>
 </div>
 
@@ -180,7 +180,7 @@ DOCS.forEach(function(d,idx){
   nav.appendChild(a);
   const s=document.createElement('section');
   s.className='doc'; s.id='doc-'+idx;
-  s.innerHTML='<div class="fn">wrtafterai/docs/<span>'+esc(d.id)+'</span></div>'+md2html(d.text);
+  s.innerHTML='<div class="fn">gh-pages/docs/<span>'+esc(d.id)+'</span></div>'+md2html(d.text);
   content.appendChild(s);
 });
 function setActive(i){[].forEach.call(nav.children,function(a,k){a.classList.toggle('active',k===i);});}

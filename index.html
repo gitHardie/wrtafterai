@@ -130,8 +130,8 @@ footer{border-top:1px solid var(--border);padding:34px 0 46px;color:var(--muted)
   <div class="wrap nav">
     <a href="#top" class="brand"><span class="mark"></span>WrtAfterAI</a>
     <nav class="links">
-      <a href="#download">下载</a><a href="#features">能力</a>
-      <a href="#defaults">默认配置</a><a href="./docs/">设计文档</a>
+      <a href="#download">下载</a><a href="#requirements">系统要求</a><a href="#features">能力</a>
+      <a href="#start">上手</a><a href="#customize">自定义编译</a><a href="./docs/">文档</a>
       <a href="https://github.com/gitHardie/wrtafterai" target="_blank" rel="noopener">GitHub</a>
     </nav>
     <button class="theme-btn" id="themeBtn" type="button">切换明暗</button>
@@ -144,10 +144,10 @@ footer{border-top:1px solid var(--border);padding:34px 0 46px;color:var(--muted)
       <span class="eyebrow">ImmortalWrt 25.12 · x86/64 · apk 原生</span>
       <h1>AI. <span class="accent">然后呢？</span></h1>
       <p class="slogan">AI 之后，先让网络有个可靠的家。</p>
-      <p class="lead">WrtAfterAI 是一套开箱即用的 x86/64 路由器固件：独立设计的 LuCI 主题、统一内容 Hub、可被本地 Agent 调用的 MCP 管理接口，以及 Tailscale 远程访问。所有设计定义都落在仓库里，可复现、可审计。</p>
+      <p class="lead">WrtAfterAI 是一台放在网络出口的 <strong>AI 路由统一网关</strong>，也是一套开箱即用的 x86/64 固件：可选的独立 LuCI 主题、统一内容 Hub、可被本地 Agent 调用的 MCP 管理接口，「服务 → AI 网关」一页式部署向导、以及 Tailscale 远程访问。下载就能用，也可以改一个配置文件编译出自己的版本。</p>
       <div class="cta">
         <a class="btn primary" href="#download">获取固件 <span aria-hidden="true">→</span></a>
-        <a class="btn ghost" href="./docs/">阅读设计文档</a>
+        <a class="btn ghost" href="#customize">自己定制一份</a>
       </div>
     </div>
     <div class="term">
@@ -156,7 +156,7 @@ footer{border-top:1px solid var(--border);padding:34px 0 46px;color:var(--muted)
 <pre><span class="c"># 上电后无需串口，直接访问</span>
 <span class="k">管理地址</span>  <span class="v">http://192.168.31.100</span>
 <span class="k">主机名</span>    <span class="v">wrtafterai</span>
-<span class="k">root 密码</span> <span class="v">空（首次登录请立即设置）</span>
+<span class="k">root 密码</span> <span class="v">afterai（首次登录请立即修改）</span>
 <span class="k">默认主题</span>  <span class="v">luci-theme-wrtafterai</span>
 <span class="k">版本代号</span>  <span class="v">26Q4</span>
 
@@ -170,6 +170,24 @@ footer{border-top:1px solid var(--border);padding:34px 0 46px;color:var(--muted)
     </div>
   </div>
 
+
+  <section id="requirements">
+    <div class="wrap">
+      <div class="sec-head"><h2>系统要求</h2><span class="hint">达到什么配置，就能做什么</span></div>
+      <div class="card" style="padding:8px 14px">
+        <table>
+          <thead><tr><th>档位</th><th>最低配置</th><th>能做什么</th><th>做不了什么</th></tr></thead>
+          <tbody>
+            <tr><td>基础档</td><td>x86/64 + UEFI、≥2 核、≥1 GB 内存、≥8 GB 启动盘、≥2 网口</td><td>路由、LuCI / Hub、Tailscale 远程访问、MCP 工具、运维诊断</td><td>不跑容器、不跑 AI 网关</td></tr>
+            <tr><td>推荐档（AI 网关）</td><td>4 核、≥4 GB 内存、另有 ≥64 GB 独立分区或第二块盘</td><td>上述全部 + Docker + New API 网关、Token / 配额 / 用量看板、多容器与长期日志</td><td>不在路由器上跑模型推理</td></tr>
+            <tr><td>进阶档</td><td>≥8 GB 内存、≥128 GB NVMe 独立分区</td><td>多容器并存、接入局域网内的本地模型端点</td><td>不做 GPU 算力、集群、多租户</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">主镜像需要 UEFI（Legacy BIOS 用 <code class="mono">...-combined.img.gz</code>）。启动盘建议 ≥8 GB：kernel 256 MB + rootfs 4096 MB，余量为可写 overlay。<strong>4G 系统分区只给基础系统与 apk 使用，镜像、数据库与日志必须放独立分区</strong>，向导会强制检查。以上为按 x86/64 实机基线推算的建议值，尚未在低配设备逐一实测。</p>
+    </div>
+  </section>
+
   <section id="download">
     <div class="wrap">
       <div class="sec-head"><h2>固件下载</h2><span class="hint">x86/64 generic · squashfs + GRUB EFI</span></div>
@@ -181,39 +199,41 @@ footer{border-top:1px solid var(--border);padding:34px 0 46px;color:var(--muted)
         <span class="badge" id="relBadge">读取 GitHub Releases</span>
       </div>
       <div class="rel-list" id="relList"></div>
-      <p class="note">下载后请核对 Release 附带的 <code class="mono">sha256sums.txt</code>。镜像文件名含季度代号（<code class="mono">26Q4</code>），同季度多次构建由 Release 的编译日期区分。写入方式：解压后用 dd 或 balenaEtcher 写盘；升级用 sysupgrade，排查起不来时先试「不保留配置」。</p>
+      <p class="note">下载后请核对 Release 附带的 <code class="mono">sha256sums</code>。镜像文件名含季度代号（<code class="mono">26Q4</code>），同季度多次构建由 Release 的编译日期区分。写入方式：解压后用 dd 或 balenaEtcher 写盘；升级用 sysupgrade，排查起不来时先试「不保留配置」。</p>
     </div>
   </section>
 
   <section id="features">
     <div class="wrap">
-      <div class="sec-head"><h2>这套固件做了什么</h2><span class="hint">全部是设计定义，不是零散补丁</span></div>
+      <div class="sec-head"><h2>这套固件做了什么</h2><span class="hint">开箱即用，也能按自己的需要定制</span></div>
       <div class="grid g3">
-        <div class="card"><span class="tag">主题 · 0.3.1</span><h3>一套数据容器语法</h3>
-          <p>布局/内容/控件原语覆盖 LuCI 各类数据展示容器，未知结构加一个标记即可继承。明暗双主题、浮层不裁切、宽表自适应。</p></div>
+        <div class="card"><span class="tag">主题 · 0.3.2</span><h3>可选主题，不锁死界面</h3>
+          <p>独立的 Quiet Intelligence 主题包，明暗双套、高密度数据布局。可以在 LuCI 里切换，也能编译时换成别的主题作默认。</p></div>
         <div class="card"><span class="tag">Hub · 四页面</span><h3>关于 / 工具 / 技能 / 更新</h3>
-          <p>四页共用同一模板与主题原语。内容以 GitHub 为主源、固件内 JSON 回退、浏览器缓存 6 小时，改内容无需重编固件。</p></div>
+          <p>四页自带样式，切换或卸载主题后版式仍一致。内容从官网在线获取、本地缓存 6 小时、离线回退固件内置，改内容无需重编固件。</p></div>
         <div class="card"><span class="tag">MCP · 0.2.0</span><h3>让本地 Agent 管理路由器</h3>
-          <p>44 个工具（29 只读 / 15 受控写）。默认无密钥，生成后命名落库、即时生效、可复制、吊销即失效；写操作干跑 + 二次确认 + UCI 备份。</p></div>
+          <p>48 个工具（31 只读 / 17 受控写）。默认无密钥，令牌由你命名生成、可复制可吊销；写操作干跑 + 二次确认 + UCI 备份。</p></div>
+        <div class="card"><span class="tag">AI 网关 · 0.1.0</span><h3>一页配好 New API</h3>
+          <p>「服务 → AI 网关」向导完成独立数据分区、LAN 端口、密钥与统一 Base URL；失败自动回滚。MCP 还能一句话部署白名单应用（如 NAS 存照片）。</p></div>
         <div class="card"><span class="tag">远程访问</span><h3>Tailscale 官方组合</h3>
-          <p>官方 tailscale + luci-app-tailscale-community，默认关闭；exit node 与 subnet router 由你在 LuCI 里配置。</p></div>
-        <div class="card"><span class="tag">可复现构建</span><h3>单一配置源</h3>
-          <p>默认 IP、主机名、版本代号、包清单统一在 <code class="mono">tools/wrtafterai.conf</code>；生成物可校验，关键包缺失直接让编译失败。</p></div>
+          <p>官方 tailscale + luci-app-tailscale-community，默认关闭；出口节点与子网路由由你在 LuCI 里配置。</p></div>
+        <div class="card"><span class="tag">可复现构建</span><h3>一个文件改所有默认值</h3>
+          <p>默认 IP、主机名、版本代号、包清单与主题集中在 <code class="mono">tools/wrtafterai.conf</code>；改完跑同一套脚本即可重新编译。</p></div>
         <div class="card"><span class="tag">运维工具</span><h3>开箱即用的工具集</h3>
-          <p>硬盘与 SMART、网络诊断、日志检索等基础与增强工具齐备；SoftEtherVPN 不默认安装，仅保留按需安装能力。</p></div>
+          <p>硬盘与 SMART、网络诊断、日志检索等基础与增强工具齐备；SoftEtherVPN 不默认安装，需要时 <code class="mono">apk add</code> 即可。</p></div>
       </div>
     </div>
   </section>
 
-  <section id="defaults">
+  <section id="start">
     <div class="wrap">
-      <div class="sec-head"><h2>默认配置速查</h2><span class="hint">改这些值 = 改产品定义，见设计文档 01</span></div>
+      <div class="sec-head"><h2>首次上手与默认配置</h2><span class="hint">想改这些默认值，见下面的自定义编译</span></div>
       <div class="card" style="padding:8px 14px">
         <table>
           <tbody>
             <tr><td>默认管理地址</td><td><code>192.168.31.100</code><button class="copy" data-copy="192.168.31.100" type="button">复制</button></td></tr>
             <tr><td>主机名</td><td><code>wrtafterai</code></td></tr>
-            <tr><td>root 密码</td><td>为空；首次登录请立即在「系统 → 管理权」设置</td></tr>
+            <tr><td>root 密码</td><td>出厂 afterai（全新刷机时设置）；首次登录后请立即修改</td></tr>
             <tr><td>SSH</td><td>仅 LAN 侧监听，端口 22</td></tr>
             <tr><td>默认主题</td><td><code>luci-theme-wrtafterai</code></td></tr>
             <tr><td>版本代号</td><td><code>YYQn</code>（按编译季度自动算，进镜像文件名）</td></tr>
@@ -222,18 +242,43 @@ footer{border-top:1px solid var(--border);padding:34px 0 46px;color:var(--muted)
           </tbody>
         </table>
       </div>
-      <p class="note">安全提示：设置 root 密码前，不要把设备接入不可信网络，也不要把 SSH / LuCI 暴露到 WAN。</p>
+      <div class="grid g3" style="margin-top:16px">
+        <div class="card"><h3>1 · 修改 root 密码</h3>
+          <p>「系统 → 管理权」设置并保存。设置前不要把设备接入不可信网络，也不要把 SSH / LuCI 暴露到 WAN。</p></div>
+        <div class="card"><h3>2 · 按需开启远程访问</h3>
+          <p>「服务 → Tailscale」登录 tailnet，勾选出口节点、填局域网段实现子网路由。默认是关闭状态。</p></div>
+        <div class="card"><h3>3 · 按需接入本地 Agent</h3>
+          <p>「系统 → 管理权 → MCP 授权」生成命名令牌，填进客户端 MCP 配置即可调用 48 个工具。</p></div>
+      </div>
+      <p class="note">完整的下载、写入与升级步骤见 <a href="./docs/02-getting-started.md" style="color:var(--cyan)">02 下载与首次上手</a>。跨度较大的升级建议不保留配置，并强制刷新浏览器缓存。</p>
+    </div>
+  </section>
+
+  <section id="customize">
+    <div class="wrap">
+      <div class="sec-head"><h2>自己定制一份</h2><span class="hint">改一个配置文件，跑同一套脚本</span></div>
+      <div class="grid g2">
+        <div class="card"><span class="tag">改哪里</span><h3>所有默认值在一个文件里</h3>
+          <p>固件仓库 <code class="mono">tools/wrtafterai.conf</code> 里有 <code class="mono">LAN_IP</code>、<code class="mono">HOSTNAME</code>、版本代号、包清单、主题与默认主题、分区大小等。改完执行 <code class="mono">bash tools/gen-config.sh</code>，再跑 <code class="mono">--check</code> 校验；不要手改生成物。</p></div>
+        <div class="card"><span class="tag">怎么编译</span><h3>一条命令，产物可直接刷</h3>
+          <p><code class="mono">bash scripts/build-local.sh</code> 完成从挂载 feed 到出镜像的全过程，产物在 <code class="mono">~/openwrt/bin/targets/x86/64/</code>。主题是可选包，删掉不影响编译；默认主题可换成 glass 或 bootstrap。</p></div>
+      </div>
+      <div class="doc-links">
+        <a href="./docs/04-custom-build.md">自定义编译完整步骤<span>04-custom-build.md</span></a>
+        <a href="./docs/05-theme.md">主题与默认主题切换<span>05-theme.md</span></a>
+      </div>
+      <p class="note">只想改 Hub 的公告、工具清单或更新日志？那些是 JSON 内容，改官网数据即可在线生效，不必重新编译，见 <a href="./docs/06-hub-content.md" style="color:var(--cyan)">06 Hub 内容更新</a>。</p>
     </div>
   </section>
 
   <section id="docs">
     <div class="wrap">
-      <div class="sec-head"><h2>设计文档</h2><span class="hint">7 篇 + 索引，与主仓 docs/ 同源</span></div>
+      <div class="sec-head"><h2>使用与定制文档</h2><span class="hint">7 篇 + 索引，官网 gh-pages 分支同源</span></div>
       <div class="card">
-        <p>回答「这个固件到底是什么、定义在哪里、怎么改、怎么发」：产品不可变基线、仓库架构与发布链路、构建系统、主题设计体系、Hub 内容、MCP 与 Skill、发布验收与维护。</p>
+        <p>两类用户各有一条路径：直接用的看「下载与首次上手 → 主要功能 → MCP 与 Skill」；想定制的看「自定义编译 → 主题与界面 → Hub 内容更新」。另有一篇项目介绍与设计理念。</p>
         <div class="doc-links">
           <a href="./docs/">单文件阅读版（含导航与搜索）<span>docs/index.html</span></a>
-          <a href="https://github.com/gitHardie/wrtafterai/tree/main/docs" target="_blank" rel="noopener">Markdown 源文件<span>GitHub</span></a>
+          <a href="https://github.com/gitHardie/wrtafterai/tree/gh-pages/docs" target="_blank" rel="noopener">Markdown 源文件<span>gh-pages/docs</span></a>
         </div>
       </div>
     </div>
