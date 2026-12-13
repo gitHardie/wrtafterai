@@ -4,7 +4,7 @@
 
 `wrtafterai-mcp` 让本地 AI 助手（WorkBuddy、Claude Code、Coze 或任意 MCP 客户端）直接查询路由器状态，并在你授权的范围内执行常用管理操作。服务跑在路由器本体上，默认监听 `0.0.0.0:8443`，局域网域名 `wrt.afterai` 会自动解析到 LAN IP。
 
-工具共 **44 个**：29 个只读查询，15 个受控写操作。
+工具共 **48 个**：31 个只读查询，17 个受控写操作。
 
 | 只读查询覆盖 | 受控写操作覆盖 |
 | --- | --- |
@@ -41,8 +41,8 @@ MCP 内置 4 个 Docker 相关工具：`router.docker_status`（数据目录是�
 
 ## 配套 Skill 包
 
-固件内置多平台通用技能包 `wrtafterai-mcp-skill-0.2.0.zip`，包含 `SKILL.md`、完整工具参考、安全边界说明、配置示例与一键配置脚本。可在 LuCI 的 MCP 授权页或 Hub 的「技能库」页下载，适用于 WorkBuddy、Claude Code、Coze 与通用 MCP 客户端。
+固件内置多平台通用技能包 `wrtafterai-mcp-skill-0.2.0.zip`，包含 `SKILL.md`、完整工具参考、安全边界说明、配置示例与一键配置脚本。可在 LuCI 的 MCP 授权页或 Hub 的「AI 工具」页下载，适用于 WorkBuddy、Claude Code、Coze 与通用 MCP 客户端。
 
 ## 与主题 / Hub 的关系
 
-MCP 服务、主题、Hub 是彼此独立的项目：MCP 不依赖界面主题，Hub 的「AI 工具」「技能库」两页只是把令牌入口、工具清单与技能下载集中呈现。关闭或卸载主题不影响 MCP 工作。
+MCP 服务、主题、Hub 是彼此独立的项目：MCP 不依赖界面主题，Hub 的「AI 工具」页把令牌入口、工具清单与技能下载集中呈现。关闭或卸载主题不影响 MCP 工作。

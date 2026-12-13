@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | 路由底座 | ImmortalWrt 25.12、原生 apk、IPv6、防火墙、完整网络配置、DDNS 脚本 | 「网络」菜单 |
 | 界面主题 | Quiet Intelligence 主题，明暗双套、高密度数据布局；另有 Glass 可选 | 「系统 → 系统 → 语言与界面」 |
-| 内容中心 | WrtAfterAI Hub 四页，内容在线更新、离线回退 | LuCI 菜单「WrtAfterAI」 |
+| 内容中心 | WrtAfterAI Hub 三页，内容在线更新、离线回退 | LuCI 菜单「WrtAfterAI」 |
 | AI 控制面 | `wrtafterai-mcp`：48 个工具（31 只读 / 17 受控写），令牌授权 + 审计 | 「系统 → 管理权 → MCP 授权」 |
 | AI 网关 | 「服务 → AI 网关」一页式向导：独立数据分区、LAN 端口、密钥、New API 容器与统一 Base URL，失败自动回滚 | 「服务 → AI 网关」 |
 | 远程访问 | Tailscale 官方组合，出口节点 + 子网路由 | 「服务 → Tailscale」 |
@@ -38,11 +38,11 @@
 
 | 项目 | 位置 | 作用 |
 | --- | --- | --- |
-| `luci-theme-wrtafterai` | [wrtafterai-package](https://github.com/gitHardie/wrtafterai-package) | 可选 LuCI 主题（当前 0.3.2），见 [05 主题与界面](05-theme.md) |
-| `luci-app-wrtafterai-aigw` | [wrtafterai-package](https://github.com/gitHardie/wrtafterai-package) | 「服务 → AI 网关」一页式部署向导（0.1.0），独立数据分区 + watchdog 回滚 |
+| `luci-theme-wrtafterai` | [wrtafterai-package](https://github.com/gitHardie/wrtafterai-package) | 可选 LuCI 主题（当前 0.3.7），见 [05 主题与界面](05-theme.md) |
+| `luci-app-wrtafterai-aigw` | [wrtafterai-package](https://github.com/gitHardie/wrtafterai-package) | 「服务 → AI 网关」一页式部署向导（0.1.18），独立数据分区 + watchdog 回滚 |
 | `wrtafterai-mcp` | [wrtafterai-package](https://github.com/gitHardie/wrtafterai-package) | MCP 服务与多平台通用 Skill 包（0.2.0），见 [07 MCP 与 Skill](07-mcp-skill.md) |
 | `wrtafterai-settings` | [wrtafterai](https://github.com/gitHardie/wrtafterai) `package/wrtafterai/` | 首启默认配置包（主机名、时区、NTP、默认主题、SSH 范围） |
-| WrtAfterAI Hub | [wrtafterai](https://github.com/gitHardie/wrtafterai) `files/` 覆盖层 | 四页内容中心，编译期直接内置，不是可卸载包 |
+| WrtAfterAI Hub | [wrtafterai](https://github.com/gitHardie/wrtafterai) `files/` 覆盖层 | 三页内容中心，编译期直接内置，不是可卸载包 |
 
 后续新增的自有插件包也会列在插件仓库里。
 

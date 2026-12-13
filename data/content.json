@@ -17,11 +17,6 @@
       "url": "/cgi-bin/luci/admin/wrtafterai/tools"
     },
     {
-      "id": "skills",
-      "label": "技能库",
-      "url": "/cgi-bin/luci/admin/wrtafterai/skills"
-    },
-    {
       "id": "releases",
       "label": "版本与更新",
       "url": "/cgi-bin/luci/admin/wrtafterai/releases"
@@ -164,24 +159,6 @@
         }
       ]
     },
-    "skills": {
-      "title": "技能库",
-      "subtitle": "可安装、可复用的路由器技能",
-      "lead": "技能库面向希望在 WorkBuddy、Claude Code、Coze 或其他 MCP 客户端里直接管理路由器的用户。每个技能包都包含说明、工具参考、安全边界与配置示例。",
-      "sections": {
-        "skills": "可安装技能",
-        "boundary": "安全边界"
-      },
-      "boundary": {
-        "lead": "技能不会获得任意 shell 或任意 UCI 权限。写操作需要读写令牌、干跑预览与二次确认；高危操作不在首批工具范围内。",
-        "points": [
-          "令牌按名称落库，可复制、可吊销，默认不预置任何密钥",
-          "写工具走白名单，操作前自动备份 UCI 配置，失败可回滚",
-          "每次调用写入审计日志，包含工具名、参数摘要与结果",
-          "只读令牌覆盖状态、网络、客户端、流量、硬盘与日志查询"
-        ]
-      }
-    },
     "releases": {
       "title": "版本与更新",
       "subtitle": "固件变化与维护记录",
@@ -210,7 +187,7 @@
       },
       {
         "title": "想用 AI 时来这里",
-        "body": "在「AI 网关」里用向导完成部署并拿到一个局域网网页链接；「AI 工具 / 技能库」里有配套的客户端接入说明。",
+        "body": "在「AI 网关」里用向导完成部署并拿到一个局域网网页链接；「AI 工具」里有配套的客户端接入说明。",
         "path": "服务 → AI 网关 · WrtAfterAI → AI 工具"
       }
     ]

@@ -3,3 +3,6 @@
 *.log
 .DS_Store
 Thumbs.db
+
+# ucode 编译临时产物
+uc.out
