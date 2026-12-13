@@ -20,7 +20,7 @@
 	var SYNC_KEY = 'wrtafterai.hub.lastSync';
 	var SYNC_FILES = ['content.json', 'features.json', 'promotion.json',
 		'quick-links.json', 'announcement.json', 'tools.json',
-		'skills.json', 'changelog.json'];
+		'changelog.json'];
 	var PAGE = window.WA_HUB_PAGE || 'about';
 	var L = { open: '打开', more: '了解更多', download: '下载 Skill', build: 'Build', source: '来源', version: '版本' };
 
@@ -139,7 +139,10 @@
 	function renderNav(content, page) {
 		var nav = document.getElementById('hub-nav');
 		if (!nav || !content.nav) return;
-		nav.innerHTML = content.nav.map(function (item) {
+		/* 官网或浏览器缓存里可能仍残留已下线的技能库入口；此处兜底过滤，
+		   避免每日同步把标签重新带回来。 */
+		var navItems = (content.nav || []).filter(function (item) { return !item || item.id !== 'skills'; });
+		nav.innerHTML = navItems.map(function (item) {
 			var url = safeUrl(item.url);
 			if (!url) return '';
 			return '<a class="hub-nav-item" ' + attrs(url, false) +
@@ -190,19 +193,6 @@
 				'<h4 class="hub-step-title">' + escapeHtml(item.title) + '</h4>' +
 				'<p class="hub-step-body">' + escapeHtml(item.body) + '</p></div>';
 		}).join('');
-	}
-
-	function renderBoundary(content) {
-		var b = pathValue(content, 'pages.skills.boundary');
-		if (!b) return;
-		var lead = document.getElementById('hub-boundary-lead');
-		var points = document.getElementById('hub-boundary-points');
-		if (lead && b.lead) lead.textContent = b.lead;
-		if (points && b.points && b.points.length) {
-			points.innerHTML = b.points.map(function (p) {
-				return '<li>' + escapeHtml(p) + '</li>';
-			}).join('');
-		}
 	}
 
 	function show(section, targetId, html) {
@@ -256,23 +246,6 @@
 				'<div class="hub-card-foot">' + metaHtml(item) + btn(url, item.external, item.action || L.open, true) + '</div></div>';
 		}).join('');
 		show('tools', 'hub-tools', html);
-	}
-
-	function renderSkills(data) {
-		if (!data || !data.items || !data.items.length) return;
-		var html = data.items.map(function (item) {
-			var url = safeUrl(item.download);
-			var platforms = (item.platforms || []).map(function (p) { return escapeHtml(p); });
-			var tags = (item.tags || []).concat(platforms);
-			return '<div class="hub-card">' +
-				'<span class="hub-card-eyebrow">' + escapeHtml(item.id || '') + '</span>' +
-				'<div class="hub-card-title"><h4>' + escapeHtml(item.title) + '</h4><span class="hub-badge hub-badge-accent">' + escapeHtml(item.status) + '</span></div>' +
-				'<p class="hub-card-summary">' + escapeHtml(item.summary) + '</p>' +
-				'<p class="hub-card-body">' + escapeHtml(item.description) + '</p>' +
-				tagsHtml(tags) +
-				'<div class="hub-card-foot">' + metaHtml(item) + btn(url, false, L.download, true) + '</div></div>';
-		}).join('');
-		show('skills', 'hub-skills', html);
 	}
 
 	function renderPromotion(data) {
@@ -418,7 +391,6 @@
 		renderBadges(content);
 		if (PAGE == 'about') { renderGuide(content); renderMaintain(content); renderProjects(content); }
 		else if (PAGE == 'tools') renderSteps(content);
-		else if (PAGE == 'skills') renderBoundary(content);
 	}
 
 	// 后台每日同步官网内容：串行低并发、不阻塞渲染、失败静默。
@@ -452,8 +424,6 @@
 			fetchJSON('announcement.json', renderAnnouncements);
 		} else if (PAGE == 'tools') {
 			fetchJSON('tools.json', renderTools);
-		} else if (PAGE == 'skills') {
-			fetchJSON('skills.json', renderSkills);
 		} else if (PAGE == 'releases') {
 			fetchJSON('changelog.json', renderReleases);
 			fetchJSON('announcement.json', renderAnnouncements);

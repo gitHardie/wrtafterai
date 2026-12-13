@@ -191,14 +191,24 @@ if grep -q '^root::' /etc/shadow 2>/dev/null; then
 fi
 
 # 首启用系统盘尾部空闲空间自动建立 /mnt/data（幂等，失败不阻断启动）
-# 只跑一次：成功后本 uci-default 被 boot 删除；重复执行也因状态检测而跳过。
+# 本 uci-default 只在首次启动执行；保留配置刷机不触发，故另有
+# /etc/init.d/wrtafterai-data 在每次开机执行同一幂等脚本兜底。
 if [ -x /usr/libexec/wrtafterai/firstboot-data.sh ]; then
 	/usr/libexec/wrtafterai/firstboot-data.sh || \
 		logger -t ${DIST_NAME} 'first-boot data partition setup failed, boot continues'
 fi
 
+# LAN DNS 权威域与本地记录：LAN 域用 afterai，把 /afterai/ 声明为本地权威域，
+# 并写一条 wrt 记录（wrt / wrt.afterai 都能解析）。记录落在 dnsmasq 的 hosts 层，
+# 命中后不会再转发给上游（OpenClash），也就不会变成 fake-ip。
+# 每次开机由 /etc/init.d/wrtafterai-dns 幂等重放，覆盖保留配置升级的情况。
+if [ -x /usr/libexec/wrtafterai/dns-guard.sh ]; then
+	/usr/libexec/wrtafterai/dns-guard.sh || \
+		logger -t ${DIST_NAME} 'LAN DNS guard failed, boot continues'
+fi
+
 # 默认主题由 tools/wrtafterai.conf 的 DEFAULT_THEME / DEFAULT_THEME_MEDIAURL 决定。
-# 主题包只负责注册 luci.themes.WrtAfterAI=${DEFAULT_THEME_MEDIAURL}，不抢默认：
+# 主题包只负责注册 luci.themes.AfterAI=${DEFAULT_THEME_MEDIAURL}，不抢默认：
 # 这样自定义编译可以用别的主题作默认，也不会在升级时覆盖用户已选的主题。
 # 仅当该主题的静态资源确实存在时才设置，避免指向已被裁掉的主题目录。
 if [ -d "/www${DEFAULT_THEME_MEDIAURL}" ]; then

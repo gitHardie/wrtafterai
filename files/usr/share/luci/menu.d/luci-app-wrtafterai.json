@@ -34,19 +34,6 @@
       ]
     }
   },
-  "admin/wrtafterai/skills": {
-    "title": "技能库",
-    "order": 30,
-    "action": {
-      "type": "template",
-      "path": "wrtafterai/hub"
-    },
-    "depends": {
-      "acl": [
-        "luci-app-wrtafterai"
-      ]
-    }
-  },
   "admin/wrtafterai/releases": {
     "title": "版本与更新",
     "order": 40,

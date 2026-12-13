@@ -10,7 +10,7 @@
 	let page = 'about';
 	let path = ctx.path || ctx.request_path || [];
 	let segment = length(path) ? path[length(path) - 1] : '';
-	let pages = { about: true, tools: true, skills: true, releases: true };
+	let pages = { about: true, tools: true, releases: true };
 	if (pages[segment]) page = segment;
 
 	let release = {};
@@ -158,18 +158,6 @@ window.WA_HUB_PAGE = '{{ page }}';
 	<div class="hub-section">
 		<h3 class="hub-section-title" data-hub-text="pages.tools.sections.connect"></h3>
 		<div class="hub-steps" id="hub-steps"></div>
-	</div>
-	{% endif %}
-
-	{% if (page == 'skills'): %}
-	<div class="hub-section" data-hub-section="skills" hidden>
-		<h3 class="hub-section-title" data-hub-text="pages.skills.sections.skills"></h3>
-		<div class="hub-cards" id="hub-skills"></div>
-	</div>
-	<div class="hub-section">
-		<h3 class="hub-section-title" data-hub-text="pages.skills.sections.boundary"></h3>
-		<p class="hub-section-lead" id="hub-boundary-lead"></p>
-		<ul class="hub-points" id="hub-boundary-points"></ul>
 	</div>
 	{% endif %}
 

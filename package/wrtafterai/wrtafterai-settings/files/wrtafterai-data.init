@@ -1,0 +1,17 @@
+#!/bin/sh /etc/rc.common
+# WrtAfterAI 数据分区自愈：每次开机检测，不依赖 uci-defaults 的一次性机制。
+# 复用 /usr/libexec/wrtafterai/firstboot-data.sh（幂等：按 /mnt/data 挂载状态、
+# WRTAFTERAI-DATA 标签分区、系统盘尾部 Free Space 判定）。
+# 只操作系统盘尾部未分配空间，不碰已有分区与其它磁盘；失败不阻断启动。
+START=18
+STOP=90
+
+start() {
+	[ -x /usr/libexec/wrtafterai/firstboot-data.sh ] || return 0
+	/usr/libexec/wrtafterai/firstboot-data.sh >/dev/null 2>&1 ||
+		logger -t wrtafterai-data 'boot-time data partition setup returned non-zero'
+}
+
+boot() {
+	start
+}

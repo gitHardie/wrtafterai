@@ -7,7 +7,7 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=wrtafterai-settings
-PKG_VERSION:=1.0.0
+PKG_VERSION:=1.0.6
 PKG_RELEASE:=1
 
 PKG_LICENSE:=GPL-2.0
@@ -38,9 +38,14 @@ define Build/Compile
 endef
 
 define Package/wrtafterai-settings/install
-	$(INSTALL_DIR) $(1)/etc/uci-defaults $(1)/usr/libexec/wrtafterai
+	$(INSTALL_DIR) $(1)/etc/uci-defaults $(1)/etc/init.d $(1)/etc/rc.d $(1)/usr/libexec/wrtafterai
 	$(INSTALL_BIN) ./files/zzz-default-settings $(1)/etc/uci-defaults/zzz-default-settings
 	$(INSTALL_BIN) ./files/firstboot-data.sh $(1)/usr/libexec/wrtafterai/firstboot-data.sh
+	$(INSTALL_BIN) ./files/dns-guard.sh $(1)/usr/libexec/wrtafterai/dns-guard.sh
+	$(INSTALL_BIN) ./files/wrtafterai-data.init $(1)/etc/init.d/wrtafterai-data
+	$(INSTALL_BIN) ./files/wrtafterai-dns.init $(1)/etc/init.d/wrtafterai-dns
+	ln -sf ../init.d/wrtafterai-data $(1)/etc/rc.d/S18wrtafterai-data
+	ln -sf ../init.d/wrtafterai-dns $(1)/etc/rc.d/S20wrtafterai-dns
 endef
 
 $(eval $(call BuildPackage,wrtafterai-settings))

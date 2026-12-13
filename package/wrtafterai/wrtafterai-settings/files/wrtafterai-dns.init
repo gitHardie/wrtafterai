@@ -1,0 +1,15 @@
+#!/bin/sh /etc/rc.common
+# 每次开机确保 LAN DNS 权威域与本地记录存在。
+# 记录属于 dnsmasq 本地层，不涉及上游转发，因此不需要和 OpenClash 抢时序。
+# S20：排在 S19dnsmasq 之后，不依赖文件名首字母顺序。
+
+START=20
+STOP=10
+
+start() {
+	[ -x /usr/libexec/wrtafterai/dns-guard.sh ] || return 0
+	/usr/libexec/wrtafterai/dns-guard.sh >/dev/null 2>&1 ||
+		logger -t wrtafterai-dns 'guard returned non-zero'
+}
+
+boot() { start; }

@@ -26,7 +26,7 @@ AI 路由统一网关：一台放在网络出口的设备，同时管住网络�
 
 | 档位 | 最低配置 | 能做什么 | 做不了什么 |
 | --- | --- | --- | --- |
-| 基础档 | x86/64 + UEFI、≥2 核、≥1 GB 内存、≥8 GB 启动盘、≥2 网口 | 路由 / WAN / DNS / 防火墙、LuCI 与 Hub 四页、Tailscale 远程访问与出口节点、MCP 工具、运维与诊断工具集 | 不跑容器、不跑 AI 网关 |
+| 基础档 | x86/64 + UEFI、≥2 核、≥1 GB 内存、≥8 GB 启动盘、≥2 网口 | 路由 / WAN / DNS / 防火墙、LuCI 与 Hub 三页、Tailscale 远程访问与出口节点、MCP 工具、运维与诊断工具集 | 不跑容器、不跑 AI 网关 |
 | 推荐档（AI 网关） | 4 核、≥4 GB 内存、**另有 ≥64 GB 独立分区或第二块盘** | 上述全部 + Docker + New API 网关、受控令牌 / 配额 / 用量看板、多容器与长期日志 | 不在路由器上跑模型推理 |
 | 进阶档 | ≥8 GB 内存、≥128 GB NVMe 独立分区 | 多容器并存、接入局域网内的本地模型端点（Ollama 等部署在别的机器） | 不做 GPU 算力、集群、多租户 |
 
@@ -107,7 +107,7 @@ AI 路由统一网关：一台放在网络出口的设备，同时管住网络�
   完整密钥仅在生成时显示一次，可一键复制。同页可下载随固件打包的多平台通用 Skill 包
   （WorkBuddy / Claude Code / Coze / 通用 MCP 客户端，含 SKILL.md、48 个工具清单、配置示例）。
   命令行等价操作为 `wrtafterai-mcp token add/list/revoke`，新增/吊销同样即时生效。
-- **WrtAfterAI Hub**：LuCI 菜单「WrtAfterAI」下包含「关于 / AI 工具 / 技能库 / 版本与更新」四个页面，
+- **WrtAfterAI Hub**：LuCI 菜单「WrtAfterAI」下包含「关于 / AI 工具 / 版本与更新」三个页面，
   共用一套 ucode 模板、数据加载层与菜单结构，由 `files/` 覆盖层在构建期内置，不是可卸载包。
   关于页用一段式产品介绍 + 列表化功能清单，系统信息读 ubus + `/proc`；工具、技能、推荐与更新日志等
   内容走 JSON 动态加载：官网 `wrt.afterai.tech/data/` 主源 → GitHub raw 次选 → 固件内 JSON 回退，
@@ -149,7 +149,7 @@ Deploy from a branch 发布，不在 `main` 分支内。
 - 想用 `luci-theme-glass` 或 `luci-theme-bootstrap` 作默认，改这两个值再跑 `gen-config.sh`
 - 已装设备可在 LuCI「系统 → 系统 → 语言与界面」随时切换，升级不覆盖选择
 
-WrtAfterAI Hub 自带样式，切换或卸载主题后四页版式不变。详见[官网文档 · 主题与界面](https://wrt.afterai.tech/docs/05-theme.md)。
+WrtAfterAI Hub 自带样式，切换或卸载主题后三页版式不变。详见[官网文档 · 主题与界面](https://wrt.afterai.tech/docs/05-theme.md)。
 
 ## 修改配置的正确姿势
 
