@@ -15,6 +15,14 @@ on:
         options:
           - 'true'
           - 'false'
+      dry_run:
+        description: 'Build and upload artifact only, skip Release/Delete (safe validation)'
+        required: false
+        default: 'false'
+        type: choice
+        options:
+          - 'false'
+          - 'true'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -141,6 +149,7 @@ jobs:
         echo "BUILD_TIME=${{ steps.version.outputs.BUILD_TIME }}" >> release/version.txt
         echo "BASE=ImmortalWrt ${{ env.REPO_BRANCH }}" >> release/version.txt
         ls -la release/
+        echo "DRY_RUN=${{ github.event.inputs.dry_run }}  (true = 本次仅验证编译，跳过 Release 创建与旧版删除)"
 
     - name: Upload Artifact
       uses: actions/upload-artifact@v4
@@ -149,7 +158,7 @@ jobs:
         path: release/
 
     - name: Create Release
-      if: github.event_name != 'pull_request'
+      if: github.event_name != 'pull_request' && github.event.inputs.dry_run != 'true'
       uses: softprops/action-gh-release@v2
       with:
         tag_name: v${{ steps.version.outputs.VERSION_NUMBER }}
@@ -179,7 +188,7 @@ jobs:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
     - name: Delete Old Releases
-      if: github.event_name != 'pull_request'
+      if: github.event_name != 'pull_request' && github.event.inputs.dry_run != 'true'
       uses: dev-drprasad/delete-older-releases@v0.3.4
       with:
         keep_latest: 10
