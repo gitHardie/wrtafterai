@@ -42,7 +42,64 @@ env:
   TZ: Asia/Shanghai
 
 jobs:
+  # 无人值守模式下先判断上游是否真的有更新，避免无意义的重复编译。
+  # 手动触发（workflow_dispatch）永远强制编译，不受此门禁影响。
+  check-updates:
+    runs-on: ubuntu-24.04
+    outputs:
+      should_build: ${{ steps.detect.outputs.should_build }}
+      main_head: ${{ steps.heads.outputs.main_head }}
+      package_head: ${{ steps.heads.outputs.pkg_head }}
+    steps:
+    - name: Fetch upstream HEADs
+      id: heads
+      run: |
+        MAIN=$(git ls-remote https://github.com/immortalwrt/immortalwrt.git "refs/heads/${{ env.REPO_BRANCH }}" | cut -f1)
+        PKG=$(git ls-remote https://github.com/gitHardie/wrtafterai-package.git refs/heads/main | cut -f1)
+        echo "main_head=$MAIN" >> $GITHUB_OUTPUT
+        echo "package_head=$PKG" >> $GITHUB_OUTPUT
+        echo "Upstream HEADs: immortalwrt=$MAIN package=$PKG"
+
+    - name: Read baseline
+      id: baseline
+      run: |
+        CODE=$(curl -sL -o baseline.json -w '%{http_code}' --max-time 20 \
+          "https://raw.githubusercontent.com/gitHardie/wrtafterai/gh-pages/data/build-state.json?_=${{ github.run_id }}" || echo 000)
+        echo "baseline http_code=$CODE"
+        if [ "$CODE" = "200" ] && [ -s baseline.json ]; then
+          echo "exists=true" >> $GITHUB_OUTPUT
+        else
+          echo "exists=false" >> $GITHUB_OUTPUT
+        fi
+
+    - name: Detect changes
+      id: detect
+      run: |
+        if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+          echo "Manual trigger -> force build"
+          echo "should_build=true" >> $GITHUB_OUTPUT
+          exit 0
+        fi
+        if [ "${{ steps.baseline.outputs.exists }}" != "true" ]; then
+          echo "No baseline -> first scheduled build, force build"
+          echo "should_build=true" >> $GITHUB_OUTPUT
+          exit 0
+        fi
+        OLD_MAIN=$(python3 -c "import json;print(json.load(open('baseline.json'))['main_head'])")
+        OLD_PKG=$(python3 -c "import json;print(json.load(open('baseline.json'))['package_head'])")
+        MAIN="${{ steps.heads.outputs.main_head }}"
+        PKG="${{ steps.heads.outputs.pkg_head }}"
+        if [ "$OLD_MAIN" = "$MAIN" ] && [ "$OLD_PKG" = "$PKG" ]; then
+          echo "Upstream unchanged ($MAIN / $PKG) -> skip build"
+          echo "should_build=false" >> $GITHUB_OUTPUT
+        else
+          echo "Upstream changed: main $OLD_MAIN -> $MAIN, package $OLD_PKG -> $PKG"
+          echo "should_build=true" >> $GITHUB_OUTPUT
+        fi
+
   build:
+    needs: check-updates
+    if: needs['check-updates'].outputs.should_build == 'true'
     runs-on: ubuntu-24.04
     steps:
     - name: Checkout
@@ -197,6 +254,35 @@ jobs:
         delete_tags: true
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+    - name: Update Build Baseline
+      # 只有真实发布后才推进基线；dry_run 验证不改变基线，下个周期仍会正常判断
+      if: success() && github.event.inputs.dry_run != 'true'
+      run: |
+        (
+          rm -rf /tmp/wrt-baseline
+          git clone --depth 1 --branch gh-pages \
+            "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" \
+            /tmp/wrt-baseline
+          cd /tmp/wrt-baseline
+          mkdir -p data
+          cat > data/build-state.json <<EOF
+          {
+            "_schema": 1,
+            "main_head": "${{ needs['check-updates'].outputs.main_head }}",
+            "package_head": "${{ needs['check-updates'].outputs.package_head }}",
+            "last_build": "${{ steps.version.outputs.VERSION_CODE }}",
+            "last_build_at": "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          }
+          EOF
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/build-state.json
+          git diff --cached --quiet || {
+            git commit -m "chore: update build baseline to ${{ steps.version.outputs.VERSION_CODE }}"
+            git push origin gh-pages
+          }
+        ) || echo "WARN: baseline update failed; next scheduled run will rebuild (fail-open)"
 
     - name: Notify Build Status
       if: always()
