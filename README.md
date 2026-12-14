@@ -20,6 +20,17 @@ AI 路由统一网关：一台放在网络出口的设备，同时管住网络�
 - attendedsysupgrade 就绪（25.12 默认内置）
 - 默认 LAN IP `192.168.31.100`，SSH 仅 LAN 监听
 
+## 界面一览
+
+| | |
+| --- | --- |
+| ![登录页](assets/screenshots/01-login.webp)<br>**登录页** · 品牌主题与 Quiet Intelligence 视觉 | ![AI 网关完成态](assets/screenshots/02-aigw-ready.webp)<br>**AI 网关** · 一页式向导完成态，交付统一 Base URL |
+| ![Tailscale](assets/screenshots/03-vpn-tailscale.webp)<br>**远程访问** · Tailscale 出口节点与节点列表 | ![AI 工具](assets/screenshots/04-mcp-token.webp)<br>**Hub AI 工具** · MCP 接入与配套 Skill 下载入口 |
+
+10 秒看完一页部署网关：
+
+![AI 网关部署过程](assets/screenshots/05-aigw-deploy.gif)
+
 ## 系统要求
 
 只支持 `x86/64` generic，主镜像 `squashfs-combined-efi` 需要 UEFI；数值为按实机基线推算的建议值，未在低配设备逐一实测。
