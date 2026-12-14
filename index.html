@@ -105,6 +105,18 @@ td code{color:var(--cyan);font-size:12.5px}
   padding:2px 8px;font-size:11px;cursor:pointer;margin-left:8px}
 .copy:hover{color:var(--ember);border-color:var(--ember)}
 
+/* ---- screenshots ---- */
+.shots{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.shot{display:block;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;
+  background:var(--surface);transition:border-color .15s}
+.shot:hover{border-color:var(--ember)}
+.shot img{width:100%;height:auto;display:block;aspect-ratio:16/10;object-fit:cover;object-position:top left}
+.shot .cap{padding:10px 14px;font-size:13px;color:var(--muted)}
+.shot .cap b{color:var(--text);font-weight:600}
+.demo{margin-top:16px;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;background:var(--surface)}
+.demo img{width:100%;height:auto;display:block}
+.demo .cap{padding:10px 14px;font-size:12.5px;color:var(--muted)}
+
 /* ---- docs ---- */
 .doc-links{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:18px}
 .doc-links a{padding:12px 14px;background:var(--surface2);border:1px solid var(--border);
@@ -121,7 +133,7 @@ footer{border-top:1px solid var(--border);padding:34px 0 46px;color:var(--muted)
   .hero{grid-template-columns:1fr;gap:32px;padding:52px 0 36px}
   .g3{grid-template-columns:1fr} .g2{grid-template-columns:1fr}
   .nav .links{display:none} .doc-links{grid-template-columns:1fr}
-  .dl{grid-template-columns:1fr}
+  .dl{grid-template-columns:1fr} .shots{grid-template-columns:1fr}
 }
 </style>
 </head>
@@ -130,7 +142,7 @@ footer{border-top:1px solid var(--border);padding:34px 0 46px;color:var(--muted)
   <div class="wrap nav">
     <a href="#top" class="brand"><span class="mark"></span>WrtAfterAI</a>
     <nav class="links">
-      <a href="#download">下载</a><a href="#requirements">系统要求</a><a href="#features">能力</a>
+      <a href="#download">下载</a><a href="#screenshots">界面</a><a href="#requirements">系统要求</a><a href="#features">能力</a>
       <a href="#start">上手</a><a href="#customize">自定义编译</a><a href="./docs/">文档</a>
       <a href="https://github.com/gitHardie/wrtafterai" target="_blank" rel="noopener">GitHub</a>
     </nav>
@@ -171,6 +183,36 @@ footer{border-top:1px solid var(--border);padding:34px 0 46px;color:var(--muted)
   </div>
 
 
+  <section id="screenshots">
+    <div class="wrap">
+      <div class="sec-head"><h2>界面一览</h2><span class="hint">真机截图 · 暗色主题</span></div>
+      <div class="shots">
+        <a class="shot" href="./assets/screenshots/01-login.webp" target="_blank" rel="noopener">
+          <img src="./assets/screenshots/01-login.webp" alt="WrtAfterAI 登录页" loading="lazy" decoding="async">
+          <div class="cap"><b>登录页</b> · 品牌主题与 Quiet Intelligence 视觉</div>
+        </a>
+        <a class="shot" href="./assets/screenshots/02-aigw-ready.webp" target="_blank" rel="noopener">
+          <img src="./assets/screenshots/02-aigw-ready.webp" alt="AI 网关部署完成态" loading="lazy" decoding="async">
+          <div class="cap"><b>AI 网关</b> · 一页式向导完成态，交付统一 Base URL</div>
+        </a>
+        <a class="shot" href="./assets/screenshots/03-vpn-tailscale.webp" target="_blank" rel="noopener">
+          <img src="./assets/screenshots/03-vpn-tailscale.webp" alt="Tailscale 远程访问配置页" loading="lazy" decoding="async">
+          <div class="cap"><b>远程访问</b> · Tailscale 出口节点与节点列表</div>
+        </a>
+        <a class="shot" href="./assets/screenshots/04-mcp-token.webp" target="_blank" rel="noopener">
+          <img src="./assets/screenshots/04-mcp-token.webp" alt="Hub AI 工具页" loading="lazy" decoding="async">
+          <div class="cap"><b>Hub AI 工具</b> · MCP 接入与配套 Skill 下载入口</div>
+        </a>
+      </div>
+      <div class="demo">
+        <a href="./assets/screenshots/05-aigw-deploy.gif" target="_blank" rel="noopener">
+          <img src="./assets/screenshots/05-aigw-deploy.gif" alt="AI 网关部署过程动图" loading="lazy" decoding="async">
+        </a>
+        <div class="cap">10 秒看完一页部署网关 · 点击动图查看大图</div>
+      </div>
+    </div>
+  </section>
+
   <section id="requirements">
     <div class="wrap">
       <div class="sec-head"><h2>系统要求</h2><span class="hint">达到什么配置，就能做什么</span></div>
@@ -207,13 +249,13 @@ footer{border-top:1px solid var(--border);padding:34px 0 46px;color:var(--muted)
     <div class="wrap">
       <div class="sec-head"><h2>这套固件做了什么</h2><span class="hint">开箱即用，也能按自己的需要定制</span></div>
       <div class="grid g3">
-        <div class="card"><span class="tag">主题 · 0.3.2</span><h3>可选主题，不锁死界面</h3>
+        <div class="card"><span class="tag">主题 · 0.3.7</span><h3>可选主题，不锁死界面</h3>
           <p>独立的 Quiet Intelligence 主题包，明暗双套、高密度数据布局。可以在 LuCI 里切换，也能编译时换成别的主题作默认。</p></div>
-        <div class="card"><span class="tag">Hub · 四页面</span><h3>关于 / 工具 / 技能 / 更新</h3>
-          <p>四页自带样式，切换或卸载主题后版式仍一致。内容从官网在线获取、本地缓存 6 小时、离线回退固件内置，改内容无需重编固件。</p></div>
+        <div class="card"><span class="tag">Hub · 三页面</span><h3>关于 / AI 工具 / 版本与更新</h3>
+          <p>三页自带样式，切换或卸载主题后版式仍一致。内容从官网在线获取、本地缓存 6 小时、离线回退固件内置，改内容无需重编固件。</p></div>
         <div class="card"><span class="tag">MCP · 0.2.0</span><h3>让本地 Agent 管理路由器</h3>
           <p>48 个工具（31 只读 / 17 受控写）。默认无密钥，令牌由你命名生成、可复制可吊销；写操作干跑 + 二次确认 + UCI 备份。</p></div>
-        <div class="card"><span class="tag">AI 网关 · 0.1.0</span><h3>一页配好 New API</h3>
+        <div class="card"><span class="tag">AI 网关 · 0.1.18</span><h3>一页配好 New API</h3>
           <p>「服务 → AI 网关」向导完成独立数据分区、LAN 端口、密钥与统一 Base URL；失败自动回滚。MCP 还能一句话部署白名单应用（如 NAS 存照片）。</p></div>
         <div class="card"><span class="tag">远程访问</span><h3>Tailscale 官方组合</h3>
           <p>官方 tailscale + luci-app-tailscale-community，默认关闭；出口节点与子网路由由你在 LuCI 里配置。</p></div>
