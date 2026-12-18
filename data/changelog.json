@@ -23,6 +23,14 @@
   "series_label": "当前版本系列 · 一个季度内可多次发版",
   "versions": [
     {
+      "version": "261218",
+      "quarter": "26Q4",
+      "date": "2026-12-18",
+      "changes": [
+        "修复 OpenClash 配置页「应用配置」在配置文件超过 100KB 时报错无法保存的问题；LuCI 表单上传上限由 100KB 提升至 2MB"
+      ]
+    },
+    {
       "version": "261213",
       "quarter": "26Q4",
       "date": "2026-12-13",
