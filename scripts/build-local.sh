@@ -3,7 +3,7 @@
 # build-local.sh — WrtAfterAI 本地一键编译（WSL / Linux）
 #
 # 前提：
-#   - 两个仓库已 clone：~/wrtafterai 与 ~/wrtafterai-package
+#   - 两个仓库已 clone：~/DevSource/wrtafterai 与 ~/DevSource/wrtafterai-package
 #   - 编译依赖已安装（build-essential flex bison gawk gettext 等）
 #   - 编译产物目录：~/openwrt（可自定义）
 #
@@ -21,8 +21,9 @@
 
 set -euo pipefail
 
-HW_ROOT="${HOME}/wrtafterai"
-PKG_ROOT="${HOME}/wrtafterai-package"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+HW_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+PKG_ROOT="$(cd "$HW_ROOT/.." && pwd)/wrtafterai-package"
 BUILD_ROOT="${HOME}/openwrt"
 BASE_URL="https://github.com/immortalwrt/immortalwrt.git"
 BASE_BRANCH="openwrt-25.12"
@@ -108,9 +109,9 @@ while IFS= read -r pkg; do
     grep -q "CONFIG_PACKAGE_${pkg}=y" .config || fail "配置中声明的主题被 defconfig 丢弃: $pkg（检查 feed 与依赖）"
     echo "  ✅ 可选主题 $pkg"
 done < <(grep -oE '^CONFIG_PACKAGE_luci-theme-[a-z0-9-]+=y' "$HW_ROOT/.config.seed" | sed -E 's/^CONFIG_PACKAGE_(.*)=y$/\1/' | sort -u)
-# Hub 不是包，而是 files/ 覆盖层内置；缺文件同样必须拦截
-for f in usr/share/ucode/luci/template/wrtafterai/hub.ut usr/share/luci/menu.d/luci-app-wrtafterai.json usr/share/rpcd/acl.d/luci-app-wrtafterai.json www/luci-static/wrtafterai/hub.js www/luci-static/wrtafterai/data/content.json; do
-    [ -f "$HW_ROOT/files/$f" ] || fail "Hub 覆盖层文件缺失: files/$f"
+# Hub 与 luci-base http.uc 覆盖不是包，而是 files/ 覆盖层内置；缺文件同样必须拦截
+for f in usr/share/ucode/luci/http.uc usr/share/ucode/luci/template/wrtafterai/hub.ut usr/share/luci/menu.d/luci-app-wrtafterai.json usr/share/rpcd/acl.d/luci-app-wrtafterai.json www/luci-static/wrtafterai/hub.js www/luci-static/wrtafterai/data/content.json; do
+    [ -f "$HW_ROOT/files/$f" ] || fail "files/ 覆盖层文件缺失: files/$f"
     echo "  ✅ files/$f"
 done
 

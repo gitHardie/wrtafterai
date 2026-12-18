@@ -173,9 +173,9 @@ jobs:
           grep -q "CONFIG_PACKAGE_${pkg}=y" .config || { echo "❌ 声明的主题被 defconfig 丢弃: $pkg"; exit 1; }
           echo "✅ 可选主题就位: $pkg"
         done
-        # Hub 由 files/ 覆盖层内置，不是 apk 包；逐项校验内置文件
-        for f in usr/share/ucode/luci/template/wrtafterai/hub.ut usr/share/luci/menu.d/luci-app-wrtafterai.json usr/share/rpcd/acl.d/luci-app-wrtafterai.json www/luci-static/wrtafterai/hub.js www/luci-static/wrtafterai/data/content.json; do
-          test -f "$GITHUB_WORKSPACE/files/$f" || { echo "❌ Hub 覆盖层文件缺失: files/$f"; exit 1; }
+        # Hub 与 luci-base http.uc 覆盖由 files/ 覆盖层内置，不是 apk 包；逐项校验
+        for f in usr/share/ucode/luci/http.uc usr/share/ucode/luci/template/wrtafterai/hub.ut usr/share/luci/menu.d/luci-app-wrtafterai.json usr/share/rpcd/acl.d/luci-app-wrtafterai.json www/luci-static/wrtafterai/hub.js www/luci-static/wrtafterai/data/content.json; do
+          test -f "$GITHUB_WORKSPACE/files/$f" || { echo "❌ files/ 覆盖层文件缺失: files/$f"; exit 1; }
           echo "✅ Hub 内置文件就位: $f"
         done
         make download -j8
