@@ -267,15 +267,11 @@ jobs:
             /tmp/wrt-baseline
           cd /tmp/wrt-baseline
           mkdir -p data
-          cat > data/build-state.json <<EOF
-          {
-            "_schema": 1,
-            "main_head": "${{ needs['check-updates'].outputs.main_head }}",
-            "package_head": "${{ needs['check-updates'].outputs.package_head }}",
-            "last_build": "${{ steps.version.outputs.VERSION_CODE }}",
-            "last_build_at": "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-          }
-          EOF
+          printf '{"_schema":1,"main_head":"%s","package_head":"%s","last_build":"%s","last_build_at":"%s"}\n' \
+            "${{ needs['check-updates'].outputs.main_head }}" \
+            "${{ needs['check-updates'].outputs.package_head }}" \
+            "${{ steps.version.outputs.VERSION_CODE }}" \
+            "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > data/build-state.json
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/build-state.json
