@@ -99,7 +99,7 @@ make defconfig || fail "make defconfig 失败"
 
 # 关键包校验
 say "步骤 4/7 关键包存在性校验"
-for pkg in wrtafterai-settings tailscale luci-app-tailscale-community wrtafterai-mcp luci-app-wrtafterai-aigw; do
+for pkg in wrtafterai-settings tailscale luci-app-tailscale-community wrtafterai-mcp luci-app-wrtafterai-aigw luci-app-wrtafterai-netsched; do
     grep -q "CONFIG_PACKAGE_${pkg}=y" .config || fail "关键包缺失: $pkg（检查 feeds 与依赖）"
     echo "  ✅ $pkg"
 done

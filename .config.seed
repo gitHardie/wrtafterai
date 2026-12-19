@@ -59,6 +59,7 @@ CONFIG_PACKAGE_luci-app-wrtafterai-aigw=y
 CONFIG_PACKAGE_luci-app-openclash=y
 CONFIG_PACKAGE_luci-app-netdata=y
 CONFIG_PACKAGE_luci-app-vlmcsd=y
+CONFIG_PACKAGE_luci-app-wrtafterai-netsched=y
 
 # ---------- 主题与兼容层 ----------
 CONFIG_PACKAGE_luci-theme-wrtafterai=y
