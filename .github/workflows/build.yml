@@ -205,6 +205,7 @@ jobs:
         cp openwrt/bin/targets/x86/64/*.vdi release/ || true
         cp openwrt/bin/targets/x86/64/*.vmdk release/ || true
         cp openwrt/bin/targets/x86/64/sha256sums release/ || true
+        cp openwrt/bin/targets/x86/64/sha256sums.txt release/ || true
         echo "VERSION_NUMBER=${{ steps.version.outputs.VERSION_NUMBER }}" >> release/version.txt
         echo "VERSION_CODE=${{ steps.version.outputs.VERSION_CODE }}" >> release/version.txt
         echo "BUILD_DATE=${{ steps.version.outputs.BUILD_DATE }}" >> release/version.txt
@@ -240,8 +241,9 @@ jobs:
           | --- | --- |
           | `*-squashfs-combined-efi.img.gz` | **主镜像**，UEFI 的 x86/64 软路由 / 小主机用这个 |
           | `*-squashfs-combined.img.gz` | Legacy BIOS 设备用（非 EFI） |
-          | `sha256sums` | 各镜像校验值，下载后建议核对 |
+          | `sha256sums.txt` | 三个镜像的校验值，下载后建议核对 |
           | `version.txt` | 版本代号与构建日期 |
+          | `sha256sums` | 完整构建产物校验清单（含内核、rootfs 等，普通用户无需下载） |
 
           ### 刷机前准备
 
