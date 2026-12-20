@@ -30,7 +30,15 @@ CI_ONLY = False   # CI 只 checkout 固件仓，跳过插件仓与 gh-pages 工�
 
 
 def in_scope(p):
-    return not CI_ONLY or str(Path(p)).startswith(str(ROOT))
+    if not CI_ONLY:
+        return True
+    # 必须用路径归属判断：同级目录 wrtafterai-package 的字符串前缀
+    # 恰好以固件仓名 wrtafterai 开头，前缀比较会把它误判为仓内文件。
+    try:
+        Path(p).resolve().relative_to(ROOT.resolve())
+        return True
+    except ValueError:
+        return False
 
 
 def read(p):
