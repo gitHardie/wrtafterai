@@ -151,13 +151,15 @@ def check(v):
             problems.append("Skill zip 缺失（下载会 404）→ %s" % p)
         elif expect_sha and sha256_file(p) != expect_sha:
             problems.append("Skill zip sha256 与 manifest 不一致 → %s" % p)
-    if not (VIEW_DIR / d["view"]).exists():
+    if in_scope(VIEW_DIR / d["view"]) and not (VIEW_DIR / d["view"]).exists():
         problems.append("视图文件缺失 %s" % (VIEW_DIR / d["view"]))
-    for f in sorted(VIEW_DIR.glob("netsched_v*.js")):
+    for f in (sorted(VIEW_DIR.glob("netsched_v*.js")) if in_scope(VIEW_DIR) else []):
         if f.name != d["view"]:
             problems.append("残留旧视图文件 %s" % f.name)
     # --- 运行期数据（Hub / 官网同源）---
     for p in (HUB_DATA / "versions.json", GH / "data/versions.json"):
+        if not in_scope(p):
+            continue
         try:
             if json.loads(read(p)) != v:
                 problems.append("运行期版本源与唯一源不一致 %s" % p)
@@ -214,7 +216,7 @@ def sync(v):
     s = re.sub(r'VERSION="\$\{1:-[^}]+\}"', 'VERSION="${1:-%s}"' % d["skill"], read(p))
     write(p, re.sub(r'默认 [0-9.]+', '默认 %s' % d["skill"], s))
     # 视图文件改名（浏览器缓存既有手段）
-    for f in sorted(VIEW_DIR.glob("netsched_v*.js")):
+    for f in (sorted(VIEW_DIR.glob("netsched_v*.js")) if in_scope(VIEW_DIR) else []):
         if f.name != d["view"]:
             (VIEW_DIR / d["view"]).write_text(f.read_text(encoding="utf-8"), encoding="utf-8")
             f.unlink()
