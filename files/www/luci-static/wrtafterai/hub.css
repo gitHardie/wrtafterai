@@ -270,3 +270,26 @@ a.hub-source:hover { color: var(--hub-ember) !important; }
 	border-radius: var(--hub-radius-sm); color: var(--hub-muted);
 	font-family: var(--hub-mono); font-size: 10px; overflow-wrap: anywhere;
 }
+
+/* 关于页：主栏讲能力，侧栏放实时状态与入口；侧栏各块给弱背景以区分层级 */
+.hub-about-grid { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(280px, .9fr); gap: 16px; align-items: start; }
+.hub-about-main, .hub-about-side { min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+.hub-about-grid .hub-section { margin-bottom: 0; }
+.hub-panel {
+	padding: 14px 16px; border: 1px solid var(--hub-line); border-radius: var(--hub-radius);
+	background: var(--hub-surface); box-shadow: var(--hub-shadow);
+}
+.hub-panel .hub-section-title { margin-top: 0 !important; }
+.hub-section-sub { padding: 2px 2px 0; }
+.hub-about-side .hub-metrics { margin-bottom: 0; }
+.hub-versions { display: flex; flex-direction: column; gap: 7px; }
+.hub-version-row {
+	display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+	font-size: 11px; color: var(--hub-muted); padding-bottom: 6px; border-bottom: 1px solid var(--hub-line);
+}
+.hub-version-row:last-child { border-bottom: 0; padding-bottom: 0; }
+.hub-version-row b { color: var(--hub-text); font-family: var(--hub-mono); font-weight: 600; font-size: 11px; }
+.hub-version-note { color: var(--hub-faint); font-size: 10px; line-height: 1.6; margin-top: 4px; }
+@media (max-width: 1000px) {
+	.hub-about-grid { grid-template-columns: 1fr; }
+}

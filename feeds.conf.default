@@ -8,7 +8,6 @@ src-git luci https://github.com/immortalwrt/luci.git;openwrt-25.12
 src-git routing https://github.com/openwrt/routing.git;openwrt-25.12
 src-git telephony https://github.com/openwrt/telephony.git;openwrt-25.12
 src-git wrtafterai https://github.com/gitHardie/wrtafterai-package.git
-# OpenClash 上游只有 master，无固定分支/稳定 tag；用 ^commit 绝对锁定到 v0.48.002
-# （该 commit 与 2026-12-05 实测的 master HEAD 相同，属零代码变更）。feeds 脚本对
-# ^commit 形式跳过后续 update，保证每次构建取到同一份源码。升级时改这里即可。
-src-git openclash https://github.com/vernesong/OpenClash.git^e553e82e01c697aefbe1555261a503f425e00ccd
+# OpenClash 由 luci feed（openwrt-25.12 稳定分支）提供，随基座一起更新；
+# wrtafterai-package 内也有一份同步副本，但 feeds install 首位优先，实际用的是 luci 这份。
+# 无需单独 src-git openclash：那条 ^commit 锁定从不生效，反而掩盖真实来源。

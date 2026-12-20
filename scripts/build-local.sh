@@ -114,6 +114,9 @@ for f in usr/share/ucode/luci/http.uc usr/share/ucode/luci/template/wrtafterai/h
     [ -f "$HW_ROOT/files/$f" ] || fail "files/ 覆盖层文件缺失: files/$f"
     echo "  ✅ files/$f"
 done
+# 唯一版本源 tools/versions.json：包版本、Skill 包、工具数量、Hub/官网/README 口径一致性
+python3 "$HW_ROOT/tools/check-versions.py" --check || fail "版本口径漂移（唯一版本源 tools/versions.json）"
+echo "  ✅ 版本口径一致性"
 
 # ---------- 5. ucode 语法预检 ----------
 # LuCI 模板在浏览器请求时才由 ucode 编译，编译固件本身发现不了语法错误
@@ -156,18 +159,25 @@ else
         checked=0
         while IFS= read -r f; do
             checked=$((checked + 1))
+            # -o /dev/null：语法检查不落 uc.out 到构建树或源码仓库。
             if [[ "$f" == *.ut ]]; then
-                "${UCODE_RUN[@]}" -c -T "$f" >/dev/null 2>&1 || {
+                "${UCODE_RUN[@]}" -c -T -o /dev/null "$f" >/dev/null 2>&1 || {
                     echo "  ❌ 模板语法错误: $f"
-                    "${UCODE_RUN[@]}" -c -T "$f" 2>&1 | head -20
+                    "${UCODE_RUN[@]}" -c -T -o /dev/null "$f" 2>&1 | head -20
                     check_ok=0
                 }
             else
-                "${UCODE_RUN[@]}" -c "$f" >/dev/null 2>&1 || {
+                # -c 按 raw script 编译；含 export/import 的模块（如 luci/http.uc）会误报
+                # 「Exports may only appear at top level of a module」。先按脚本检，
+                # 失败再按 -cmodule（loadable library）复核，两者都失败才是真语法错误。
+                if "${UCODE_RUN[@]}" -c -o /dev/null "$f" >/dev/null 2>&1 ||
+                   "${UCODE_RUN[@]}" -cmodule -o /dev/null "$f" >/dev/null 2>&1; then
+                    :
+                else
                     echo "  ❌ ucode 语法错误: $f"
-                    "${UCODE_RUN[@]}" -c "$f" 2>&1 | head -20
+                    "${UCODE_RUN[@]}" -c -o /dev/null "$f" 2>&1 | head -20
                     check_ok=0
-                }
+                fi
             fi
         done < <(find "$HW_ROOT" "$PKG_ROOT" -type f \( -name "*.ut" -o -name "*.uc" \))
         [ "$check_ok" -eq 1 ] || fail "ucode 语法预检未通过"

@@ -111,6 +111,8 @@ jobs:
         # 校验仓库三件套与 tools/wrtafterai.conf 一致，防止手工改动漂移
         chmod +x tools/gen-config.sh
         bash tools/gen-config.sh --check
+        # 唯一版本源：包版本 / Skill 包 / 工具数量 / Hub 与 README 口径一致性
+        python3 tools/check-versions.py --check --ci
 
     - name: Generate Version
       id: version
@@ -202,7 +204,7 @@ jobs:
         cp openwrt/bin/targets/x86/64/*.img.gz release/ || true
         cp openwrt/bin/targets/x86/64/*.vdi release/ || true
         cp openwrt/bin/targets/x86/64/*.vmdk release/ || true
-        cp openwrt/bin/targets/x86/64/sha256sums.txt release/ || true
+        cp openwrt/bin/targets/x86/64/sha256sums release/ || true
         echo "VERSION_NUMBER=${{ steps.version.outputs.VERSION_NUMBER }}" >> release/version.txt
         echo "VERSION_CODE=${{ steps.version.outputs.VERSION_CODE }}" >> release/version.txt
         echo "BUILD_DATE=${{ steps.version.outputs.BUILD_DATE }}" >> release/version.txt
@@ -224,24 +226,45 @@ jobs:
         tag_name: v${{ steps.version.outputs.VERSION_NUMBER }}
         name: WrtAfterAI v${{ steps.version.outputs.VERSION_NUMBER }} (${{ steps.version.outputs.VERSION_CODE }})
         body: |
-          ## WrtAfterAI Firmware
+          ## WrtAfterAI 固件
 
-          **Version**: ${{ steps.version.outputs.VERSION_NUMBER }}
-          **Code**: ${{ steps.version.outputs.VERSION_CODE }}
-          **Build Date**: ${{ steps.version.outputs.BUILD_DATE }} ${{ steps.version.outputs.BUILD_TIME }}
-          **Base**: ImmortalWrt ${{ env.REPO_BRANCH }} (OpenWrt 25.12, apk native)
+          WrtAfterAI 是开箱即用的 AI 路由网关（x86/64）。这台版本基于 ImmortalWrt 25.12，apk 原生包管理。
 
-          ### Download
-          - `*-x86-64-generic-squashfs-combined-efi.img.gz` - 主要固件
+          - **版本**：${{ steps.version.outputs.VERSION_NUMBER }}（${{ steps.version.outputs.VERSION_CODE }}）
+          - **构建日期**：${{ steps.version.outputs.BUILD_DATE }} ${{ steps.version.outputs.BUILD_TIME }}
+          - **基座**：ImmortalWrt ${{ env.REPO_BRANCH }}（OpenWrt 25.12）
 
-          ### Installation
-          1. 解压 img.gz
-          2. dd / balenaEtcher 写入硬盘或 U 盘
-          3. 默认管理地址: http://192.168.31.100
-          4. 默认密码为空（首次登录后请立即在「系统 → 管理权」设置 root 密码）
+          ### 下载哪个文件
+
+          | 文件 | 用途 |
+          | --- | --- |
+          | `*-squashfs-combined-efi.img.gz` | **主镜像**，UEFI 的 x86/64 软路由 / 小主机用这个 |
+          | `*-squashfs-combined.img.gz` | Legacy BIOS 设备用（非 EFI） |
+          | `sha256sums` | 各镜像校验值，下载后建议核对 |
+          | `version.txt` | 版本代号与构建日期 |
+
+          ### 刷机前准备
+
+          x86/64 + UEFI（Legacy BIOS 用非 EFI 镜像），≥2 核 / ≥1 GB 内存 / ≥8 GB 启动盘 / ≥2 网口。
+          启用 AI 网关或跑容器需另有 ≥64 GB 独立分区或第二块盘；首启会自动在系统盘尾部建立 `/mnt/data`。
+
+          ### 首次安装
+
+          1. 解压 `.img.gz`，用 dd 或 balenaEtcher 写入硬盘 / U 盘。
+          2. 上电，浏览器打开 `http://192.168.31.100`。
+          3. 用户名 `root`，**出厂密码 `afterai`**，首次登录请立即在「系统 → 管理权」修改。
+          4. 在「网络 → 接口」确认 LAN / WAN；首次启动会自动建立 `/mnt/data` 数据分区。
+
+          ### 升级已有系统
+
+          LuCI「系统 → 备份/升级」用 sysupgrade，保留配置即可。跨大版本建议不保留配置，并强制刷新浏览器缓存（Ctrl+Shift+R）避免旧界面残留。
+
+          ### 文档
+
+          [完整使用手册](https://wrt.afterai.tech/docs/) · [自定义编译](https://wrt.afterai.tech/docs/04-custom-build.md) · [项目主页](https://wrt.afterai.tech)
 
           ---
-          [Project Homepage](https://wrt.afterai.tech) | wrtafterai, based on ImmortalWrt (OpenWrt)
+          wrtafterai, based on ImmortalWrt (OpenWrt)
         files: |
           release/*
       env:

@@ -14,10 +14,17 @@
 		},
 		{
 			"category": "AI 控制面",
-			"desc": "MCP 44 工具，只读与读写分级；写操作干跑、二次确认、自动备份、全程审计。",
+			"desc": "MCP 52 工具（35 只读 / 17 受控写），只读与读写分级；写操作干跑、二次确认、自动备份、全程审计。",
 			"status": "核心",
 			"url": "/cgi-bin/luci/admin/system/admin/mcp",
 			"action": "配置授权"
+		},
+		{
+			"category": "网络调度",
+			"desc": "动态流量走向图与全链路连接回溯审计：查得到哪台设备访问了什么、经本地 DNS 与 OpenClash 怎么分流、最终从哪个出口出去；配套 AI 只读诊断。",
+			"status": "核心",
+			"url": "/cgi-bin/luci/admin/network/netsched",
+			"action": "打开面板"
 		},
 		{
 			"category": "运维工具箱",

@@ -105,11 +105,29 @@ window.WA_HUB_PAGE = '{{ page }}';
 
 	{% if (page == 'about'): %}
 
-	<div class="hub-section" data-hub-section="guide" hidden>
+	<!-- 关于页：左主栏讲「能做什么 / 怎么上手」，右侧栏放实时状态与入口，避免一长条等权堆叠 -->
+	<div class="hub-about-grid">
+	<div class="hub-about-main">
+
+	<div class="hub-section hub-panel" data-hub-section="guide" hidden>
 		<h3 class="hub-section-title" data-hub-text="pages.about.sections.guide"></h3>
 		<p class="hub-section-lead" data-hub-text="pages.about.guide.lead"></p>
-		<div class="hub-grid hub-grid-3" id="hub-guide"></div>
+		<div class="hub-grid hub-grid-2" id="hub-guide"></div>
 	</div>
+
+	<div class="hub-section hub-panel" data-hub-section="features" hidden>
+		<h3 class="hub-section-title" data-hub-text="pages.about.sections.features"></h3>
+		<div class="hub-feed" id="hub-features"></div>
+	</div>
+
+	<div class="hub-section hub-panel hub-section-sub">
+		<h3 class="hub-section-title" data-hub-text="pages.about.sections.maintain"></h3>
+		<div class="hub-grid hub-grid-3" id="hub-maintain"></div>
+	</div>
+
+	</div>
+	<aside class="hub-about-side">
+
 	<div class="hub-metrics">
 		<div class="hub-metric"><span class="hub-metric-label" data-hub-text="metrics.0"></span><span class="hub-metric-value">{{ cpu }}</span></div>
 		<div class="hub-metric"><span class="hub-metric-label" data-hub-text="metrics.1"></span><span class="hub-metric-value">{{ mem_mb }} MB</span></div>
@@ -119,34 +137,33 @@ window.WA_HUB_PAGE = '{{ page }}';
 		<div class="hub-metric"><span class="hub-metric-label" data-hub-text="metrics.5"></span><span class="hub-metric-value">{{ hostname }}</span></div>
 	</div>
 
-	<div class="hub-section" data-hub-section="features" hidden>
-		<h3 class="hub-section-title" data-hub-text="pages.about.sections.features"></h3>
-		<div class="hub-feed" id="hub-features"></div>
-	</div>
-
-	<div class="hub-section">
-		<h3 class="hub-section-title" data-hub-text="pages.about.sections.maintain"></h3>
-		<div class="hub-grid hub-grid-3" id="hub-maintain"></div>
-	</div>
-
-	<div class="hub-section" data-hub-section="promotion" hidden>
-		<h3 class="hub-section-title" data-hub-text="pages.about.sections.promotion"></h3>
-		<div class="hub-grid hub-grid-2" id="hub-promotion"></div>
-	</div>
-
-	<div class="hub-section" data-hub-section="quicklinks" hidden>
+	<div class="hub-section hub-panel" data-hub-section="quicklinks" hidden>
 		<h3 class="hub-section-title" data-hub-text="pages.about.sections.quicklinks"></h3>
 		<div class="hub-tiles" id="hub-quicklinks"></div>
 	</div>
 
-	<div class="hub-section" data-hub-section="announcement" hidden>
+	<div class="hub-section hub-panel" data-hub-section="promotion" hidden>
+		<h3 class="hub-section-title" data-hub-text="pages.about.sections.promotion"></h3>
+		<div class="hub-grid hub-grid-2" id="hub-promotion"></div>
+	</div>
+
+	<div class="hub-section hub-panel" data-hub-section="announcement" hidden>
 		<h3 class="hub-section-title" data-hub-text="pages.about.sections.announcement"></h3>
 		<div class="hub-feed" id="hub-announcement"></div>
 	</div>
 
-	<div class="hub-section">
+	<!-- 版本一览由 data/versions.json（唯一版本源）运行时填充，不写死在页面里 -->
+	<div class="hub-section hub-panel hub-section-sub" data-hub-section="versions" hidden>
+		<h3 class="hub-section-title" data-hub-text="pages.about.sections.versions"></h3>
+		<div class="hub-versions" id="hub-versions"></div>
+	</div>
+
+	<div class="hub-section hub-section-sub">
 		<h3 class="hub-section-title" data-hub-text="pages.about.sections.projects"></h3>
 		<div class="hub-actions" id="hub-projects"></div>
+	</div>
+
+	</aside>
 	</div>
 	{% endif %}
 

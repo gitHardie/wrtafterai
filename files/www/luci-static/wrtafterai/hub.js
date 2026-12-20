@@ -20,7 +20,7 @@
 	var SYNC_KEY = 'wrtafterai.hub.lastSync';
 	var SYNC_FILES = ['content.json', 'features.json', 'promotion.json',
 		'quick-links.json', 'announcement.json', 'tools.json',
-		'changelog.json'];
+		'changelog.json', 'versions.json'];
 	var PAGE = window.WA_HUB_PAGE || 'about';
 	var L = { open: '打开', more: '了解更多', download: '下载 Skill', build: 'Build', source: '来源', version: '版本' };
 
@@ -324,6 +324,30 @@
 		show('changelog', 'hub-changelog', html);
 	}
 
+	/* 版本一览直接读 data/versions.json（唯一版本源），不在页面/文案里写死版本号与工具数量。 */
+	function renderVersions(v) {
+		var box = document.getElementById('hub-versions');
+		if (!box || !v) return;
+		var pkgs = v.packages || {}, t = v.tools || {};
+		var rows = [
+			['季度 / 发版', (v.quarter || '—') + ' · ' + (v.release || '—')],
+			['基座', v.base || '—'],
+			['MCP 服务', pkgs['wrtafterai-mcp']],
+			['网络调度', pkgs['luci-app-wrtafterai-netsched']],
+			['AI 网关', pkgs['luci-app-wrtafterai-aigw']],
+			['WrtAfterAI 主题', pkgs['luci-theme-wrtafterai']],
+			['Skill 包', (v.skill || {}).version],
+			['MCP 工具', t.total + ' 个（' + t.readonly + ' 只读 / ' + t.write + ' 受控写）']
+		];
+		var html = rows.map(function (r) {
+			return '<div class="hub-version-row"><span>' + escapeHtml(r[0]) + '</span><b>' + escapeHtml(r[1] || '—') + '</b></div>';
+		}).join('');
+		html += '<div class="hub-version-note">本页版本与工具数量由唯一版本源 tools/versions.json 生成；构建前由 check-versions.py 校验各仓口径一致。</div>';
+		box.innerHTML = html;
+		var sec = document.querySelector('.hub [data-hub-section="versions"]');
+		if (sec) sec.hidden = false;
+	}
+
 	function renderGuide(content) {
 		var box = document.getElementById('hub-guide');
 		var items = pathValue(content, 'pages.about.guide.items');
@@ -418,6 +442,7 @@
 
 	function loadPage() {
 		if (PAGE == 'about') {
+			fetchJSON('versions.json', renderVersions);
 			fetchJSON('features.json', renderFeatures);
 			fetchJSON('promotion.json', renderPromotion);
 			fetchJSON('quick-links.json', renderQuickLinks);
