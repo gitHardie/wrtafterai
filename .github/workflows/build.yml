@@ -50,7 +50,7 @@ jobs:
     outputs:
       should_build: ${{ steps.detect.outputs.should_build }}
       main_head: ${{ steps.heads.outputs.main_head }}
-      package_head: ${{ steps.heads.outputs.pkg_head }}
+      package_head: ${{ steps.heads.outputs.package_head }}
     steps:
     - name: Fetch upstream HEADs
       id: heads
@@ -89,7 +89,7 @@ jobs:
         OLD_MAIN=$(python3 -c "import json;print(json.load(open('baseline.json'))['main_head'])")
         OLD_PKG=$(python3 -c "import json;print(json.load(open('baseline.json'))['package_head'])")
         MAIN="${{ steps.heads.outputs.main_head }}"
-        PKG="${{ steps.heads.outputs.pkg_head }}"
+        PKG="${{ steps.heads.outputs.package_head }}"
         if [ "$OLD_MAIN" = "$MAIN" ] && [ "$OLD_PKG" = "$PKG" ]; then
           echo "Upstream unchanged ($MAIN / $PKG) -> skip build"
           echo "should_build=false" >> $GITHUB_OUTPUT
