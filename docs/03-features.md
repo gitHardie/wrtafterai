@@ -7,8 +7,8 @@
 | 路由底座 | x86/64 固件、IPv6、防火墙、DDNS、常用网络工具 | 「网络」菜单 |
 | 界面主题 | Quiet Intelligence 主题，明暗双套、高密度数据布局 | 「系统 → 语言与界面」 |
 | 内容中心 | WrtAfterAI Hub 三页，内容在线更新、离线回退 | LuCI 菜单「WrtAfterAI」 |
-| AI 控制面 | `wrtafterai-mcp`：52 个工具（35 只读 / 17 受控写），令牌授权 + 审计 | 「系统 → 管理权 → MCP 授权」 |
-| 网络调度 | 动态流量走向图、全链路连接回溯审计（设备 / 域名 / DNS / 分流 / 出口 / 时间段流量）、统计图与初始化向导；V0.1 只读 | 「网络 → 网络调度」 |
+| AI 控制面 | `wrtafterai-mcp`：55 个工具（35 只读 / 20 受控写），令牌授权 + 审计 | 「系统 → 管理权 → MCP 授权」 |
+| 网络调度 | 动态流量走向图、全链路连接回溯审计（设备 / 域名 / DNS / 分流 / 出口 / 时间段流量）、统计图与初始化向导；V0.2 支持受控 QoS 调控 | 「网络 → 网络调度」 |
 | AI 网关 | 「服务 → AI 网关」一页式向导：独立数据分区、密钥、New API 容器与统一 Base URL，失败自动回滚 | 「服务 → AI 网关」 |
 | 远程访问 | Tailscale 官方组合，出口节点 + 子网路由 | 「服务 → Tailscale」 |
 | 容器与监控 | Docker / Dockerman、Netdata | 对应服务菜单 |
@@ -21,7 +21,7 @@
 
 | 项目 | 版本 | 作用 |
 | --- | --- | --- |
-| `luci-app-wrtafterai-netsched` | 0.1.10 | 「网络 → 网络调度」流量面板与全链路回溯审计（V0.1 只读），见 [08 网络调度](08-network-scheduler.md) |
+| `luci-app-wrtafterai-netsched` | 0.2.0 | 「网络 → 网络调度」流量面板、全链路回溯审计与受控 QoS 调控，见 [08 网络调度](08-network-scheduler.md) |
 | `luci-app-wrtafterai-aigw` | 0.1.18 | 「服务 → AI 网关」一页式部署向导，独立分区 + 回滚 |
 | `wrtafterai-mcp` | 0.3.0 | MCP 服务与多平台通用 Skill 包，见 [07 MCP 与 Skill](07-mcp-skill.md) |
 | `luci-theme-wrtafterai` | 0.3.7 | Quiet Intelligence 可选 LuCI 主题，见 [05 主题与界面](05-theme.md) |
@@ -33,5 +33,5 @@
 - 只支持 `x86/64` generic
 - AI 网关只监听 LAN、不放行 WAN；模型 API Key 在 New API 后台管理，固件不代存
 - MCP 不提供 shell、任意 UCI 写入、重启、格式化或软件包增删；写操作需二次确认并自动备份
-- 网络调度 V0.1 只读，不执行流量调控或 QoS 写入；上网行为日志只存本地
+- 网络调度 V0.2 支持受控 QoS 带宽调控（干跑 + 确认 + 备份 + 回滚），仅作用于真实 WAN 出口；上网行为日志只存本地
 - 默认不预置任何 MCP 密钥

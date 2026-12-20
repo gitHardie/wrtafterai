@@ -254,9 +254,9 @@ footer{border-top:1px solid var(--border);padding:34px 0 46px;color:var(--muted)
         <div class="card"><span class="tag">Hub · 三页面</span><h3>关于 / AI 工具 / 版本与更新</h3>
           <p>三页自带样式，切换或卸载主题后版式仍一致。内容从官网在线获取、本地缓存 6 小时、离线回退固件内置，改内容无需重编固件。</p></div>
         <div class="card"><span class="tag">MCP · 0.3.0</span><h3>让本地 Agent 管理路由器</h3>
-          <p>52 个工具（35 只读 / 17 受控写），其中 4 个是网络调度的只读诊断工具。默认无密钥，令牌由你命名生成、可复制可吊销；写操作干跑 + 二次确认 + UCI 备份。</p></div>
-        <div class="card"><span class="tag">网络调度 · 0.1.1</span><h3>看懂流量到底去了哪</h3>
-          <p>动态流向图 + 全链路连接回溯审计：哪台设备、经本地 DNS 与 OpenClash 怎么分流、最终从哪个出口出去，配合三张统计图与多维筛选可回溯；五步向导落配置，V0.1 只读不调控。</p></div>
+          <p>55 个工具（35 只读 / 20 受控写），其中 7 个是网络调度工具（4 只读诊断 + 3 QoS 调控）。默认无密钥，令牌由你命名生成、可复制可吊销；写操作干跑 + 二次确认 + UCI 备份。</p></div>
+        <div class="card"><span class="tag">网络调度 · 0.2.0</span><h3>看懂流量到底去了哪</h3>
+          <p>动态流向图 + 全链路连接回溯审计：哪台设备、经本地 DNS 与 OpenClash 怎么分流、最终从哪个出口出去，配合三张统计图与多维筛选可回溯；五步向导落配置，V0.2 支持受控 QoS 调控。</p></div>
         <div class="card"><span class="tag">AI 网关 · 0.1.18</span><h3>一页配好 New API</h3>
           <p>「服务 → AI 网关」向导完成独立数据分区、LAN 端口、密钥与统一 Base URL；失败自动回滚。MCP 还能一句话部署白名单应用（如 NAS 存照片）。</p></div>
         <div class="card"><span class="tag">远程访问</span><h3>Tailscale 官方组合</h3>
@@ -292,7 +292,7 @@ footer{border-top:1px solid var(--border);padding:34px 0 46px;color:var(--muted)
         <div class="card"><h3>2 · 按需开启远程访问</h3>
           <p>「服务 → Tailscale」登录 tailnet，勾选出口节点、填局域网段实现子网路由。默认是关闭状态。</p></div>
         <div class="card"><h3>3 · 按需接入本地 Agent</h3>
-          <p>「系统 → 管理权 → MCP 授权」生成命名令牌，填进客户端 MCP 配置即可调用 52 个工具。</p></div>
+          <p>「系统 → 管理权 → MCP 授权」生成命名令牌，填进客户端 MCP 配置即可调用 55 个工具。</p></div>
       </div>
       <p class="note">完整的下载、写入与升级步骤见 <a href="./docs/02-getting-started.md" style="color:var(--cyan)">02 下载与首次上手</a>。跨度较大的升级建议不保留配置，并强制刷新浏览器缓存。</p>
     </div>
