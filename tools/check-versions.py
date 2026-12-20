@@ -220,30 +220,34 @@ def sync(v):
             if it.get("id") == "wrtafterai-mcp":
                 it["version"] = d["mcp"]
                 it["description"] = ("提供 %d 个工具：%d 个只读查询与 %d 个受控写操作。写操作统一经过干跑预览、"
-                                      "change_id 二次确认、配置备份与审计；含 %d 个网络调度只读诊断工具。"
+                                      "change_id 二次确认、配置备份与审计；网络调度域含 %d 个工具（4 只读诊断 + 3 QoS 调控）。"
                                       % (v["tools"]["total"], v["tools"]["readonly"], v["tools"]["write"], v["tools"]["netsched"]))
                 it["tags"] = ["MCP", "Agent", d["tools_tag"]]
             if it.get("id") == "wrtafterai-router-skill":
                 it["version"] = d["skill"]
                 it["url"] = d["zip_url"]
-            if it.get("id") == "luci-app-wrtafterai-netsched":
-                it["version"] = d["ns"]
-        # 新增插件在 Hub「AI 工具」页有独立条目，版本同样来自唯一版本源。
-        if not any(x.get("id") == "luci-app-wrtafterai-netsched" for x in obj["items"]):
-            obj["items"].append({
-                "id": "luci-app-wrtafterai-netsched",
-                "kind": "plugin",
-                "title": "网络调度",
-                "summary": "固件内置的可视化流量面板与全链路回溯审计，配套 4 个 AI 只读诊断工具。",
-                "description": "动态流向图看当前流量从哪台设备、经哪条路径到哪个出口；回溯审计按设备、时间、域名、路径等条件查访问了什么。V0.1 只读，只给建议，不应用任何流量调控或 QoS 写入；日志只存本地。",
-                "version": d["ns"],
-                "status": "内置",
-                "source": "WrtAfterAI",
-                "source_url": "https://github.com/gitHardie/wrtafterai-package",
-                "url": "/cgi-bin/luci/admin/network/netsched",
-                "action": "打开面板",
-                "tags": ["LuCI", "只读", "V0.1"]
-            })
+        # 网络调度在 Hub「AI 工具」页有独立条目；版本、描述与标签都从唯一版本源刷新，
+        # 已存在时也要更新措辞，否则 V0.1 的旧描述会一直留在运行期数据里。
+        ns_entry = {
+            "id": "luci-app-wrtafterai-netsched",
+            "kind": "plugin",
+            "title": "网络调度",
+            "summary": "固件内置的可视化流量面板与全链路回溯审计，配套 AI 诊断与 QoS 调控工具。",
+            "description": "动态流向图看当前流量从哪台设备、经哪条路径到哪个出口；回溯审计按设备、时间、域名、路径等条件查访问了什么。V0.2 支持受控 QoS 带宽调控（干跑 + 确认 + 备份 + 回滚），仅作用于真实 WAN 出口；日志只存本地。",
+            "version": d["ns"],
+            "status": "内置",
+            "source": "WrtAfterAI",
+            "source_url": "https://github.com/gitHardie/wrtafterai-package",
+            "url": "/cgi-bin/luci/admin/network/netsched",
+            "action": "打开面板",
+            "tags": ["LuCI", "V0.2"]
+        }
+        ns_idx = next((i for i, x in enumerate(obj["items"])
+                       if x.get("id") == "luci-app-wrtafterai-netsched"), -1)
+        if ns_idx >= 0:
+            obj["items"][ns_idx].update(ns_entry)
+        else:
+            obj["items"].append(ns_entry)
         write(p, json.dumps(obj, ensure_ascii=False, indent="\t") + "\n")
         p = base / "content.json"
         obj = json.loads(read(p))
