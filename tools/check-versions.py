@@ -125,7 +125,9 @@ def check(v):
     must(PKG / "wrtafterai-mcp/Makefile", "PKG_VERSION:=%s" % d["mcp"])
     must(PKG / "luci-app-wrtafterai-aigw/Makefile", "PKG_VERSION:=%s" % v["packages"]["luci-app-wrtafterai-aigw"])
     must(PKG / "luci-theme-wrtafterai/Makefile", "PKG_VERSION:=%s" % v["packages"]["luci-theme-wrtafterai"])
-    manifest = json.loads(read(PKG / "wrtafterai-mcp/skill/manifest.json"))
+    # CI 只 checkout 固件仓，插件仓文件不在作用域内；sha256 校验随之跳过
+    manifest_path = PKG / "wrtafterai-mcp/skill/manifest.json"
+    manifest = json.loads(read(manifest_path)) if in_scope(manifest_path) else {}
     must(PKG / "wrtafterai-mcp/skill/manifest.json", '"version": "%s"' % sk_safe(v), '"file": "%s"' % d["skill_zip"])
     must(PKG / "wrtafterai-mcp/skill/build.sh", '${1:-%s}' % d["skill"])
     # Skill zip 单一源在插件仓；固件与官网两处静态副本必须存在且与 manifest sha256 一致
