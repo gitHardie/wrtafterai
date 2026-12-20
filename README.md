@@ -26,7 +26,7 @@ AI 路由统一网关：一台放在网络出口的设备，管住网络、Token
 | | |
 | --- | --- |
 | ![登录页](assets/screenshots/01-login.webp)<br>**登录页** | ![AI 网关完成态](assets/screenshots/02-aigw-ready.webp)<br>**AI 网关** · 一页式向导完成 |
-| ![Tailscale](assets/screenshots/03-vpn-tailscale.webp)<br>**远程访问** | ![AI 工具](assets/screenshots/04-mcp-token.webp)<br>**Hub AI 工具** · MCP 授权与 Skill 下载 |
+| ![Tailscale](assets/screenshots/03-vpn-tailscale.webp)<br>**远程访问** | ![网络调度](assets/screenshots/04-network-netsched.webp)<br>**网络调度** · 实时流量路径与连接事件流 |
 
 10 秒看完一页部署网关：
 

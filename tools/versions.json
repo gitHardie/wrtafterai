@@ -1,7 +1,7 @@
 {
   "_note": "唯一版本源。所有页面、文档、构建脚本、包版本号与工具数量都从这里读取或由 check-versions.py 校验；改版本只改本文件后跑 python3 tools/check-versions.py --sync",
   "quarter": "26Q4",
-  "release": "261219",
+  "release": "261220",
   "base": "ImmortalWrt 25.12",
   "packages": {
     "wrtafterai-mcp": "0.3.0",
