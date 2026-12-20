@@ -1,11 +1,64 @@
 {
 	"links": [
-		{ "name": "MCP 授权", "url": "/cgi-bin/luci/admin/system/admin/mcp", "icon": "AI", "external": false },
-		{ "name": "Tailscale", "url": "/cgi-bin/luci/admin/services/tailscale", "icon": "TS", "external": false },
-		{ "name": "Docker", "url": "/cgi-bin/luci/admin/docker/containers", "icon": "DK", "external": false },
-		{ "name": "Netdata", "url": "/cgi-bin/luci/admin/services/netdata", "icon": "ND", "external": false },
-		{ "name": "Disk Man", "url": "/cgi-bin/luci/admin/system/diskman/disks", "icon": "HD", "external": false },
-		{ "name": "System", "url": "/cgi-bin/luci/admin/system/system", "icon": "SY", "external": false },
-		{ "name": "Network", "url": "/cgi-bin/luci/admin/network/network", "icon": "NW", "external": false }
+		{
+			"name": "MCP 授权",
+			"url": "/cgi-bin/luci/admin/system/admin/mcp",
+			"icon": "AI",
+			"external": false
+		},
+		{
+			"name": "AI 网关",
+			"url": "/cgi-bin/luci/admin/services/aigw",
+			"icon": "GW",
+			"external": false
+		},
+		{
+			"name": "Tailscale",
+			"url": "/cgi-bin/luci/admin/services/tailscale",
+			"icon": "TS",
+			"external": false
+		},
+		{
+			"name": "Docker",
+			"url": "/cgi-bin/luci/admin/docker/containers",
+			"icon": "DK",
+			"external": false
+		},
+		{
+			"name": "Netdata",
+			"url": "/cgi-bin/luci/admin/services/netdata",
+			"icon": "ND",
+			"external": false
+		},
+		{
+			"name": "Disk Man",
+			"url": "/cgi-bin/luci/admin/system/diskman/disks",
+			"icon": "HD",
+			"external": false
+		},
+		{
+			"name": "System",
+			"url": "/cgi-bin/luci/admin/system/system",
+			"icon": "SY",
+			"external": false
+		},
+		{
+			"name": "网络调度",
+			"url": "/cgi-bin/luci/admin/network/netsched",
+			"icon": "NS",
+			"external": false
+		},
+		{
+			"name": "Network",
+			"url": "/cgi-bin/luci/admin/network/network",
+			"icon": "NW",
+			"external": false
+		},
+		{
+			"name": "使用手册",
+			"url": "https://wrt.afterai.tech/docs/",
+			"icon": "DO",
+			"external": true
+		}
 	]
 }

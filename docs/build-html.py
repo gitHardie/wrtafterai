@@ -19,6 +19,7 @@ ORDER = [
     "05-theme.md",
     "06-hub-content.md",
     "07-mcp-skill.md",
+    "08-network-scheduler.md",
 ]
 
 docs = []

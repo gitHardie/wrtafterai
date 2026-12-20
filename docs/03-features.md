@@ -4,54 +4,34 @@
 
 | 能力 | 说明 | 在哪里用 |
 | --- | --- | --- |
-| 路由底座 | ImmortalWrt 25.12、原生 apk、IPv6、防火墙、完整网络配置、DDNS 脚本 | 「网络」菜单 |
-| 界面主题 | Quiet Intelligence 主题，明暗双套、高密度数据布局；另有 Glass 可选 | 「系统 → 系统 → 语言与界面」 |
+| 路由底座 | x86/64 固件、IPv6、防火墙、DDNS、常用网络工具 | 「网络」菜单 |
+| 界面主题 | Quiet Intelligence 主题，明暗双套、高密度数据布局 | 「系统 → 语言与界面」 |
 | 内容中心 | WrtAfterAI Hub 三页，内容在线更新、离线回退 | LuCI 菜单「WrtAfterAI」 |
-| AI 控制面 | `wrtafterai-mcp`：48 个工具（31 只读 / 17 受控写），令牌授权 + 审计 | 「系统 → 管理权 → MCP 授权」 |
-| AI 网关 | 「服务 → AI 网关」一页式向导：独立数据分区、LAN 端口、密钥、New API 容器与统一 Base URL，失败自动回滚 | 「服务 → AI 网关」 |
+| AI 控制面 | `wrtafterai-mcp`：52 个工具（35 只读 / 17 受控写），令牌授权 + 审计 | 「系统 → 管理权 → MCP 授权」 |
+| 网络调度 | 动态流量走向图、全链路连接回溯审计（设备 / 域名 / DNS / 分流 / 出口 / 时间段流量）、统计图与初始化向导；V0.1 只读 | 「网络 → 网络调度」 |
+| AI 网关 | 「服务 → AI 网关」一页式向导：独立数据分区、密钥、New API 容器与统一 Base URL，失败自动回滚 | 「服务 → AI 网关」 |
 | 远程访问 | Tailscale 官方组合，出口节点 + 子网路由 | 「服务 → Tailscale」 |
 | 容器与监控 | Docker / Dockerman、Netdata | 对应服务菜单 |
-| 硬盘管理 | Disk Man、SMART、分区与文件系统工具、USB/PCI 工具 | 「系统 → Disk Man」等 |
-| 网络诊断 | ethtool、iperf3、mtr、vnstat、iftop、nload、bmon、nmap、arp-scan、lsof、sysstat | SSH 命令行 / 对应 LuCI 页 |
-| 日志与系统 | logrotate、rsyslog、htop | SSH 命令行 |
+| 硬盘管理 | Disk Man、SMART、分区与文件系统工具 | 「系统 → Disk Man」等 |
+| 诊断工具 | ethtool、iperf3、mtr、vnstat、iftop、nmap 等 | SSH 命令行 / 对应 LuCI 页 |
 
-## 内置软件清单
+## 自有项目
 
-这些由 `tools/wrtafterai.conf` 的包清单决定，编译时统一展开到 `.config.seed`，自定义时可增删（见 [04 自定义编译](04-custom-build.md)）。
+以下项目由 WrtAfterAI 自己维护，都放在 [插件仓库](https://github.com/gitHardie/wrtafterai-package)，可单独选用或升级（版本唯一源在固件仓 `tools/versions.json`）：
 
-| 类别 | 包 |
-| --- | --- |
-| 容器 / 服务 | `docker`、`dockerd`、`luci-app-dockerman`、`luci-app-wrtafterai-aigw` |
-| 监控 / 服务 | `luci-app-netdata`、`luci-app-vlmcsd` |
-| AI 网关 | 「服务 → AI 网关」一页式向导：独立数据分区、LAN 端口、密钥、New API 容器与统一 Base URL，失败自动回滚 | 「服务 → AI 网关」 |
-| 远程访问 | `tailscale`、`luci-app-tailscale-community` |
-| MCP 接入 | `wrtafterai-mcp`、`cloudflared`、`nlbwmon` |
-| 硬盘管理 | `luci-app-diskman`、`hdparm`、`smartmontools`、`parted`、`e2fsprogs`、`f2fs-tools`、`dosfstools`、`ntfs-3g`、`exfatprogs`、`usbutils`、`pciutils` |
-| 网络工具 | `ip-full`、`ipv6helper`、`ddns-scripts`、`ddns-scripts-aliyun`、`ethtool`、`iperf3`、`mtr`、`vnstat`、`iftop`、`nload`、`bmon`、`nmap`、`arp-scan`、`lsof`、`sysstat` |
-| 日志 / 系统 | `logrotate`、`rsyslog`、`htop` |
-
-**按需安装**：SoftEtherVPN 保留在插件仓库的 feed 里但**不默认安装**，需要时 `apk add luci-app-softethervpn`。插件仓库还同步治理了一批第三方插件，可自行挑选安装。
-
-## 自有独立项目
-
-固件的自建能力分散在两处，都是独立的小项目，可单独选用或升级：
-
-| 项目 | 位置 | 作用 |
+| 项目 | 版本 | 作用 |
 | --- | --- | --- |
-| `luci-theme-wrtafterai` | [wrtafterai-package](https://github.com/gitHardie/wrtafterai-package) | 可选 LuCI 主题（当前 0.3.7），见 [05 主题与界面](05-theme.md) |
-| `luci-app-wrtafterai-aigw` | [wrtafterai-package](https://github.com/gitHardie/wrtafterai-package) | 「服务 → AI 网关」一页式部署向导（0.1.18），独立数据分区 + watchdog 回滚 |
-| `wrtafterai-mcp` | [wrtafterai-package](https://github.com/gitHardie/wrtafterai-package) | MCP 服务与多平台通用 Skill 包（0.2.0），见 [07 MCP 与 Skill](07-mcp-skill.md) |
-| `wrtafterai-settings` | [wrtafterai](https://github.com/gitHardie/wrtafterai) `package/wrtafterai/` | 首启默认配置包（主机名、时区、NTP、默认主题、SSH 范围） |
-| WrtAfterAI Hub | [wrtafterai](https://github.com/gitHardie/wrtafterai) `files/` 覆盖层 | 三页内容中心，编译期直接内置，不是可卸载包 |
+| `luci-app-wrtafterai-netsched` | 0.1.10 | 「网络 → 网络调度」流量面板与全链路回溯审计（V0.1 只读），见 [08 网络调度](08-network-scheduler.md) |
+| `luci-app-wrtafterai-aigw` | 0.1.18 | 「服务 → AI 网关」一页式部署向导，独立分区 + 回滚 |
+| `wrtafterai-mcp` | 0.3.0 | MCP 服务与多平台通用 Skill 包，见 [07 MCP 与 Skill](07-mcp-skill.md) |
+| `luci-theme-wrtafterai` | 0.3.7 | Quiet Intelligence 可选 LuCI 主题，见 [05 主题与界面](05-theme.md) |
 
-后续新增的自有插件包也会列在插件仓库里。
+此外还有 `wrtafterai-settings`（首启默认配置）与 WrtAfterAI Hub（三页内容中心），随固件编译内置。插件仓库还同步治理了一批第三方插件，可按需安装，例如 SoftEtherVPN 用 `apk add luci-app-softethervpn`。
 
 ## 边界
 
 - 只支持 `x86/64` generic
-- 不默认安装 SoftEtherVPN
-- Docker 是**编译期依赖**，AI 网关向导与 MCP 都不会在运行时 `apk add` 安装它；裁剪掉 Docker 后向导只给出提示
-- AI 网关只监听 LAN、不放行 WAN；上游模型 API Key 在 New API 后台管理，固件不代存
+- AI 网关只监听 LAN、不放行 WAN；模型 API Key 在 New API 后台管理，固件不代存
 - MCP 不提供 shell、任意 UCI 写入、重启、格式化或软件包增删；写操作需二次确认并自动备份
+- 网络调度 V0.1 只读，不执行流量调控或 QoS 写入；上网行为日志只存本地
 - 默认不预置任何 MCP 密钥
-- 不在公开文案里宣传具体第三方代理类插件

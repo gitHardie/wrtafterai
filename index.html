@@ -170,7 +170,7 @@ footer{border-top:1px solid var(--border);padding:34px 0 46px;color:var(--muted)
 <span class="k">主机名</span>    <span class="v">wrtafterai</span>
 <span class="k">root 密码</span> <span class="v">afterai（首次登录请立即修改）</span>
 <span class="k">默认主题</span>  <span class="v">luci-theme-wrtafterai</span>
-<span class="k">版本代号</span>  <span class="v">26Q4</span>
+<span class="k">版本代号</span>  <span class="v" id="siteQuarter">26Q4</span>
 
 <span class="c"># 本地 Agent 接入</span>
 <span class="k">MCP</span>       <span class="v">wrt.afterai:8443</span>
@@ -241,7 +241,7 @@ footer{border-top:1px solid var(--border);padding:34px 0 46px;color:var(--muted)
         <span class="badge" id="relBadge">读取 GitHub Releases</span>
       </div>
       <div class="rel-list" id="relList"></div>
-      <p class="note">下载后请核对 Release 附带的 <code class="mono">sha256sums</code>。镜像文件名含季度代号（<code class="mono">26Q4</code>），同季度多次构建由 Release 的编译日期区分。写入方式：解压后用 dd 或 balenaEtcher 写盘；升级用 sysupgrade，排查起不来时先试「不保留配置」。</p>
+      <p class="note">下载后请核对 Release 附带的 <code class="mono">sha256sums</code>。镜像文件名含季度代号（<code class="mono" id="siteQuarter2">26Q4</code>），同季度多次构建由 Release 的编译日期区分。写入方式：解压后用 dd 或 balenaEtcher 写盘；升级用 sysupgrade，排查起不来时先试「不保留配置」。</p>
     </div>
   </section>
 
@@ -253,8 +253,10 @@ footer{border-top:1px solid var(--border);padding:34px 0 46px;color:var(--muted)
           <p>独立的 Quiet Intelligence 主题包，明暗双套、高密度数据布局。可以在 LuCI 里切换，也能编译时换成别的主题作默认。</p></div>
         <div class="card"><span class="tag">Hub · 三页面</span><h3>关于 / AI 工具 / 版本与更新</h3>
           <p>三页自带样式，切换或卸载主题后版式仍一致。内容从官网在线获取、本地缓存 6 小时、离线回退固件内置，改内容无需重编固件。</p></div>
-        <div class="card"><span class="tag">MCP · 0.2.0</span><h3>让本地 Agent 管理路由器</h3>
-          <p>48 个工具（31 只读 / 17 受控写）。默认无密钥，令牌由你命名生成、可复制可吊销；写操作干跑 + 二次确认 + UCI 备份。</p></div>
+        <div class="card"><span class="tag">MCP · 0.3.0</span><h3>让本地 Agent 管理路由器</h3>
+          <p>52 个工具（35 只读 / 17 受控写），其中 4 个是网络调度的只读诊断工具。默认无密钥，令牌由你命名生成、可复制可吊销；写操作干跑 + 二次确认 + UCI 备份。</p></div>
+        <div class="card"><span class="tag">网络调度 · 0.1.1</span><h3>看懂流量到底去了哪</h3>
+          <p>动态流向图 + 全链路连接回溯审计：哪台设备、经本地 DNS 与 OpenClash 怎么分流、最终从哪个出口出去，配合三张统计图与多维筛选可回溯；五步向导落配置，V0.1 只读不调控。</p></div>
         <div class="card"><span class="tag">AI 网关 · 0.1.18</span><h3>一页配好 New API</h3>
           <p>「服务 → AI 网关」向导完成独立数据分区、LAN 端口、密钥与统一 Base URL；失败自动回滚。MCP 还能一句话部署白名单应用（如 NAS 存照片）。</p></div>
         <div class="card"><span class="tag">远程访问</span><h3>Tailscale 官方组合</h3>
@@ -290,7 +292,7 @@ footer{border-top:1px solid var(--border);padding:34px 0 46px;color:var(--muted)
         <div class="card"><h3>2 · 按需开启远程访问</h3>
           <p>「服务 → Tailscale」登录 tailnet，勾选出口节点、填局域网段实现子网路由。默认是关闭状态。</p></div>
         <div class="card"><h3>3 · 按需接入本地 Agent</h3>
-          <p>「系统 → 管理权 → MCP 授权」生成命名令牌，填进客户端 MCP 配置即可调用 48 个工具。</p></div>
+          <p>「系统 → 管理权 → MCP 授权」生成命名令牌，填进客户端 MCP 配置即可调用 52 个工具。</p></div>
       </div>
       <p class="note">完整的下载、写入与升级步骤见 <a href="./docs/02-getting-started.md" style="color:var(--cyan)">02 下载与首次上手</a>。跨度较大的升级建议不保留配置，并强制刷新浏览器缓存。</p>
     </div>
@@ -315,9 +317,9 @@ footer{border-top:1px solid var(--border);padding:34px 0 46px;color:var(--muted)
 
   <section id="docs">
     <div class="wrap">
-      <div class="sec-head"><h2>使用与定制文档</h2><span class="hint">7 篇 + 索引，官网 gh-pages 分支同源</span></div>
+      <div class="sec-head"><h2>使用与定制文档</h2><span class="hint">8 篇 + 索引，官网 gh-pages 分支同源</span></div>
       <div class="card">
-        <p>两类用户各有一条路径：直接用的看「下载与首次上手 → 主要功能 → MCP 与 Skill」；想定制的看「自定义编译 → 主题与界面 → Hub 内容更新」。另有一篇项目介绍与设计理念。</p>
+        <p>两类用户各有一条路径：直接用的看「下载与首次上手 → 主要功能 → 网络调度 → MCP 与 Skill」；想定制的看「自定义编译 → 主题与界面」。另有一篇项目介绍，以及面向维护者的 Hub 内容更新。</p>
         <div class="doc-links">
           <a href="./docs/">单文件阅读版（含导航与搜索）<span>docs/index.html</span></a>
           <a href="https://github.com/gitHardie/wrtafterai/tree/gh-pages/docs" target="_blank" rel="noopener">Markdown 源文件<span>gh-pages/docs</span></a>
@@ -389,6 +391,17 @@ footer{border-top:1px solid var(--border);padding:34px 0 46px;color:var(--muted)
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){
     return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function fmt(n){n=Number(n)||0;return n>1048576?(n/1048576).toFixed(1)+' MB':(n/1024).toFixed(0)+' KB';}
+
+  // 季度代号从唯一版本源 data/versions.json 读取；离线时用页面上的兜底字面值。
+  fetch('./data/versions.json',{cache:'no-cache'})
+    .then(function(r){return r.ok?r.json():Promise.reject(new Error('http '+r.status));})
+    .then(function(v){
+      if(!v.quarter) return;
+      ['siteQuarter','siteQuarter2'].forEach(function(id){
+        var el=document.getElementById(id); if(el) el.textContent=v.quarter;
+      });
+    })
+    .catch(function(){});
 })();
 </script>
 </body>

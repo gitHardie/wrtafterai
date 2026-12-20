@@ -3,8 +3,7 @@
 ## 0. 先确认设备满足要求
 
 只支持 `x86/64` generic + UEFI（非 EFI 设备请用 `...-combined.img.gz`），建议 ≥8 GB 启动盘、≥1 GB 内存、≥2 网口。
-完整的最低 / 推荐 / 进阶分档与"达到什么配置能干什么"见 [01 项目介绍与设计理念](01-overview.md) 的「系统要求」。
-**想开启 AI 网关或跑容器，必须另有 ≥64 GB 独立分区或第二块盘**：4G 系统分区只给基础系统与 apk，不存数据。
+**想开启 AI 网关或跑容器，需另有 ≥64 GB 独立分区或第二块盘**：4G 系统分区只给系统本身，不存数据。
 
 ## 0.5 首次启动会自动做什么
 
@@ -51,7 +50,7 @@ gunzip wrtafterai-26q4-x86-64-generic-squashfs-combined-efi.img.gz
 | 时区 / NTP | `CST-8` / `Asia/Shanghai`；阿里云、腾讯、NTSC、Apple 四个 NTP |
 | 分区 | kernel 256 MB / rootfs 4096 MB |
 | 文件系统 | squashfs |
-| 包管理 | apk（25.12 起 opkg 已被上游移除） |
+| 包管理 | apk |
 | 版本代号 | `YYQn`，按编译季度自动算，进镜像文件名 |
 
 想改默认的 IP、主机名、版本或包清单，见 [04 自定义编译](04-custom-build.md)，都在同一个配置文件里。
@@ -62,6 +61,7 @@ gunzip wrtafterai-26q4-x86-64-generic-squashfs-combined-efi.img.gz
 2. **确认网络**：「网络 → 接口」检查 LAN / WAN 与 IPv6；需要改网段就在这里改。
 3. **按需启用远程访问**：「服务 → Tailscale」登录 tailnet，勾选 Advertise exit node 让外网流量走家里路由器，填局域网段实现 subnet router，再到 Tailscale 管理后台批准出口节点。防火墙 / NAT 由插件自动生成。默认是关闭状态。
 4. **按需接入本地 Agent**：到「系统 → 管理权 → MCP 授权」生成命名令牌，再把它填进客户端的 MCP 配置。详见 [07 MCP 与 Skill](07-mcp-skill.md)。
+5. **按需查看流量走向**：「网络 → 网络调度」首次打开走五步初始化向导，之后可用动态流向图与回溯审计排查谁在占带宽、某台设备访问过什么。详见 [08 网络调度](08-network-scheduler.md)。
 
 ## 5. 界面导览
 
@@ -75,11 +75,13 @@ LuCI 左侧的 **WrtAfterAI** 菜单下是内置的 Hub 三页：
 
 Hub 的内容会在线更新并缓存 6 小时，离线时自动回退到固件内置的内容，不需要重刷固件。想改这些文案见 [06 Hub 内容更新](06-hub-content.md)。
 
+LuCI「网络」菜单下另有内置的「网络调度」页（动态流向图 + 全链路回溯审计），不依赖 Hub 数据，见 [08 网络调度](08-network-scheduler.md)。
+
 ## 6. 常见问题
 
 | 现象 | 处理 |
 | --- | --- |
 | 刷完样式/菜单看起来不对 | 强制刷新浏览器缓存；跨度大的升级用「不保留配置」 |
 | 访问不到管理页 | 确认设备与电脑在同一网段、IP 是否为 `192.168.31.100`；preinit 地址也是同一个 |
-| 装软件报错不认识 `opkg` | 25.12 用 `apk add <包名>`，如 `apk add luci-app-softethervpn` |
 | 想换成别的界面主题 | 「系统 → 系统 → 语言与界面」切换；也可在编译时改默认主题 |
+| 装软件用什么命令 | 包管理是 apk，用 `apk add <包名>`，如 `apk add luci-app-softethervpn` |
