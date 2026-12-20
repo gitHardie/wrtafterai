@@ -1,198 +1,262 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>WrtAfterAI 使用与定制文档</title>
+<title>使用说明 — WrtAfterAI</title>
+<meta name="description" content="WrtAfterAI 固件使用说明：三步上手、功能一览、默认配置、常见问题，以及自己定制编译的入口。">
 <style>
-:root[data-theme="dark"]{
-  --bg:#0B0E14; --surface:#111823; --surface2:#182231; --surface3:#1E2A3B;
-  --text:#F5F7FA; --muted:#93A1B5; --border:#27344A;
-  --accent:#FF7A29; --cyan:#2DD4FF; --code:#0E1520; --mark:#5A3A12;
+:root{
+  --ink:#0B0E14; --paper:#F5F7FA; --ember:#FF7A29; --cyan:#2DD4FF;
+  --bg:var(--ink); --surface:#111823; --surface2:#182231; --surface3:#1E2A3B;
+  --text:var(--paper); --muted:#93A1B5; --border:#27344A;
+  --code:#0E1520; --radius:14px; --maxw:1120px;
 }
-:root[data-theme="light"]{
-  --bg:#F5F7FA; --surface:#FFFFFF; --surface2:#F0F4F9; --surface3:#E7EDF5;
-  --text:#0B0E14; --muted:#5A6577; --border:#D8E1EC;
-  --accent:#E8681A; --cyan:#0E86AE; --code:#EEF2F7; --mark:#FFE2B8;
+html[data-theme="light"]{
+  --bg:var(--paper); --surface:#FFFFFF; --surface2:#EEF2F7; --surface3:#E3EAF2;
+  --text:#141A24; --muted:#5A687D; --border:#D6DEE9; --code:#F0F4F9;
 }
 *{box-sizing:border-box}
-html,body{margin:0;padding:0;height:100%}
-body{background:var(--bg);color:var(--text);font:14px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
-a{color:var(--cyan);text-decoration:none}
-a:hover{text-decoration:underline}
-code{background:var(--code);padding:1px 5px;border-radius:4px;font:12.5px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--cyan)}
-pre{background:var(--code);border:1px solid var(--border);border-radius:10px;padding:14px 16px;overflow-x:auto;margin:14px 0}
-pre code{background:none;padding:0;color:var(--text)}
-table{border-collapse:collapse;width:100%;margin:14px 0;font-size:13px;display:block;overflow-x:auto}
-th,td{border:1px solid var(--border);padding:8px 11px;text-align:left;vertical-align:top}
-th{background:var(--surface2);color:var(--text);font-weight:600;white-space:nowrap}
-tr:nth-child(even) td{background:var(--surface)}
-blockquote{margin:14px 0;padding:10px 16px;border-left:3px solid var(--accent);background:var(--surface2);border-radius:0 8px 8px 0;color:var(--muted)}
-blockquote p{margin:4px 0}
-h1,h2,h3,h4{line-height:1.35;margin:1.6em 0 .6em;font-weight:650}
-h1{font-size:26px;color:var(--text);border-bottom:2px solid var(--accent);padding-bottom:12px;margin-top:0}
-h2{font-size:20px;color:var(--accent)}
-h3{font-size:16px;color:var(--cyan)}
-h4{font-size:14px;color:var(--muted)}
-ul,ol{padding-left:22px;margin:10px 0}
-li{margin:4px 0}
-hr{border:0;border-top:1px solid var(--border);margin:22px 0}
-strong{color:var(--text)}
-mark{background:var(--mark);color:var(--text);border-radius:3px;padding:0 2px}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  line-height:1.65;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px}
+code,.mono{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+code{color:var(--cyan);font-size:12.5px}
 
-/* layout */
-#app{display:flex;min-height:100vh}
-#side{width:268px;flex:0 0 268px;background:var(--surface);border-right:1px solid var(--border);position:sticky;top:0;height:100vh;overflow-y:auto;padding:18px 14px}
-#side .brand{font-size:16px;font-weight:700;letter-spacing:.3px;margin:0 0 4px}
-#side .brand em{color:var(--accent);font-style:normal}
-#side .sub{color:var(--muted);font-size:11.5px;margin-bottom:18px;line-height:1.6}
-#side .navlabel{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:1px;margin:16px 6px 8px}
-#nav a{display:block;padding:8px 10px;border-radius:8px;color:var(--muted);font-size:13px;margin-bottom:3px;border:1px solid transparent}
-#nav a:hover{background:var(--surface2);color:var(--text);text-decoration:none}
-#nav a.active{background:var(--surface3);color:var(--accent);border-color:var(--border);font-weight:600}
-#nav a .n{display:inline-block;width:22px;color:var(--cyan);font:11px ui-monospace,monospace}
-#main{flex:1;min-width:0;padding:0 0 80px}
-#top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--border);padding:12px 28px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-#top .t{font-size:13px;color:var(--muted);margin-right:auto}
-#top .t b{color:var(--text)}
-#q{background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:7px 11px;font-size:13px;width:210px;outline:none}
-#q:focus{border-color:var(--cyan)}
-button.tb{background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:7px 12px;font-size:12.5px;cursor:pointer}
-button.tb:hover{border-color:var(--accent)}
-.doc{max-width:1040px;margin:0 auto;padding:26px 34px 10px;border-bottom:1px solid var(--border)}
-.doc:last-child{border-bottom:0}
-.doc .fn{font:11px ui-monospace,monospace;color:var(--muted);letter-spacing:.5px;margin-bottom:10px}
-.doc .fn span{color:var(--accent)}
-#status{color:var(--muted);font-size:12px;padding:0 34px 20px;max-width:1040px;margin:0 auto}
-#foot{max-width:1040px;margin:0 auto;padding:18px 34px 40px;color:var(--muted);font-size:12px;border-top:1px solid var(--border)}
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);
+  backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+.nav{display:flex;align-items:center;gap:24px;height:62px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.02em;font-size:16px}
+.mark{width:22px;height:22px;border-radius:6px;background:linear-gradient(135deg,var(--ember),#FFB26B);
+  position:relative;flex:none}
+.mark::after{content:"";position:absolute;inset:6px 6px auto auto;width:5px;height:5px;
+  border-radius:50%;background:var(--cyan)}
+.nav .links{display:flex;gap:20px;margin-left:auto;font-size:14px;color:var(--muted)}
+.nav .links a:hover,.nav .links a.on{color:var(--text)}
+.theme-btn{border:1px solid var(--border);background:var(--surface2);color:var(--text);
+  border-radius:8px;padding:6px 11px;font-size:13px;cursor:pointer;white-space:nowrap}
+.theme-btn:hover{border-color:var(--ember)}
+
+.hero{padding:60px 0 40px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--cyan);border:1px solid var(--border);
+  background:var(--surface);padding:6px 12px;border-radius:999px}
+h1{font-size:clamp(34px,4.6vw,52px);line-height:1.1;margin:20px 0 14px;letter-spacing:-.02em}
+h1 .accent{color:var(--ember)}
+.slogan{font-size:18px;color:var(--muted);margin:0 0 22px}
+.lead{font-size:15px;color:var(--muted);max-width:720px;margin:0 0 24px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:10px;
+  font-size:14px;font-weight:600;border:1px solid var(--border);cursor:pointer;background:var(--surface)}
+.btn.primary{background:var(--ember);border-color:var(--ember);color:#1A1206}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn:hover{border-color:var(--cyan)}
+.btn.ghost{background:transparent}
+
+section{padding:46px 0;border-top:1px solid var(--border)}
+.sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:22px;flex-wrap:wrap}
+.sec-head h2{font-size:24px;margin:0;letter-spacing:-.01em}
+.sec-head .hint{font-size:13px;color:var(--muted)}
+.grid{display:grid;gap:16px}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g2{grid-template-columns:repeat(2,1fr)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px}
+.card h3{margin:0 0 8px;font-size:16px}
+.card p{margin:0;font-size:13.5px;color:var(--muted)}
+.card .tag{display:inline-block;font-size:11px;color:var(--cyan);border:1px solid var(--border);
+  border-radius:999px;padding:2px 9px;margin-bottom:12px;background:var(--surface2)}
+.card .step{font-size:12px;color:var(--ember);font-weight:700;letter-spacing:.08em;margin-bottom:8px}
+
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--border)}
+th{color:var(--muted);font-weight:500;font-size:12px;letter-spacing:.04em}
+td:first-child{color:var(--muted);width:190px}
+.copy{border:1px solid var(--border);background:transparent;color:var(--muted);border-radius:6px;
+  padding:2px 8px;font-size:11px;cursor:pointer;margin-left:8px}
+.copy:hover{color:var(--ember);border-color:var(--ember)}
+.note{font-size:12.5px;color:var(--muted);margin-top:14px}
+.doc-links{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:18px}
+.doc-links a{padding:12px 14px;background:var(--surface2);border:1px solid var(--border);
+  border-radius:10px;font-size:13.5px;display:flex;justify-content:space-between;gap:10px}
+.doc-links a:hover{border-color:var(--cyan)}
+.doc-links span{color:var(--muted);font-size:12px}
+
+footer{border-top:1px solid var(--border);padding:34px 0 46px;color:var(--muted);font-size:13px}
+.frow{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.frow a:hover{color:var(--ember)}
+.vision{color:var(--text);font-size:14px;letter-spacing:.02em}
+
 @media(max-width:900px){
-  #app{display:block}
-  #side{position:static;width:auto;height:auto;border-right:0;border-bottom:1px solid var(--border);padding:14px}
-  #nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:4px}
-  #side .navlabel{display:none}
-  .doc{padding:20px 18px}
-  #top{padding:10px 16px}
-  #foot{padding:18px}
+  .g3{grid-template-columns:1fr} .g2{grid-template-columns:1fr}
+  .nav .links{display:none} .doc-links{grid-template-columns:1fr}
+  .hero{padding:44px 0 28px}
 }
 </style>
 </head>
 <body>
-<div id="app">
-  <aside id="side">
-    <div class="brand">Wrt<em>AfterAI</em> · 使用文档</div>
-    <div class="sub">怎么用 / 怎么按自己的需要重新编译<br>当前版本 26Q4 · 主题 0.3.7</div>
-    <div class="navlabel">章节</div>
-    <div id="nav"></div>
-    <div class="navlabel">说明</div>
-    <div class="sub" style="margin:0 6px">Markdown 源文件在主仓 <code style="font-size:11px">gh-pages</code> 分支的 <code style="font-size:11px">docs/</code>，本页由 <code style="font-size:11px">build-html.py</code> 自动生成，内容同源。</div>
-  </aside>
-  <div id="main">
-    <div id="top">
-      <div class="t"><b>WrtAfterAI 使用与定制文档</b> · 共 <span id="cnt">0</span> 篇</div>
-      <input id="q" placeholder="全文搜索（回车定位）" autocomplete="off">
-      <button class="tb" id="theme">切换明暗</button>
-      <button class="tb" id="topbtn">回到顶部</button>
-    </div>
-    <div id="content"></div>
-    <div id="status"></div>
-    <div id="foot">WrtAfterAI · based on ImmortalWrt 25.12 · GPLv2 · 文档位于 gh-pages 分支，官网 wrt.afterai.tech 以本目录为文档源</div>
+<header>
+  <div class="wrap nav">
+    <a href="../" class="brand"><span class="mark"></span>WrtAfterAI</a>
+    <nav class="links">
+      <a href="../#download">下载</a><a href="../#features">功能</a>
+      <a href="../#screenshots">界面</a><a class="on" href="./">使用说明</a>
+      <a href="https://github.com/gitHardie/wrtafterai" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+    <button class="theme-btn" id="themeBtn" type="button">切换明暗</button>
   </div>
-</div>
+</header>
+
+<main id="top">
+  <div class="wrap hero">
+    <span class="eyebrow">x86/64 · 26Q4 · 开箱即用</span>
+    <h1>固件<span class="accent">怎么用</span></h1>
+    <p class="slogan">一台放在网络出口的路由器，装上就能用。</p>
+    <p class="lead">WrtAfterAI 把路由底座、AI 网关向导、可视化流量面板、Tailscale 远程访问与可被本地 Agent 调用的管理接口整理成一份 x86/64 固件。默认配置固化在首启设置里，下载写盘、改完密码就能用；想改 IP、主机名或内置软件，也只要动一个配置文件重新编译。这一页讲清楚特色、功能和使用方法。</p>
+    <div class="cta">
+      <a class="btn primary" href="../#download">获取固件 <span aria-hidden="true">→</span></a>
+      <a class="btn ghost" href="#custom">自己定制一份</a>
+    </div>
+  </div>
+
+  <section id="start">
+    <div class="wrap">
+      <div class="sec-head"><h2>三步上手</h2><span class="hint">普通用户看这一段就够</span></div>
+      <div class="grid g3">
+        <div class="card"><div class="step">01 · 写盘</div><h3>下载镜像，写到启动盘</h3>
+          <p>到 <a href="../#download" style="color:var(--cyan)">官网下载页</a> 或 GitHub Releases 取 <code>*-squashfs-combined-efi.img.gz</code>（UEFI 设备；Legacy BIOS 用非 EFI 版）。解压后用 dd 或 balenaEtcher 写盘，上电即可，无需串口。</p></div>
+        <div class="card"><div class="step">02 · 改密码</div><h3>登录，先改 root 密码</h3>
+          <p>浏览器打开 <code>http://192.168.31.100</code>，用户名 <code>root</code>、出厂密码 <code>afterai</code>，在「系统 → 管理权」立即修改。设置前不要把设备接入不可信网络，也不要把 LuCI / SSH 暴露到 WAN。</p></div>
+        <div class="card"><div class="step">03 · 按需开启</div><h3>哪张卡需要，就开哪一项</h3>
+          <p>「网络 → 接口」确认 LAN / WAN；需要外网回家就开「服务 → Tailscale」；要 AI 网关走「服务 → AI 网关」向导；查流量与限速走「网络 → 网络调度」。首次启动已自动建好 <code>/mnt/data</code> 数据分区。</p></div>
+      </div>
+      <div class="card" style="padding:8px 14px;margin-top:16px">
+        <table>
+          <thead><tr><th>默认配置</th><th>值</th></tr></thead>
+          <tbody>
+            <tr><td>管理地址</td><td><code>192.168.31.100</code><button class="copy" data-copy="192.168.31.100" type="button">复制</button></td></tr>
+            <tr><td>主机名 / SSH</td><td><code>wrtafterai</code> · 端口 22，仅 LAN 侧监听</td></tr>
+            <tr><td>默认主题</td><td><code>luci-theme-wrtafterai</code>（可在「系统 → 语言与界面」切换）</td></tr>
+            <tr><td>系统要求</td><td>x86/64 + UEFI、≥2 核、≥1 GB 内存、≥8 GB 启动盘、≥2 网口；开 AI 网关或跑容器需另有 ≥64 GB 独立分区或第二块盘</td></tr>
+            <tr><td>包管理 / 分区</td><td>apk · kernel 256 MB / rootfs 4096 MB（数据放独立分区）</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">升级：LuCI「系统 → 备份/升级」用 sysupgrade；跨度大的版本建议不保留配置，并强制刷新浏览器缓存（Ctrl+Shift+R）。下载后核对 Release 的 <code>sha256sums</code>。</p>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="wrap">
+      <div class="sec-head"><h2>这套固件做了什么</h2><span class="hint">特色与功能一览</span></div>
+      <div class="grid g3">
+        <div class="card"><span class="tag">路由底座 · 界面</span><h3>开箱即用的路由</h3>
+          <p>IPv6、防火墙、DDNS 与常用网络工具齐备；Quiet Intelligence 主题明暗双套，可选、可换。LuCI「WrtAfterAI」下还有关于 / AI 工具 / 版本与更新三页内容中心，在线更新、离线回退。</p></div>
+        <div class="card"><span class="tag">网络调度 · 0.2.4</span><h3>看懂流量，也能管住带宽</h3>
+          <p>动态流向图看现在流量从哪台设备、经哪条路径出去；回溯审计查过去访问过什么。「流量调度」页可直接设置：整条 WAN 出口的 CAKE 全局整形，以及按 IP 的临时（到期自动撤销）/ 长期（手动撤销）限速。</p></div>
+        <div class="card"><span class="tag">AI 网关 · 0.1.18</span><h3>一页配好 New API</h3>
+          <p>「服务 → AI 网关」向导完成独立数据分区、LAN 端口、密钥与统一 Base URL，失败自动回滚；容器数据落在独立分区，不占 4G 系统区。</p></div>
+        <div class="card"><span class="tag">MCP · 0.3.0</span><h3>让本地 Agent 有边界地管路由器</h3>
+          <p>55 个工具（35 只读 / 20 受控写），默认无密钥，令牌由你命名生成、可吊销。写操作干跑预览 + 二次确认 + 配置备份 + 审计；不提供 shell、任意 UCI 写入或重启。配套 Skill 包可在 Hub「AI 工具」页下载。</p></div>
+        <div class="card"><span class="tag">远程访问</span><h3>Tailscale 官方组合</h3>
+          <p>官方 tailscale + luci-app-tailscale-community，默认关闭；出口节点与子网路由由你在 LuCI 里配置，防火墙 / NAT 由插件自动生成。</p></div>
+        <div class="card"><span class="tag">可复现构建</span><h3>默认值集中在一个文件</h3>
+          <p>默认 IP、主机名、版本代号、包清单与主题都在 <code>tools/wrtafterai.conf</code>；改完跑同一套脚本就能重新编译出自己的版本。</p></div>
+      </div>
+      <p class="note">边界：只支持 x86/64 generic；不在路由器上跑模型推理；上网行为日志只存本地不上传；不预置任何 MCP 密钥。</p>
+    </div>
+  </section>
+
+  <section id="custom">
+    <div class="wrap">
+      <div class="sec-head"><h2>自己定制一份</h2><span class="hint">轻量固件开发者路径</span></div>
+      <div class="grid g2">
+        <div class="card"><span class="tag">改哪里</span><h3>所有默认值在一个文件里</h3>
+          <p>固件仓库 <code>tools/wrtafterai.conf</code> 里有 <code>LAN_IP</code>、<code>HOSTNAME</code>、版本代号、包清单、主题与分区大小等。改完执行 <code>bash tools/gen-config.sh</code>，再用 <code>--check</code> 校验；不要手改生成物。版本号与工具数量的唯一源是 <code>tools/versions.json</code>。</p></div>
+        <div class="card"><span class="tag">怎么编译</span><h3>一条命令，产物可直接刷</h3>
+          <p>需要 Linux（WSL 也可）与常规 OpenWrt 构建依赖，两个仓库 clone 到同级目录后执行 <code>bash scripts/build-local.sh</code>；产物在 <code>~/openwrt/bin/targets/x86/64/</code>。主题是可选包，删掉不影响编译。</p></div>
+      </div>
+      <div class="doc-links">
+        <a href="04-custom-build.md">自定义编译完整步骤<span>04</span></a>
+        <a href="05-theme.md">主题与默认主题切换<span>05</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="wrap">
+      <div class="sec-head"><h2>常见问题</h2><span class="hint">遇到时再看</span></div>
+      <div class="card" style="padding:8px 14px">
+        <table>
+          <thead><tr><th>现象</th><th>处理</th></tr></thead>
+          <tbody>
+            <tr><td>刷完界面 / 菜单不对</td><td>强制刷新浏览器缓存；跨度大的升级用「不保留配置」</td></tr>
+            <tr><td>访问不到管理页</td><td>确认电脑与设备同网段、IP 是否为 <code>192.168.31.100</code></td></tr>
+            <tr><td>装软件用什么命令</td><td>包管理是 apk：<code>apk add &lt;包名&gt;</code></td></tr>
+            <tr><td>限流后想恢复</td><td>「网络 → 网络调度 → 流量调度」里撤销对应策略；全局整形用「回滚」按钮</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="more">
+    <div class="wrap">
+      <div class="sec-head"><h2>想深挖某一项</h2><span class="hint">按需阅读，不影响日常使用</span></div>
+      <div class="card">
+        <p>上面已经覆盖下载、上手、功能与定制。以下是分项说明的 Markdown 原文，只在需要细节时打开。</p>
+        <div class="doc-links">
+          <a href="01-overview.md">项目介绍与系统要求<span>01</span></a>
+          <a href="02-getting-started.md">下载与首次上手<span>02</span></a>
+          <a href="03-features.md">主要功能与自有项目<span>03</span></a>
+          <a href="04-custom-build.md">自定义编译<span>04</span></a>
+          <a href="05-theme.md">主题与界面<span>05</span></a>
+          <a href="06-hub-content.md">Hub 内容更新（维护者）<span>06</span></a>
+          <a href="07-mcp-skill.md">MCP 与 Skill<span>07</span></a>
+          <a href="08-network-scheduler.md">网络调度与流量调度<span>08</span></a>
+        </div>
+        <p class="note">每次发版更新了什么，见 <a href="../CHANGELOG.md" style="color:var(--cyan)">更新日志</a> 或 LuCI「WrtAfterAI → 版本与更新」。</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap frow">
+    <div>
+      <div class="vision">Build the Future After AI.</div>
+      <div style="margin-top:6px">WrtAfterAI · 基于 ImmortalWrt（OpenWrt）· GPLv2</div>
+    </div>
+    <div style="display:flex;gap:18px;flex-wrap:wrap">
+      <a href="../">项目主页</a>
+      <a href="https://github.com/gitHardie/wrtafterai" target="_blank" rel="noopener">主仓</a>
+      <a href="https://github.com/gitHardie/wrtafterai-package" target="_blank" rel="noopener">插件仓</a>
+      <a href="https://github.com/gitHardie/wrtafterai/releases" target="_blank" rel="noopener">Releases</a>
+    </div>
+  </div>
+</footer>
 
 <script>
-const DOCS = [{"id": "README.md", "title": "WrtAfterAI 使用手册", "text": "# WrtAfterAI 使用手册\n\nWrtAfterAI 是一套开箱即用的 x86/64 路由固件。这本手册只讲两件事：**怎么用**，以及**怎么按自己的需要重新编译**。\n\n## 我该看哪几篇\n\n**下载固件直接用** → [下载与首次上手](02-getting-started.md) → [主要功能](03-features.md) → [网络调度](08-network-scheduler.md) → [MCP 与 Skill](07-mcp-skill.md)\n\n**自己定制编译** → [自定义编译](04-custom-build.md) → [主题与界面](05-theme.md)\n\n| 文档 | 回答什么问题 |\n| --- | --- |\n| [01 项目介绍](01-overview.md) | 这套固件是什么，适合谁，有什么特点 |\n| [02 下载与首次上手](02-getting-started.md) | 下哪个镜像、怎么写入、默认地址与密码、第一次该做什么 |\n| [03 主要功能](03-features.md) | 固件里有哪些能力，各自在哪里用 |\n| [04 自定义编译](04-custom-build.md) | 改 IP / 主机名 / 版本 / 包清单在哪个文件，怎么重新编译 |\n| [05 主题与界面](05-theme.md) | 换默认主题、换界面风格 |\n| [06 Hub 内容更新](06-hub-content.md) | 内容中心的三页怎么更新（维护者参考） |\n| [07 MCP 与 Skill](07-mcp-skill.md) | 让本地 Agent 管理路由器，令牌与权限怎么用 |\n| [08 网络调度](08-network-scheduler.md) | 流量走向怎么看、某台设备访问过什么、AI 能帮什么忙 |\n\n每次发版更新了什么，见 [更新日志](../CHANGELOG.md) 或固件 LuCI「WrtAfterAI → 版本与更新」。\n\n## 30 秒速查\n\n- 官网 https://wrt.afterai.tech ｜ 固件仓库 https://github.com/gitHardie/wrtafterai ｜ 插件仓库 https://github.com/gitHardie/wrtafterai-package\n- 默认地址 `http://192.168.31.100`，出厂 `root / afterai`（**首次登录立即修改**）\n- 当前版本系列 `26Q4`，按编译季度生成，进镜像文件名\n- 只支持 `x86/64`；想直接用 → [Releases](https://github.com/gitHardie/wrtafterai/releases) 取镜像，想自己编译 → [04 自定义编译](04-custom-build.md)\n\n## 阅读版\n\n`build-html.py` 会把本目录的 Markdown 生成一份单文件交互式 HTML（章节导航、明暗切换、全文搜索）：\n\n```bash\npython3 docs/build-html.py docs/index.html\n```\n\nHTML 是生成物，Markdown 才是唯一源。\n"}, {"id": "01-overview.md", "title": "01 项目介绍", "text": "# 01 项目介绍\n\n## 这套固件是什么\n\nWrtAfterAI 是一台放在网络出口的 **AI 路由统一网关**：基于 ImmortalWrt 25.12（x86/64），把路由底座、远程访问、AI 网关、流量面板与可被本地 Agent 调用的管理接口整理成一份开箱即用的固件。所有默认配置都写在仓库里，谁都能照着重新编译出同样的结果。\n\n## 面向谁\n\n- **直接用**：下载镜像写到软路由 / x86 小主机，设置密码后即可使用。\n- **自己定制**：改 IP、主机名、包清单、主题，用同一套脚本重新编译出自己的版本。\n\n## 系统要求\n\n| 档位 | 最低配置 | 能做什么 |\n| --- | --- | --- |\n| 基础档 | x86/64 + UEFI、≥2 核、≥1 GB 内存、≥8 GB 启动盘、≥2 网口 | 路由 / WAN / DNS / 防火墙、LuCI 与 Hub 三页、Tailscale、MCP、运维诊断工具 |\n| 推荐档（AI 网关） | 4 核、≥4 GB 内存、**另有 ≥64 GB 独立分区或第二块盘** | 上述全部 + Docker + New API 网关、受控令牌与用量看板 |\n| 进阶档 | ≥8 GB 内存、≥128 GB NVMe 独立分区 | 多容器并存、接入局域网内的本地模型端点 |\n\nLegacy BIOS 用非 EFI 镜像。4G 系统分区只给系统本身，镜像、数据库、日志等数据必须放在独立分区；首启会自动把系统盘尾部空闲空间建成 `/mnt/data`，无需手动分区。配置不足时基础路由功能仍可用，只是不适合开 AI 网关或跑容器。\n\n## 主要特点\n\n| 特点 | 说明 |\n| --- | --- |\n| 开箱即用 | 默认地址、主机名、时区、主题在首启配置里固化，上电即可访问 |\n| AI 控制面 | `wrtafterai-mcp` 提供 52 个工具（35 只读 / 17 受控写），只读与读写分级；写操作干跑预览、二次确认、配置备份与审计 |\n| 网络调度 | 动态流量走向图与全链路连接回溯审计，查得到哪台设备访问了什么、怎么分流、从哪个出口出去；配套 AI 只读诊断 |\n| AI 网关 | 「服务 → AI 网关」一页式向导，独立数据分区、密钥与统一 Base URL，失败自动回滚 |\n| 内容中心 | LuCI 内置 WrtAfterAI Hub 三页，公告、工具与更新日志在线更新，不必等固件升级 |\n| 远程访问 | Tailscale 官方组合，可配置为出口节点与子网路由 |\n| 不锁死选择 | 主题是独立可选包，可换成别的主题作默认；插件可按需增删 |\n\n## 边界\n\n- 只支持 `x86/64` generic，暂不做其他架构\n- 出厂 root 密码 `afterai`（仅全新刷机时设置，升级保留用户密码）\n- 不预置 MCP 密钥，不把密钥写进镜像\n- 网络调度 V0.1 只读，不执行流量调控或 QoS 写入\n\n源码开放，遵循 GPLv2 及组件原始许可，不使用 OpenWrt 官方 logo。\n"}, {"id": "02-getting-started.md", "title": "02 下载与首次上手", "text": "# 02 下载与首次上手\n\n## 0. 先确认设备满足要求\n\n只支持 `x86/64` generic + UEFI（非 EFI 设备请用 `...-combined.img.gz`），建议 ≥8 GB 启动盘、≥1 GB 内存、≥2 网口。\n**想开启 AI 网关或跑容器，需另有 ≥64 GB 独立分区或第二块盘**：4G 系统分区只给系统本身，不存数据。\n\n## 0.5 首次启动会自动做什么\n\n全新刷机后首启会自动完成两件事，**无需手动分区**：① 把 root 密码设为出厂值 `afterai`（升级保留配置时不会覆盖你已改的密码）；② 检测系统盘尾部空闲空间（≥8GB），自动建立 `/mnt/data` 独立分区并挂载，把 Docker 数据目录指向它。4G 系统分区只给基础系统与 apk。完成后可在 LuCI「WrtAfterAI → 首次设置」查看结果；若仍在使用出厂密码，该页会持续提醒修改。\n\n## 1. 下载哪个镜像\n\n到 [官网下载页](https://wrt.afterai.tech/#download) 或 [GitHub Releases](https://github.com/gitHardie/wrtafterai/releases) 取最新版本。文件名形如：\n\n```\nwrtafterai-26q4-x86-64-generic-squashfs-combined-efi.img.gz\n```\n\n| 文件 | 用途 |\n| --- | --- |\n| `*-squashfs-combined-efi.img.gz` | **主镜像**，UEFI 的 x86/64 软路由 / 小主机用这个 |\n| `*-squashfs-combined.img.gz` | Legacy BIOS 设备用（非 EFI） |\n| `*-squashfs-rootfs.img.gz` | 仅 rootfs，特殊场景才需要 |\n| `sha256sums` | 校验值，下载后建议核对 |\n| `version.txt` | 版本代号、构建日期与基座信息 |\n\n文件名里的 `26q4` 是季度代号（2026 年第 4 季度），按编译日期自动生成；同一季度的多次构建由 Release 的构建日期区分。\n\n## 2. 写入与升级\n\n```bash\ngunzip wrtafterai-26q4-x86-64-generic-squashfs-combined-efi.img.gz\n# 用 dd 或 balenaEtcher 把解压后的 .img 写到目标磁盘 / U 盘\n```\n\n新装机写盘后上电即可；已有系统可在 LuCI「系统 → 备份/升级」用 sysupgrade 升级。\n\n> 从旧配置跨度较大的版本升级时，建议**不保留配置**。保留旧配置可能让界面样式、菜单与首启设置沿用旧值，出现\"刷了新固件但看起来没变\"的情况。强制刷新浏览器缓存（Ctrl+Shift+R）也能排除样式缓存的干扰。\n\n## 3. 默认配置\n\n| 项目 | 默认值 |\n| --- | --- |\n| 管理地址 | `http://192.168.31.100` |\n| 主机名 | `wrtafterai` |\n| LuCI 登录 | 用户名 `root`，出厂密码 `afterai`（首次登录请立即修改） |\n| SSH | `ssh root@192.168.31.100`，端口 22，仅 LAN 侧监听 |\n| 默认主题 | `luci-theme-wrtafterai`（可换，见 [05 主题与界面](05-theme.md)） |\n| 时区 / NTP | `CST-8` / `Asia/Shanghai`；阿里云、腾讯、NTSC、Apple 四个 NTP |\n| 分区 | kernel 256 MB / rootfs 4096 MB |\n| 文件系统 | squashfs |\n| 包管理 | apk |\n| 版本代号 | `YYQn`，按编译季度自动算，进镜像文件名 |\n\n想改默认的 IP、主机名、版本或包清单，见 [04 自定义编译](04-custom-build.md)，都在同一个配置文件里。\n\n## 4. 第一次登录后必做\n\n1. **设置 root 密码**：「系统 → 管理权」→ 设置密码并保存。设置前不要把设备接入不可信网络，也不要把 SSH / LuCI 暴露到 WAN。\n2. **确认网络**：「网络 → 接口」检查 LAN / WAN 与 IPv6；需要改网段就在这里改。\n3. **按需启用远程访问**：「服务 → Tailscale」登录 tailnet，勾选 Advertise exit node 让外网流量走家里路由器，填局域网段实现 subnet router，再到 Tailscale 管理后台批准出口节点。防火墙 / NAT 由插件自动生成。默认是关闭状态。\n4. **按需接入本地 Agent**：到「系统 → 管理权 → MCP 授权」生成命名令牌，再把它填进客户端的 MCP 配置。详见 [07 MCP 与 Skill](07-mcp-skill.md)。\n5. **按需查看流量走向**：「网络 → 网络调度」首次打开走五步初始化向导，之后可用动态流向图与回溯审计排查谁在占带宽、某台设备访问过什么。详见 [08 网络调度](08-network-scheduler.md)。\n\n## 5. 界面导览\n\nLuCI 左侧的 **WrtAfterAI** 菜单下是内置的 Hub 三页：\n\n| 页面 | 内容 |\n| --- | --- |\n| 关于 | 产品介绍、功能清单、CPU/内存/存储等实时状态、快捷入口、公告与项目链接 |\n| AI 工具 | 配套工具与技能的清单、版本、来源与入口，以及三步接入说明 |\n| 版本与更新 | 正式版本的更新日志与公告 |\n\nHub 的内容会在线更新并缓存 6 小时，离线时自动回退到固件内置的内容，不需要重刷固件。想改这些文案见 [06 Hub 内容更新](06-hub-content.md)。\n\nLuCI「网络」菜单下另有内置的「网络调度」页（动态流向图 + 全链路回溯审计），不依赖 Hub 数据，见 [08 网络调度](08-network-scheduler.md)。\n\n## 6. 常见问题\n\n| 现象 | 处理 |\n| --- | --- |\n| 刷完样式/菜单看起来不对 | 强制刷新浏览器缓存；跨度大的升级用「不保留配置」 |\n| 访问不到管理页 | 确认设备与电脑在同一网段、IP 是否为 `192.168.31.100`；preinit 地址也是同一个 |\n| 想换成别的界面主题 | 「系统 → 系统 → 语言与界面」切换；也可在编译时改默认主题 |\n| 装软件用什么命令 | 包管理是 apk，用 `apk add <包名>`，如 `apk add luci-app-softethervpn` |\n"}, {"id": "03-features.md", "title": "03 主要功能", "text": "# 03 主要功能\n\n## 功能地图\n\n| 能力 | 说明 | 在哪里用 |\n| --- | --- | --- |\n| 路由底座 | x86/64 固件、IPv6、防火墙、DDNS、常用网络工具 | 「网络」菜单 |\n| 界面主题 | Quiet Intelligence 主题，明暗双套、高密度数据布局 | 「系统 → 语言与界面」 |\n| 内容中心 | WrtAfterAI Hub 三页，内容在线更新、离线回退 | LuCI 菜单「WrtAfterAI」 |\n| AI 控制面 | `wrtafterai-mcp`：52 个工具（35 只读 / 17 受控写），令牌授权 + 审计 | 「系统 → 管理权 → MCP 授权」 |\n| 网络调度 | 动态流量走向图、全链路连接回溯审计（设备 / 域名 / DNS / 分流 / 出口 / 时间段流量）、统计图与初始化向导；V0.1 只读 | 「网络 → 网络调度」 |\n| AI 网关 | 「服务 → AI 网关」一页式向导：独立数据分区、密钥、New API 容器与统一 Base URL，失败自动回滚 | 「服务 → AI 网关」 |\n| 远程访问 | Tailscale 官方组合，出口节点 + 子网路由 | 「服务 → Tailscale」 |\n| 容器与监控 | Docker / Dockerman、Netdata | 对应服务菜单 |\n| 硬盘管理 | Disk Man、SMART、分区与文件系统工具 | 「系统 → Disk Man」等 |\n| 诊断工具 | ethtool、iperf3、mtr、vnstat、iftop、nmap 等 | SSH 命令行 / 对应 LuCI 页 |\n\n## 自有项目\n\n以下项目由 WrtAfterAI 自己维护，都放在 [插件仓库](https://github.com/gitHardie/wrtafterai-package)，可单独选用或升级（版本唯一源在固件仓 `tools/versions.json`）：\n\n| 项目 | 版本 | 作用 |\n| --- | --- | --- |\n| `luci-app-wrtafterai-netsched` | 0.1.10 | 「网络 → 网络调度」流量面板与全链路回溯审计（V0.1 只读），见 [08 网络调度](08-network-scheduler.md) |\n| `luci-app-wrtafterai-aigw` | 0.1.18 | 「服务 → AI 网关」一页式部署向导，独立分区 + 回滚 |\n| `wrtafterai-mcp` | 0.3.0 | MCP 服务与多平台通用 Skill 包，见 [07 MCP 与 Skill](07-mcp-skill.md) |\n| `luci-theme-wrtafterai` | 0.3.7 | Quiet Intelligence 可选 LuCI 主题，见 [05 主题与界面](05-theme.md) |\n\n此外还有 `wrtafterai-settings`（首启默认配置）与 WrtAfterAI Hub（三页内容中心），随固件编译内置。插件仓库还同步治理了一批第三方插件，可按需安装，例如 SoftEtherVPN 用 `apk add luci-app-softethervpn`。\n\n## 边界\n\n- 只支持 `x86/64` generic\n- AI 网关只监听 LAN、不放行 WAN；模型 API Key 在 New API 后台管理，固件不代存\n- MCP 不提供 shell、任意 UCI 写入、重启、格式化或软件包增删；写操作需二次确认并自动备份\n- 网络调度 V0.1 只读，不执行流量调控或 QoS 写入；上网行为日志只存本地\n- 默认不预置任何 MCP 密钥\n"}, {"id": "04-custom-build.md", "title": "04 自定义编译", "text": "# 04 自定义编译\n\n想改默认 IP、主机名、内置软件、主题或版本代号，只需要改**一个配置文件**，再跑同一套脚本重新编译。\n\n## 准备\n\n```bash\ngit clone https://github.com/gitHardie/wrtafterai.git\ngit clone https://github.com/gitHardie/wrtafterai-package.git\n```\n\n编译环境需要 Linux（WSL 也可）与常规 OpenWrt 构建依赖（`build-essential flex bison gawk gettext` 等）。构建树放在 `~/openwrt`，首次编译需下载源码，耗时较长。插件仓库通过 feed 挂进构建树：本地编译时脚本会自动用本地目录替换远程 feed，改一处源码立即生效，无需先提交。\n\n## 唯一配置源：`tools/wrtafterai.conf`\n\n所有默认配置集中在这个文件，最常改的项：\n\n| 想改什么 | 变量 |\n| --- | --- |\n| 默认管理 / preinit IP | `LAN_IP` |\n| 主机名 | `HOSTNAME` |\n| 版本代号 | `VERSION_TAG_MODE` / `VERSION_TAG_OVERRIDE` |\n| 内置软件 | `FEED_PLUGINS` / `DISK_TOOLS` / `NET_TOOLS` / `LOG_TOOLS` |\n| 主题与默认主题 | `THEMES` / `DEFAULT_THEME` / `DEFAULT_THEME_MEDIAURL` |\n| 分区大小 | `KERNEL_PARTSIZE` / `ROOTFS_PARTSIZE` |\n| 时区与 NTP | `TIMEZONE` / `ZONENAME` / `NTP_SERVERS` |\n\n版本号、发版号与工具数量的唯一源是 `tools/versions.json`；改版本只改这个文件，再跑 `python3 tools/check-versions.py --sync`。\n\n## 改配置与编译\n\n```bash\ncd ~/wrtafterai\nvim tools/wrtafterai.conf          # 1. 编辑配置源\nbash tools/gen-config.sh           # 2. 重新生成编译配置\nbash tools/gen-config.sh --check   # 3. 校验（可选）\nbash scripts/build-local.sh        # 4. 编译\n```\n\n常用编译参数：\n\n```bash\nbash scripts/build-local.sh --skip-download   # 源码已缓存，跳过下载\nbash scripts/build-local.sh --skip-feeds      # 增量编译，跳过远程 feed 更新\nbash scripts/build-local.sh --clean           # 先 make clean 再编译\n```\n\n编译脚本会自动校验关键包与内置文件，缺一即失败，不会产出残缺固件。\n\n## 产物\n\n在 `~/openwrt/bin/targets/x86/64/`，主镜像为 `wrtafterai-<季度代号>-x86-64-generic-squashfs-combined-efi.img.gz`。CI 每月 1 / 15 日自动编译并发布到 Releases，也可手动触发全量重编。\n\n主题是可选包，`THEMES` 里保留哪个就编译哪个；出厂默认主题由 `DEFAULT_THEME` 决定，已装设备可在 LuCI「系统 → 语言与界面」随时切换。详见 [05 主题与界面](05-theme.md)。\n"}, {"id": "05-theme.md", "title": "05 主题与界面", "text": "# 05 主题与界面\n\n## 主题是独立的可选包\n\n`luci-theme-wrtafterai` 是 [插件仓库](https://github.com/gitHardie/wrtafterai-package) 里的独立 LuCI 主题包，可以单独安装、单独升级，也能从自定义编译里完全裁掉。它只注册自己，不抢默认主题；裁掉后 LuCI 与 WrtAfterAI Hub 都仍然正常。\n\n## 怎么换默认主题\n\n**已装设备**：LuCI「系统 → 系统 → 语言与界面」直接切换，升级固件不会覆盖选择。\n\n**自己编译时**：改 `tools/wrtafterai.conf` 的两个值，再跑 `bash tools/gen-config.sh`（见 [04 自定义编译](04-custom-build.md)）：\n\n```diff\n-DEFAULT_THEME=luci-theme-wrtafterai\n-DEFAULT_THEME_MEDIAURL=/luci-static/wrtafterai\n+DEFAULT_THEME=luci-theme-glass\n+DEFAULT_THEME_MEDIAURL=/luci-static/glass\n```\n\n也可用上游自带主题 `luci-theme-bootstrap`（配 `/luci-static/bootstrap`）。`DEFAULT_THEME` 必须在 `THEMES` 清单里，配置脚本会检查。只想少装一个包，把 `luci-theme-wrtafterai` 从 `THEMES` 里删掉即可。\n\n## 界面风格\n\n默认主题遵循 **Quiet Intelligence**：界面安静、信息密度合适，状态和数据放在一眼能看清的位置。墨色为底、余烬橙与青蓝点缀，明暗两套配色，宽表可横向滚动、窄屏自动改列数。\n\nWrtAfterAI Hub 三页自带这套样式，因此换主题、卸载主题或不带主题编译，Hub 的版式都一致。\n"}, {"id": "06-hub-content.md", "title": "06 Hub 内容更新", "text": "# 06 Hub 内容更新\n\n> 本篇面向维护者。普通用户无需关心——Hub 内容会在线更新，固件内置副本作离线兜底。\n\nLuCI 菜单「WrtAfterAI」下的三页（关于 / AI 工具 / 版本与更新），**版式固定、内容全部来自 JSON**。更新公告、工具、技能或更新日志只需改数据文件，不必重编固件。\n\n## 数据在哪\n\n| 页面 | 用到的数据 |\n| --- | --- |\n| 关于 | `content.json`、`features.json`、`promotion.json`、`quick-links.json`、`announcement.json`、`versions.json` |\n| AI 工具 | `content.json`、`tools.json` |\n| 版本与更新 | `content.json`、`changelog.json`、`announcement.json` |\n\n官网 `gh-pages` 分支的 `data/` 是内容主源；固件 `files/www/luci-static/wrtafterai/data/` 是逐字节一致的离线回退副本。\n\n数据链路：**固件内本地优先**（秒开、不依赖外网）→ 浏览器缓存 6 小时 → 后台每日最多一次向官网同步 → 官网不可达时回退 GitHub raw。访问页面时加 `?wa_refresh=1` 可强制从官网刷新。离线时始终有固件内置内容兜底。\n\n## 怎么更新内容\n\n1. 编辑官网 `gh-pages` 分支 `data/` 里的对应 JSON。\n2. 同步一份到固件 `files/www/luci-static/wrtafterai/data/`（保持一致，作离线回退）。\n3. 推送 `gh-pages`，在线设备后台同步后自动显示；想立刻看用 `?wa_refresh=1`。\n\n往 `items` / `links` / `versions` 加一项就自动多一张卡或一条时间线节点；数组清空时对应整块自动隐藏。\n\n## 唯一版本源\n\n所有版本号与工具数量只写在固件仓 `tools/versions.json` 一处：季度代号、发版号、各包版本、Skill 包版本与文件名、工具总数 / 只读数 / 受控写数。Hub「关于」页的「版本一览」运行时读取它渲染，页面模板与 `content.json` 不写死版本号。\n\n版本分两层：季度代号 `YYQn`（如 `26Q4`，进镜像文件名与 Release 标签）和发版号 `YYMMDD`（一次具体构建，同季度可多次）。追加发版时在 `changelog.json` 的 `versions` 头部插入一条，同时更新 [CHANGELOG.md](../CHANGELOG.md)。\n\n```bash\npython3 tools/check-versions.py --sync     # 生成运行期版本文件 + 改写机械可推导的版本点\npython3 tools/check-versions.py --check    # 校验各文件版本口径是否漂移\n```\n\n`scripts/build-local.sh` 与 CI 都会调用 `--check`，不一致直接失败。改版本时先改 `tools/versions.json` 再跑 `--sync`。\n\n## 安全约定\n\n文案用 `textContent` 注入，链接只接受 `https://` 或站内绝对路径，外链带 `rel=\"noopener noreferrer\"`；第三方工具保留原始来源链接，不由固件项目背书。\n"}, {"id": "07-mcp-skill.md", "title": "07 MCP 与 Skill", "text": "# 07 MCP 与 Skill\n\n## 能做什么\n\n`wrtafterai-mcp` 让本地 AI 助手（WorkBuddy、Claude Code、Coze 或任意 MCP 客户端）查询路由器状态，并在你授权的范围内执行常用管理操作。服务跑在路由器本体上，局域网域名 `wrt.afterai` 自动解析到 LAN IP。\n\n工具共 **52 个**：35 个只读查询，17 个受控写操作。\n\n| 只读查询覆盖 | 受控写操作覆盖 |\n| --- | --- |\n| 系统状态、网络、无线、客户端、连接数、流量、DHCP、防火墙、硬盘、日志、UCI 只读查询，以及网络调度的事件、路径、流向与诊断上下文 | 服务、网络、WiFi、静态租约、端口转发、DNS、主机名、UCI 白名单项、磁盘挂载 |\n\n另外提供 4 个 Docker 工具，支持「一句话装应用」：例如「装个 NAS 存放照片」，Agent 会从白名单目录选 `filebrowser`，在独立数据分区创建数据卷、只监听 LAN 端口，失败自动回滚。Docker 随固件编译内置，数据目录需落在独立分区（在「服务 → AI 网关」向导里配置）。\n\n## 三步接入\n\n1. **生成令牌**：LuCI「系统 → 管理权 → MCP 授权」→ 填名称 → 选权限（`readonly` 日常查询 / `write` 管理操作）→ 生成。完整密钥只显示一次，可一键复制。\n2. **填入客户端**：把路由器地址与令牌写进本地 Agent 的 MCP 配置；安装配套技能包后可直接调用工具清单里的能力。\n3. **按需换权限**：日常查询用只读令牌，需要管理操作时再换读写令牌。同页可复制、吊销令牌，即时生效。命令行等价操作为 `wrtafterai-mcp token add/list/revoke`。\n\n> 默认**不预置任何密钥**，也不会把密钥写进镜像。生成时默认权限为 `write`，介意的话手动改成 `readonly`。\n\n## 写操作的安全边界\n\n- 写工具走白名单，不提供 shell、任意 UCI 写入、重启、格式化或软件包增删\n- 每次写操作先**干跑预览**，再用 `change_id` 二次确认才会真正执行\n- 执行前自动备份 UCI 配置，失败可回滚\n- 每次调用写审计日志，包含工具名、参数摘要与结果\n\n## 网络调度的 4 个只读工具\n\n| 工具 | 用途 |\n| --- | --- |\n| `router.net_diagnose` | 分阶段诊断，输出事实 / 假设 / 未知 / 建议；允许得出「不需要调控」 |\n| `router.net_paths` | 当前出口、路径与规则链语义，N 个 WAN 动态枚举 |\n| `router.net_flow_view` | 动态流向图的节点与连线数据 |\n| `router.net_events` | 按设备、时间、域名等条件查回溯事件 |\n\n这 4 个工具与「网络 → 网络调度」页面共用同一份连接事件证据，详见 [08 网络调度](08-network-scheduler.md)。\n\n## 配套 Skill 包\n\n固件内置多平台通用技能包 `wrtafterai-mcp-skill-0.3.0.zip`，包含 `SKILL.md`、完整工具参考、安全边界说明、配置示例与一键配置脚本。可在 LuCI 的 MCP 授权页或 Hub 的「AI 工具」页下载，适用于 WorkBuddy、Claude Code、Coze 与通用 MCP 客户端。\n"}, {"id": "08-network-scheduler.md", "title": "08 网络调度", "text": "# 08 网络调度\n\n## 这是什么\n\n「网络 → 网络调度」（`luci-app-wrtafterai-netsched` 0.1.10）回答两个问题：**现在流量往哪走**，以及**过去某台设备到底访问了什么**。它是固件内置功能，读 OpenClash / Mihomo 的只读数据工作，不新建守护进程、不新监听端口。\n\n配套给 AI 助手的是 Skill 与 4 个只读工具，让 AI 基于证据判断网络问题、给出是否该调控的建议。**V0.1 只读，不执行任何流量调控或 QoS 写入**。\n\n## 四个视图\n\n| 视图 | 能做什么 |\n| --- | --- |\n| 总览 · 动态流向 | 设备 → 接入方式 → 路由器 → 域名 / DNS → 分流路径 → 出口的动态图；线宽表示吞吐、粒子表示速率，青蓝是已判定、橙色是异常、灰虚线是未知。鼠标悬停某台设备可高亮它的整条链路 |\n| 回溯审计 · 全链路 | 按设备、时间、域名、路径、出口、端口等条件筛选，查某台设备访问过什么；三张统计图与分页表格，可下钻看证据链 |\n| 初始化向导 | 首次打开走五步配置：环境检测 → 模式判定 → 能力开关 → 参数与认证 → 写入配置，随时能在配置页改回去 |\n| 配置 · 开关与认证 | 模式、采集频率、日志保留期、面板参数、能力开关与 API 认证 |\n\n## 三种模式\n\n| 模式 | 触发条件 | 能看到什么 |\n| --- | --- | --- |\n| `full` | 单 WAN + OpenClash 可用 | 全链路：设备、域名、分流规则、出口 |\n| `multiwan` | 多 WAN / 无 OpenClash 简单模式 | 出口与接口，分流规则标「不适用」 |\n| `minimal` | 关键能力缺失 | 仅接口计数，其余标未知 |\n\nWAN 口自动枚举，不写死数量——有几个 WAN 就会出现在图表和下拉里。降级时页面会逐条说明原因。\n\n## 日志与隐私\n\n上网行为日志按天分片，只存本地 `/mnt/data/wrtafterai/netsched/`，可设保留期、脱敏、日志配额与设备 / 域名排除规则。数据分区未就绪时不写系统盘，保留期强制为 24 小时；就绪后可设到 7 天。脱敏只作用于展示层。\n\n这是全员上网行为日志，有总开关、保留期、脱敏与本地不上传的约束；用在小团队场景时应先履行告知义务。\n\n## AI 怎么用\n\n| 工具 | 用途 |\n| --- | --- |\n| `router.net_diagnose` | 分阶段诊断，输出事实 / 假设 / 未知 / 建议，允许得出「不建议调整流量分配」 |\n| `router.net_paths` | 当前出口、路径与规则链语义 |\n| `router.net_flow_view` | 动态流向图的节点与连线数据 |\n| `router.net_events` | 按设备、时间、域名等条件查回溯事件 |\n\n在总览或回溯审计点「让 AI 诊断当前流量」，页面会生成一段可直接粘给 WorkBuddy / WrtAfterAI Skill 的诊断提示词，一键复制即可。详见 [07 MCP 与 Skill](07-mcp-skill.md)。\n\n## 边界\n\n- V0.1 只读：不调控流量、不写 QoS、不改分流规则\n- 不采集端侧进程名，不上传日志，不解析网站正文内容\n- 代理的 fake-ip 地址不推断真实目的地，无 API 时分流规则标「不适用」\n"}];
-
-function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
-function inline(s){
-  return esc(s)
-    .replace(/`([^`]+)`/g,'<code>$1</code>')
-    .replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>')
-    .replace(/\[([^\]]+)\]\(([^)]+)\)/g,function(_,a,b){return '<a href="'+b+'" target="_blank" rel="noopener">'+a+'</a>';});
-}
-function isFence(l){return /^\s*```/.test(l);}
-function isTableSep(l){return /^\s*\|[\s:|\-]+\|\s*$/.test(l);}
-function cells(l){return l.trim().replace(/^\|/,'').replace(/\|$/,'').split('|').map(function(c){return c.trim();});}
-function md2html(md){
-  const L=md.split('\n'), out=[]; let i=0;
-  while(i<L.length){
-    const l=L[i];
-    if(isFence(l)){ const b=[]; i++; while(i<L.length&&!isFence(L[i])){b.push(L[i]);i++;} i++; out.push('<pre><code>'+esc(b.join('\n'))+'</code></pre>'); continue; }
-    let m=l.match(/^(#{1,6})\s+(.*)$/);
-    if(m){ const h=m[1].length; out.push('<h'+h+'>'+inline(m[2])+'</h'+h+'>'); i++; continue; }
-    if(/^\s*\|/.test(l) && i+1<L.length && isTableSep(L[i+1])){
-      const head=cells(l); i+=2; const rows=[];
-      while(i<L.length && /^\s*\|/.test(L[i])){ rows.push(cells(L[i])); i++; }
-      let t='<table><thead><tr>'+head.map(function(c){return '<th>'+inline(c)+'</th>';}).join('')+'</tr></thead><tbody>';
-      rows.forEach(function(r){ t+='<tr>'+r.map(function(c){return '<td>'+inline(c)+'</td>';}).join('')+'</tr>'; });
-      out.push(t+'</tbody></table>'); continue;
-    }
-    if(/^>\s?/.test(l)){ const b=[]; while(i<L.length&&/^>\s?/.test(L[i])){ b.push(L[i].replace(/^>\s?/,'')); i++; } out.push('<blockquote>'+md2html(b.join('\n'))+'</blockquote>'); continue; }
-    const ul=/^\s*[-*]\s+/.test(l), ol=/^\s*\d+\.\s+/.test(l);
-    if(ul||ol){ const b=[]; while(i<L.length&&(/^\s*[-*]\s+/.test(L[i])||/^\s*\d+\.\s+/.test(L[i]))){ b.push(L[i].replace(/^\s*(?:[-*]|\d+\.)\s+/,'')); i++; } out.push('<'+(ol?'ol':'ul')+'>'+b.map(function(x){return '<li>'+inline(x)+'</li>';}).join('')+'</'+(ol?'ol':'ul')+'>'); continue; }
-    if(/^\s*---+\s*$/.test(l)){ out.push('<hr>'); i++; continue; }
-    if(!l.trim()){ i++; continue; }
-    const b=[l]; i++;
-    while(i<L.length && L[i].trim() && !/^(#{1,6}\s|\s*```|\s*\||>|\s*[-*]\s|\s*\d+\.\s|\s*---+\s*$)/.test(L[i])){ b.push(L[i]); i++; }
-    out.push('<p>'+inline(b.join(' '))+'</p>');
-  }
-  return out.join('\n');
-}
-
-const nav=document.getElementById('nav'), content=document.getElementById('content');
-document.getElementById('cnt').textContent=DOCS.length;
-DOCS.forEach(function(d,idx){
-  const a=document.createElement('a');
-  a.href='#doc-'+idx; a.dataset.i=idx;
-  a.innerHTML='<span class="n">'+(idx===0?'00':String(idx).padStart(2,'0'))+'</span>'+esc(d.title.replace(/^\d+\s*/,''));
-  a.onclick=function(e){e.preventDefault();document.getElementById('doc-'+idx).scrollIntoView({behavior:'smooth',block:'start'});setActive(idx);};
-  nav.appendChild(a);
-  const s=document.createElement('section');
-  s.className='doc'; s.id='doc-'+idx;
-  s.innerHTML='<div class="fn">gh-pages/docs/<span>'+esc(d.id)+'</span></div>'+md2html(d.text);
-  content.appendChild(s);
-});
-function setActive(i){[].forEach.call(nav.children,function(a,k){a.classList.toggle('active',k===i);});}
-setActive(0);
-
-/* theme */
-const root=document.documentElement;
-function setTheme(t){root.setAttribute('data-theme',t);try{localStorage.setItem('wa-docs-theme',t);}catch(e){}}
-setTheme((function(){try{return localStorage.getItem('wa-docs-theme')||'dark';}catch(e){return 'dark';}})());
-document.getElementById('theme').onclick=function(){setTheme(root.getAttribute('data-theme')==='dark'?'light':'dark');};
-document.getElementById('topbtn').onclick=function(){window.scrollTo({top:0,behavior:'smooth'});setActive(0);};
-
-/* search: highlight text nodes + report counts */
-function clearMarks(){
-  [].forEach.call(document.querySelectorAll('#content mark'),function(m){const t=document.createTextNode(m.textContent);m.parentNode.replaceChild(t,m);});
-  document.getElementById('status').textContent='';
-}
-function highlight(term){
-  clearMarks(); if(!term){return;}
-  const re=new RegExp(term.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi'); let total=0, first=null;
-  DOCS.forEach(function(d,idx){
-    const sec=document.getElementById('doc-'+idx); const w=document.createTreeWalker(sec,NodeFilter.SHOW_TEXT,null,false); const nodes=[];
-    while(w.nextNode()){const n=w.currentNode; if(n.parentNode&&/^(MARK|SCRIPT|STYLE|CODE)$/.test(n.parentNode.nodeName))continue; if(re.test(n.nodeValue)) nodes.push(n);}
-    let c=0;
-    nodes.forEach(function(n){
-      const frag=document.createDocumentFragment(); let last=0, mm;
-      re.lastIndex=0;
-      while((mm=re.exec(n.nodeValue))!==null){
-        frag.appendChild(document.createTextNode(n.nodeValue.slice(last,mm.index)));
-        const mk=document.createElement('mark'); mk.textContent=mm[0]; frag.appendChild(mk);
-        last=mm.index+mm[0].length; c++;
-        if(!first) first=mk;
-      }
-      frag.appendChild(document.createTextNode(n.nodeValue.slice(last)));
-      n.parentNode.replaceChild(frag,n);
-    });
-    total+=c;
+(function(){
+  var root=document.documentElement, btn=document.getElementById('themeBtn');
+  var saved=null; try{saved=localStorage.getItem('wa-site-theme');}catch(e){}
+  root.setAttribute('data-theme', saved==='light'?'light':'dark');
+  btn.addEventListener('click',function(){
+    var next=root.getAttribute('data-theme')==='dark'?'light':'dark';
+    root.setAttribute('data-theme',next);
+    try{localStorage.setItem('wa-site-theme',next);}catch(e){}
   });
-  document.getElementById('status').textContent=term?('搜索「'+term+'」：命中 '+total+' 处'+(first?'，已定位':'')):'';
-  if(first) first.scrollIntoView({behavior:'smooth',block:'center'});
-}
-const qi=document.getElementById('q'); let timer;
-qi.addEventListener('input',function(){clearTimeout(timer);timer=setTimeout(function(){highlight(qi.value.trim());},220);});
-qi.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();highlight(qi.value.trim());}if(e.key==='Escape'){qi.value='';highlight('');}});
+  document.querySelectorAll('.copy').forEach(function(b){
+    b.addEventListener('click',function(){
+      var t=b.getAttribute('data-copy');
+      function done(){var o=b.textContent;b.textContent='已复制';setTimeout(function(){b.textContent=o;},1400);}
+      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,function(){});}
+      else{done();}
+    });
+  });
+})();
 </script>
 </body>
 </html>

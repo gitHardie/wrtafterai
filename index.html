@@ -142,8 +142,7 @@ footer{border-top:1px solid var(--border);padding:34px 0 46px;color:var(--muted)
   <div class="wrap nav">
     <a href="#top" class="brand"><span class="mark"></span>WrtAfterAI</a>
     <nav class="links">
-      <a href="#download">下载</a><a href="#screenshots">界面</a><a href="#requirements">系统要求</a><a href="#features">能力</a>
-      <a href="#start">上手</a><a href="#customize">自定义编译</a><a href="./docs/">文档</a>
+      <a href="#download">下载</a><a href="#features">功能</a><a href="#screenshots">界面</a><a href="./docs/">使用说明</a>
       <a href="https://github.com/gitHardie/wrtafterai" target="_blank" rel="noopener">GitHub</a>
     </nav>
     <button class="theme-btn" id="themeBtn" type="button">切换明暗</button>
@@ -156,10 +155,10 @@ footer{border-top:1px solid var(--border);padding:34px 0 46px;color:var(--muted)
       <span class="eyebrow">ImmortalWrt 25.12 · x86/64 · apk 原生</span>
       <h1>AI. <span class="accent">然后呢？</span></h1>
       <p class="slogan">AI 之后，先让网络有个可靠的家。</p>
-      <p class="lead">WrtAfterAI 是一台放在网络出口的 <strong>AI 路由统一网关</strong>，也是一套开箱即用的 x86/64 固件：可选的独立 LuCI 主题、统一内容 Hub、可被本地 Agent 调用的 MCP 管理接口，「服务 → AI 网关」一页式部署向导、以及 Tailscale 远程访问。下载就能用，也可以改一个配置文件编译出自己的版本。</p>
+      <p class="lead">WrtAfterAI 是一台放在网络出口的 <strong>AI 路由统一网关</strong>，也是一套开箱即用的 x86/64 固件：可视化网络调度与流量调度、可选的独立 LuCI 主题、统一内容 Hub、可被本地 Agent 调用的 MCP 管理接口，「服务 → AI 网关」一页式部署向导、以及 Tailscale 远程访问。下载就能用，也可以改一个配置文件编译出自己的版本。</p>
       <div class="cta">
         <a class="btn primary" href="#download">获取固件 <span aria-hidden="true">→</span></a>
-        <a class="btn ghost" href="#customize">自己定制一份</a>
+        <a class="btn ghost" href="./docs/">看使用说明</a>
       </div>
     </div>
     <div class="term">
@@ -254,9 +253,9 @@ footer{border-top:1px solid var(--border);padding:34px 0 46px;color:var(--muted)
         <div class="card"><span class="tag">Hub · 三页面</span><h3>关于 / AI 工具 / 版本与更新</h3>
           <p>三页自带样式，切换或卸载主题后版式仍一致。内容从官网在线获取、本地缓存 6 小时、离线回退固件内置，改内容无需重编固件。</p></div>
         <div class="card"><span class="tag">MCP · 0.3.0</span><h3>让本地 Agent 管理路由器</h3>
-          <p>55 个工具（35 只读 / 20 受控写），其中 7 个是网络调度工具（4 只读诊断 + 3 QoS 调控）。默认无密钥，令牌由你命名生成、可复制可吊销；写操作干跑 + 二次确认 + UCI 备份。</p></div>
-        <div class="card"><span class="tag">网络调度 · 0.2.0</span><h3>看懂流量到底去了哪</h3>
-          <p>动态流向图 + 全链路连接回溯审计：哪台设备、经本地 DNS 与 OpenClash 怎么分流、最终从哪个出口出去，配合三张统计图与多维筛选可回溯；五步向导落配置，V0.2 支持受控 QoS 调控。</p></div>
+          <p>55 个工具（35 只读 / 20 受控写），其中 7 个是网络调度工具（4 只读诊断 + 3 受控调控）。默认无密钥，令牌由你命名生成、可复制可吊销；写操作干跑预览 + 二次确认 + UCI 备份 + 审计。</p></div>
+        <div class="card"><span class="tag">网络调度 · 0.2.4</span><h3>看懂流量，也管得住带宽</h3>
+          <p>动态流向图 + 全链路回溯审计：哪台设备、经本地 DNS 与 OpenClash 怎么分流、最终从哪个出口出去，都能查。「流量调度」页可直接设置整条 WAN 的 CAKE 全局整形，或按 IP 临时 / 长期限速；写前备份、失败回滚、全程审计。</p></div>
         <div class="card"><span class="tag">AI 网关 · 0.1.18</span><h3>一页配好 New API</h3>
           <p>「服务 → AI 网关」向导完成独立数据分区、LAN 端口、密钥与统一 Base URL；失败自动回滚。MCP 还能一句话部署白名单应用（如 NAS 存照片）。</p></div>
         <div class="card"><span class="tag">远程访问</span><h3>Tailscale 官方组合</h3>
@@ -294,7 +293,7 @@ footer{border-top:1px solid var(--border);padding:34px 0 46px;color:var(--muted)
         <div class="card"><h3>3 · 按需接入本地 Agent</h3>
           <p>「系统 → 管理权 → MCP 授权」生成命名令牌，填进客户端 MCP 配置即可调用 55 个工具。</p></div>
       </div>
-      <p class="note">完整的下载、写入与升级步骤见 <a href="./docs/02-getting-started.md" style="color:var(--cyan)">02 下载与首次上手</a>。跨度较大的升级建议不保留配置，并强制刷新浏览器缓存。</p>
+      <p class="note">完整的下载、写入与升级步骤见 <a href="./docs/" style="color:var(--cyan)">使用说明</a>。跨度较大的升级建议不保留配置，并强制刷新浏览器缓存。</p>
     </div>
   </section>
 
@@ -311,18 +310,18 @@ footer{border-top:1px solid var(--border);padding:34px 0 46px;color:var(--muted)
         <a href="./docs/04-custom-build.md">自定义编译完整步骤<span>04-custom-build.md</span></a>
         <a href="./docs/05-theme.md">主题与默认主题切换<span>05-theme.md</span></a>
       </div>
-      <p class="note">只想改 Hub 的公告、工具清单或更新日志？那些是 JSON 内容，改官网数据即可在线生效，不必重新编译，见 <a href="./docs/06-hub-content.md" style="color:var(--cyan)">06 Hub 内容更新</a>。</p>
+      <p class="note">只想改 Hub 的公告、工具清单或更新日志？那些是 JSON 内容，改官网数据即可在线生效，不必重新编译。</p>
     </div>
   </section>
 
   <section id="docs">
     <div class="wrap">
-      <div class="sec-head"><h2>使用与定制文档</h2><span class="hint">8 篇 + 索引，官网 gh-pages 分支同源</span></div>
+      <div class="sec-head"><h2>使用说明</h2><span class="hint">一页讲清楚特色、功能与使用方法</span></div>
       <div class="card">
-        <p>两类用户各有一条路径：直接用的看「下载与首次上手 → 主要功能 → 网络调度 → MCP 与 Skill」；想定制的看「自定义编译 → 主题与界面」。另有一篇项目介绍，以及面向维护者的 Hub 内容更新。</p>
+        <p>下载后怎么上手、默认配置是什么、常见问题怎么处理、想自己编译改哪里，都写在 <a href="./docs/" style="color:var(--cyan)">使用说明</a> 里。需要某一项的细节时，再从该页进入分项文档。</p>
         <div class="doc-links">
-          <a href="./docs/">单文件阅读版（含导航与搜索）<span>docs/index.html</span></a>
-          <a href="https://github.com/gitHardie/wrtafterai/tree/gh-pages/docs" target="_blank" rel="noopener">Markdown 源文件<span>gh-pages/docs</span></a>
+          <a href="./docs/">打开使用说明<span>三步上手 · 功能 · 定制</span></a>
+          <a href="https://github.com/gitHardie/wrtafterai/releases" target="_blank" rel="noopener">GitHub Releases<span>镜像与更新日志</span></a>
         </div>
       </div>
     </div>
@@ -339,7 +338,7 @@ footer{border-top:1px solid var(--border);padding:34px 0 46px;color:var(--muted)
       <a href="https://github.com/gitHardie/wrtafterai" target="_blank" rel="noopener">主仓</a>
       <a href="https://github.com/gitHardie/wrtafterai-package" target="_blank" rel="noopener">插件仓</a>
       <a href="https://github.com/gitHardie/wrtafterai/releases" target="_blank" rel="noopener">Releases</a>
-      <a href="./docs/">文档</a>
+      <a href="./docs/">使用说明</a>
     </div>
   </div>
 </footer>
