@@ -5,7 +5,7 @@
   "base": "ImmortalWrt 25.12",
   "packages": {
     "wrtafterai-mcp": "0.3.0",
-    "luci-app-wrtafterai-netsched": "0.2.0",
+    "luci-app-wrtafterai-netsched": "0.2.4",
     "luci-app-wrtafterai-aigw": "0.1.18",
     "luci-theme-wrtafterai": "0.3.7"
   },
