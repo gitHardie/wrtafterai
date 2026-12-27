@@ -1,0 +1,66 @@
+#!/bin/sh
+# WrtAfterAI 首启默认配置（由 tools/gen-config.sh 生成，勿手改）
+
+uci -q batch <<-UCIEOF
+	set system.@system[0].hostname='wrtafterai'
+	set system.@system[0].timezone='CST-8'
+	set system.@system[0].zonename='Asia/Shanghai'
+	delete system.ntp.server
+	add_list system.ntp.server='ntp1.aliyun.com'
+	add_list system.ntp.server='ntp.tencent.com'
+	add_list system.ntp.server='ntp.ntsc.ac.cn'
+	add_list system.ntp.server='time.apple.com'
+UCIEOF
+uci commit system
+
+# 出厂默认 root 密码（仅当当前为空时设置，不覆盖升级后用户改过的密码）
+if grep -q '^root::' /etc/shadow 2>/dev/null; then
+	if (echo 'afterai'; sleep 1; echo 'afterai') | passwd root >/dev/null 2>&1; then
+		# 记录出厂密码 hash：Hub 首启页据此判断用户是否已改密
+		awk -F: '$1=="root"{print $2}' /etc/shadow > /etc/wrtafterai-default-password.hash 2>/dev/null || true
+		logger -t wrtafterai 'default root password applied (change it on first login)'
+	fi
+fi
+
+# 首启用系统盘尾部空闲空间自动建立 /mnt/data（幂等，失败不阻断启动）
+# 本 uci-default 只在首次启动执行；保留配置刷机不触发，故另有
+# /etc/init.d/wrtafterai-data 在每次开机执行同一幂等脚本兜底。
+if [ -x /usr/libexec/wrtafterai/firstboot-data.sh ]; then
+	/usr/libexec/wrtafterai/firstboot-data.sh || 		logger -t wrtafterai 'first-boot data partition setup failed, boot continues'
+fi
+
+# LAN DNS 权威域与本地记录：LAN 域用 afterai，把 /afterai/ 声明为本地权威域，
+# 并写一条 wrt 记录（wrt / wrt.afterai 都能解析）。记录落在 dnsmasq 的 hosts 层，
+# 命中后不会再转发给上游（OpenClash），也就不会变成 fake-ip。
+# 每次开机由 /etc/init.d/wrtafterai-dns 幂等重放，覆盖保留配置升级的情况。
+if [ -x /usr/libexec/wrtafterai/dns-guard.sh ]; then
+	/usr/libexec/wrtafterai/dns-guard.sh || 		logger -t wrtafterai 'LAN DNS guard failed, boot continues'
+fi
+
+# 默认主题由 tools/wrtafterai.conf 的 DEFAULT_THEME / DEFAULT_THEME_MEDIAURL 决定。
+# 主题包只负责注册 luci.themes.AfterAI=/luci-static/wrtafterai，不抢默认：
+# 这样自定义编译可以用别的主题作默认，也不会在升级时覆盖用户已选的主题。
+# 仅当该主题的静态资源确实存在时才设置，避免指向已被裁掉的主题目录。
+if [ -d "/www/luci-static/wrtafterai" ]; then
+	uci -q set luci.main.mediaurlbase='/luci-static/wrtafterai'
+	uci -q commit luci
+else
+	logger -t wrtafterai "default theme not installed: /luci-static/wrtafterai; keep upstream default"
+fi
+
+uci -q batch <<-UCIEOF
+	set dropbear.@dropbear[0].Interface='lan'
+UCIEOF
+uci commit dropbear
+
+# Tailscale 远程访问默认配置
+# enabled 默认关闭：首次需在 LuCI（服务 → Tailscale）登录后启用
+# 防火墙/NAT/出口配置由 luci-app-tailscale-community 的 setup_firewall 在 UI 操作时生成
+uci -q batch <<-UCIEOF
+	set tailscale.@settings[0].fw_mode='nftables'
+	set tailscale.@settings[0].accept_dns='0'
+UCIEOF
+uci commit tailscale
+
+logger -t wrtafterai "WrtAfterAI initialized (ImmortalWrt base, apk native)"
+exit 0

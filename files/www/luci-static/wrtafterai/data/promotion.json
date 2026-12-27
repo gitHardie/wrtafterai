@@ -1,0 +1,17 @@
+{
+	"_schema": {
+		"items": [
+			{
+				"title": "标题",
+				"body": "说明文字",
+				"url": "https://example.com",
+				"cta": "了解更多",
+				"tag": "可选角标",
+				"source": "来源名称",
+				"source_url": "https://example.com"
+			}
+		],
+		"note": "推荐位结构预留。填入 items 后页面自动显示；留空时整块隐藏。source/source_url 用于标明独立来源，避免暗示所有内容都由固件团队制作。"
+	},
+	"items": []
+}

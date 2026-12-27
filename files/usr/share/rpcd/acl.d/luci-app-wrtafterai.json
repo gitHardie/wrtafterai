@@ -1,0 +1,10 @@
+{
+	"luci-app-wrtafterai": {
+		"description": "Access to WrtAfterAI Hub pages (read-only system info via ubus)",
+		"read": {
+			"ubus": {
+				"system": [ "board" ]
+			}
+		}
+	}
+}

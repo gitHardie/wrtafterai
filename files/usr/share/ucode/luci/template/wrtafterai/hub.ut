@@ -1,0 +1,217 @@
+{% include('header') %}
+
+{%
+	import { readfile } from 'fs';
+	import { cursor } from 'uci';
+
+	/* ctx.path is the resolved dispatch path, e.g. ['admin','wrtafterai','releases'].
+	   Never use a fixed index here: index 1 is 'wrtafterai', not the page name,
+	   which made every menu entry fall back to the about page. */
+	let page = 'about';
+	let path = ctx.path || ctx.request_path || [];
+	let segment = length(path) ? path[length(path) - 1] : '';
+	let pages = { about: true, tools: true, releases: true };
+	if (pages[segment]) page = segment;
+
+	let release = {};
+	let release_raw = readfile('/etc/openwrt_release');
+	if (release_raw) {
+		for (let line in split(release_raw, /\r?\n/)) {
+			let m = match(line, /^([A-Z_]+)='([^']*)'/);
+			if (m)
+				release[m[1]] = m[2];
+		}
+	}
+	let version = release['DISTRIB_RELEASE'] || 'Unknown';
+	let revision = release['DISTRIB_REVISION'] || '';
+	let arch = release['DISTRIB_ARCH'] || release['DISTRIB_TARGET'] || 'Unknown';
+
+	let board = ubus.call('system', 'board') || {};
+	let hostname = board.hostname || '?';
+	let read_first = function(path) {
+		let c = readfile(path);
+		return c ? trim(split(c, /\r?\n/)[0]) : 'Unknown';
+	};
+	let kernel = read_first('/proc/version') || 'Unknown';
+	let km = match(kernel, /Linux version ([^ ]+)/);
+	if (km) kernel = km[1];
+	let meminfo = readfile('/proc/meminfo') || '';
+	let mem_kb = 0;
+	let mm = match(meminfo, /MemTotal:\s+(\d+)\s+kB/);
+	if (mm) mem_kb = int(mm[1], 10);
+	let mem_mb = int(mem_kb / 1024);
+	let cpuinfo = readfile('/proc/cpuinfo') || '';
+	let cpu = 'Unknown';
+	for (let line in split(cpuinfo, /\r?\n/)) {
+		let cm = match(line, /^model name\s*:\s*(.+)$/);
+		if (cm) { cpu = trim(cm[1]); break; }
+	}
+	let uptime_raw = read_first('/proc/uptime') || '0';
+	let uptime_sec = int(split(uptime_raw, /\s+/)[0]);
+	let days = int(uptime_sec / 86400);
+	let hours = int((uptime_sec % 86400) / 3600);
+	let mins = int((uptime_sec % 3600) / 60);
+	let uptime_str = sprintf('%dd %dh %dm', days, hours, mins);
+	let storage = 'Unknown';
+	let mounts = readfile('/proc/mounts') || '';
+	for (let line in split(mounts, /\r?\n/)) {
+		let sm = match(line, /^\S+\s+\/\s+(\S+)/);
+		if (sm) { storage = sm[1]; break; }
+	}
+
+	/* ---- 首次引导标记：服务端读写 UCI，前端零 RPC、零主题依赖 ---- */
+	let uci = cursor();
+	let tour_seen = uci.get('wrtafterai', 'tour', 'seen') == '1';
+	/* 关闭 tour 时前端跳到 ?wa_tour=1，由本模板落库（HttpOnly cookie 也不受影响） */
+	if (http && http.formvalue('wa_tour') == '1') {
+		if (!uci.get('wrtafterai', 'tour'))
+			uci.add('wrtafterai', 'tour');
+		uci.set('wrtafterai', 'tour', 'seen', '1');
+		uci.commit('wrtafterai');
+		tour_seen = true;
+	}
+	let lan_ip = uci.get('network', 'lan', 'ipaddr') || '';
+%}
+
+<!-- Hub is a self-contained design island: absolute asset paths, own CSS
+     primitives and own palette. It must render identically under any LuCI
+     theme (mediaurlbase/resourcebase are theme-dependent, never use them). -->
+<link rel="stylesheet" href="/luci-static/wrtafterai/hub.css" />
+<script>
+window.WA_HUB_PAGE = '{{ page }}';
+	window.WA_HUB_BUILD = '{{ revision }}';
+</script>
+
+<div class="hub" data-hub-page="{{ page }}" data-hub-theme="light">
+	<div class="hub-masthead" role="banner">
+		<div class="hub-brandmark"><img src="/luci-static/wrtafterai/logo.svg" alt="" onerror="this.style.display='none'" /></div>
+		<div class="hub-masthead-copy">
+			<div class="hub-title-line"><h1 data-hub-text="brand.name"></h1><span class="hub-badge hub-badge-cyan" data-hub-text="brand.edition"></span></div>
+			<p class="hub-slogan" data-hub-text="brand.slogan"></p>
+			<div class="hub-badges" id="hub-badges" data-hub-build="{{ revision }}">
+				<span class="hub-badge hub-badge-accent">{{ version }}</span>
+				<span class="hub-badge">{{ arch }}</span>
+			</div>
+		</div>
+	</div>
+
+	<div class="hub-nav" id="hub-nav" role="navigation" aria-label="WrtAfterAI Hub"></div>
+
+	<div class="hub-page-head">
+		<h2 data-hub-text="pages.{{ page }}.title"></h2>
+		<p data-hub-text="pages.{{ page }}.subtitle"></p>
+	</div>
+	<p class="hub-lead" data-hub-text="pages.{{ page }}.lead"></p>
+
+	{% if (page == 'about'): %}
+
+	<!-- 关于页：左主栏讲「能做什么 / 怎么上手」，右侧栏放实时状态与入口，避免一长条等权堆叠 -->
+	<div class="hub-about-grid">
+	<div class="hub-about-main">
+
+	<div class="hub-section hub-panel" data-hub-section="guide" hidden>
+		<h3 class="hub-section-title" data-hub-text="pages.about.sections.guide"></h3>
+		<p class="hub-section-lead" data-hub-text="pages.about.guide.lead"></p>
+		<div class="hub-grid hub-grid-2" id="hub-guide"></div>
+	</div>
+
+	<div class="hub-section hub-panel" data-hub-section="features" hidden>
+		<h3 class="hub-section-title" data-hub-text="pages.about.sections.features"></h3>
+		<div class="hub-feed" id="hub-features"></div>
+	</div>
+
+	<div class="hub-section hub-panel hub-section-sub">
+		<h3 class="hub-section-title" data-hub-text="pages.about.sections.maintain"></h3>
+		<div class="hub-grid hub-grid-3" id="hub-maintain"></div>
+	</div>
+
+	</div>
+	<aside class="hub-about-side">
+
+	<div class="hub-metrics">
+		<div class="hub-metric"><span class="hub-metric-label" data-hub-text="metrics.0"></span><span class="hub-metric-value">{{ cpu }}</span></div>
+		<div class="hub-metric"><span class="hub-metric-label" data-hub-text="metrics.1"></span><span class="hub-metric-value">{{ mem_mb }} MB</span></div>
+		<div class="hub-metric"><span class="hub-metric-label" data-hub-text="metrics.2"></span><span class="hub-metric-value">{{ storage }}</span></div>
+		<div class="hub-metric"><span class="hub-metric-label" data-hub-text="metrics.3"></span><span class="hub-metric-value">{{ uptime_str }}</span></div>
+		<div class="hub-metric"><span class="hub-metric-label" data-hub-text="metrics.4"></span><span class="hub-metric-value">{{ kernel }}</span></div>
+		<div class="hub-metric"><span class="hub-metric-label" data-hub-text="metrics.5"></span><span class="hub-metric-value">{{ hostname }}</span></div>
+	</div>
+
+	<div class="hub-section hub-panel" data-hub-section="quicklinks" hidden>
+		<h3 class="hub-section-title" data-hub-text="pages.about.sections.quicklinks"></h3>
+		<div class="hub-tiles" id="hub-quicklinks"></div>
+	</div>
+
+	<div class="hub-section hub-panel" data-hub-section="promotion" hidden>
+		<h3 class="hub-section-title" data-hub-text="pages.about.sections.promotion"></h3>
+		<div class="hub-grid hub-grid-2" id="hub-promotion"></div>
+	</div>
+
+	<div class="hub-section hub-panel" data-hub-section="announcement" hidden>
+		<h3 class="hub-section-title" data-hub-text="pages.about.sections.announcement"></h3>
+		<div class="hub-feed" id="hub-announcement"></div>
+	</div>
+
+	<!-- 版本一览由 data/versions.json（唯一版本源）运行时填充，不写死在页面里 -->
+	<div class="hub-section hub-panel hub-section-sub" data-hub-section="versions" hidden>
+		<h3 class="hub-section-title" data-hub-text="pages.about.sections.versions"></h3>
+		<div class="hub-versions" id="hub-versions"></div>
+	</div>
+
+	<div class="hub-section hub-section-sub">
+		<h3 class="hub-section-title" data-hub-text="pages.about.sections.projects"></h3>
+		<div class="hub-actions" id="hub-projects"></div>
+	</div>
+
+	</aside>
+	</div>
+	{% endif %}
+
+	{% if (page == 'tools'): %}
+	<div class="hub-section" data-hub-section="tools" hidden>
+		<h3 class="hub-section-title" data-hub-text="pages.tools.sections.tools"></h3>
+		<div class="hub-cards" id="hub-tools"></div>
+	</div>
+	<div class="hub-section">
+		<h3 class="hub-section-title" data-hub-text="pages.tools.sections.connect"></h3>
+		<div class="hub-steps" id="hub-steps"></div>
+	</div>
+	{% endif %}
+
+	{% if (page == 'releases'): %}
+	<div class="hub-section" data-hub-section="changelog" hidden>
+		<h3 class="hub-section-title" data-hub-text="pages.releases.sections.changelog"></h3>
+		<div class="hub-timeline" id="hub-changelog"></div>
+	</div>
+	<div class="hub-section" data-hub-section="announcement" hidden>
+		<h3 class="hub-section-title" data-hub-text="pages.releases.sections.announcement"></h3>
+		<div class="hub-feed" id="hub-announcement"></div>
+	</div>
+	{% endif %}
+
+	<!-- 首次引导浮层：右下角、可快速跳过；UCI 标记后不再出现 -->
+	<div class="hub-tour" id="hub-tour" hidden role="dialog" aria-label="新手指引">
+		<div class="hub-tour-head">
+			<span class="hub-tour-eyebrow" data-hub-text="tour.eyebrow"></span>
+			<button type="button" class="hub-tour-close" id="hub-tour-close" aria-label="快速跳过">×</button>
+		</div>
+		<div class="hub-tour-title" id="hub-tour-title"></div>
+		<div class="hub-tour-body" id="hub-tour-body"></div>
+		<div class="hub-tour-path" id="hub-tour-path"></div>
+		<div class="hub-tour-foot">
+			<span class="hub-tour-count" id="hub-tour-count"></span>
+			<span class="hub-tour-actions">
+				<a class="hub-tour-skip" id="hub-tour-skip" href="?wa_tour=1" data-hub-text="tour.skip"></a>
+				<button type="button" class="hub-btn hub-btn-accent" id="hub-tour-next"></button>
+			</span>
+		</div>
+	</div>
+	<script>
+	window.WA_HUB_TOUR_SEEN = {{ tour_seen ? 'true' : 'false' }};
+	</script>
+
+	<div class="hub-footer" data-hub-text="brand.footer"></div>
+</div>
+
+<script src="/luci-static/wrtafterai/hub.js"></script>
+{% include('footer') %}

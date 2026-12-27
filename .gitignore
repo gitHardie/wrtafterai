@@ -3,7 +3,7 @@
 .*.swp
 /env
 /dl
-/.config
+# /.config  # WrtAfterAI: 默认 .config 作为产品配置入库
 /.config.old
 /.toolchain_build_ver
 /bin
@@ -13,7 +13,7 @@
 /logs
 /feeds
 /feeds.conf
-/files
+# /files   # WrtAfterAI: files/ 覆盖层作为产品内容入库
 /target/linux/feeds
 /overlay
 /package/feeds

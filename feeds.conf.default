@@ -3,3 +3,6 @@ src-git luci https://github.com/immortalwrt/luci.git;openwrt-25.12
 src-git routing https://github.com/openwrt/routing.git;openwrt-25.12
 src-git telephony https://github.com/openwrt/telephony.git;openwrt-25.12
 src-git video https://github.com/openwrt/video.git;openwrt-25.12
+
+# WrtAfterAI 自有插件 feed（随源码树一起维护，标准 feeds 流程）
+src-git wrtafterai https://github.com/gitHardie/wrtafterai-package.git
