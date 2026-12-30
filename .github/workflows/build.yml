@@ -1,7 +1,7 @@
 name: WrtAfterAI Firmware Builder
 
 on:
-  # 每月 1 / 15 日北京时间 02:23 自动编译（UTC 前一日 18:23）
+  # 每两周自动同步上游并按需编译（每月 1 / 15 日北京时间 02:23，UTC 前一日 18:23）
   # 分钟取 23（非整点）：GitHub 官方指出整点是调度高负载时段，排队 job 可能被延迟甚至丢弃
   schedule:
     - cron: '23 18 1,15 * *'
@@ -28,32 +28,32 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-# 仓库默认 GITHUB_TOKEN 权限是 read；Create Release / Delete Old Releases / 更新基线需要写权限
+# 仓库默认 GITHUB_TOKEN 权限是 read；同步推送、Create Release、更新基线需要写权限，
+# 冲突/校验失败开 Issue 提醒需要 issues: write
 permissions:
   contents: write
+  issues: write
 
 env:
   TZ: Asia/Shanghai
 
 jobs:
-  # 无人值守模式下先判断自身 main 或插件 feed 是否有新提交，避免无意义的重复编译。
-  # 手动触发（workflow_dispatch）永远强制编译，不受此门禁影响。
-  check-updates:
+  # 自动线的核心：每两周 fetch + merge 上游；仅当「我们用到的组件」指纹变化时触发编译。
+  # 手动触发（workflow_dispatch）不合并上游，永远强制编译，不受指纹门禁影响。
+  # 合并冲突或产品层校验失败时不推送、不开编译，自动开 Issue 等待人工修正。
+  sync-and-check:
     runs-on: ubuntu-24.04
     outputs:
-      should_build: ${{ steps.detect.outputs.should_build }}
-      main_head: ${{ steps.heads.outputs.main_head }}
-      package_head: ${{ steps.heads.outputs.package_head }}
+      should_build: ${{ steps.decide.outputs.should_build }}
+      main_head: ${{ steps.decide.outputs.main_head }}
+      package_head: ${{ steps.decide.outputs.package_head }}
+      upstream_head: ${{ steps.decide.outputs.upstream_head }}
+      used_hash: ${{ steps.decide.outputs.used_hash }}
     steps:
-    - name: Fetch HEADs
-      id: heads
-      env:
-        MAIN_SHA: ${{ github.sha }}
-      run: |
-        PKG=$(git ls-remote https://github.com/gitHardie/wrtafterai-package.git refs/heads/main | cut -f1)
-        echo "main_head=$MAIN_SHA" >> $GITHUB_OUTPUT
-        echo "package_head=$PKG" >> $GITHUB_OUTPUT
-        echo "HEADs: wrtafterai=$MAIN_SHA package=$PKG"
+    - name: Checkout
+      uses: actions/checkout@v5
+      with:
+        fetch-depth: 0
 
     - name: Read baseline
       id: baseline
@@ -63,38 +63,121 @@ jobs:
         echo "baseline http_code=$CODE"
         if [ "$CODE" = "200" ] && [ -s baseline.json ]; then
           echo "exists=true" >> $GITHUB_OUTPUT
+          python3 - <<'PY'
+        import json
+        d = json.load(open('baseline.json'))
+        for k in ('upstream_head', 'used_hash'):
+            print(f'{k}={d.get(k, "")}')
+        PY
         else
           echo "exists=false" >> $GITHUB_OUTPUT
+          echo "upstream_head=" >> $GITHUB_OUTPUT
+          echo "used_hash=" >> $GITHUB_OUTPUT
         fi
 
-    - name: Detect changes
-      id: detect
+    - name: Sync upstream
+      id: sync
+      if: github.event_name == 'schedule'
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       run: |
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git remote add upstream https://github.com/immortalwrt/immortalwrt.git
+        git fetch --no-tags upstream openwrt-25.12
+        UPSTREAM_HEAD=$(git rev-parse upstream/openwrt-25.12)
+        OLD_UPSTREAM="${{ steps.baseline.outputs.upstream_head }}"
+        if [ -z "$OLD_UPSTREAM" ]; then
+          OLD_UPSTREAM=$(git merge-base HEAD upstream/openwrt-25.12)
+        fi
+        echo "upstream_head=$UPSTREAM_HEAD" >> $GITHUB_OUTPUT
+        echo "Upstream: $OLD_UPSTREAM -> $UPSTREAM_HEAD"
+        if [ "$OLD_UPSTREAM" = "$UPSTREAM_HEAD" ]; then
+          echo "merged=false" >> $GITHUB_OUTPUT
+          echo "上游无新提交，跳过 merge"
+          exit 0
+        fi
+        if git merge --no-edit upstream/openwrt-25.12; then
+          echo "merged=true" >> $GITHUB_OUTPUT
+          echo "上游已合并（merge，未 rebase）"
+        else
+          CONFLICTS=$(git diff --name-only --diff-filter=U | tr '\n' ' ')
+          git merge --abort
+          echo "merged=false" >> $GITHUB_OUTPUT
+          printf '定时同步上游时 merge 冲突，未推送、未编译。\n\n冲突文件：`%s`\n\n上游提交：`%s`\n\n请在本地合并并修正后推送 main。\n' "$CONFLICTS" "$UPSTREAM_HEAD" > /tmp/sync-issue.md
+          gh issue create --title "上游同步冲突（需人工修正）" --body-file /tmp/sync-issue.md || true
+          echo "::error::upstream merge conflict: $CONFLICTS"
+          exit 1
+        fi
+
+    - name: Validate product layer
+      id: validate
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: |
+        fail() {
+          echo "::error::$1"
+          printf '定时同步上游后产品层校验未通过，未推送、未编译。\n\n原因：%s\n\n上游提交：`%s`\n' "$1" "${{ steps.sync.outputs.upstream_head }}" > /tmp/sync-issue.md
+          gh issue create --title "上游同步后产品层校验失败（需人工修正）" --body-file /tmp/sync-issue.md || true
+          exit 1
+        }
+        grep -q 'gitHardie/wrtafterai-package.git' feeds.conf.default || fail "feeds.conf.default 丢失自有插件 feed"
+        for pkg in wrtafterai-settings tailscale luci-app-tailscale-community wrtafterai-mcp luci-app-wrtafterai-netsched; do
+          grep -q "CONFIG_PACKAGE_${pkg}=y" .config || fail "关键包缺失: $pkg"
+        done
+        for f in usr/share/ucode/luci/http.uc usr/share/ucode/luci/template/wrtafterai/hub.ut usr/share/luci/menu.d/luci-app-wrtafterai.json usr/share/rpcd/acl.d/luci-app-wrtafterai.json www/luci-static/wrtafterai/hub.js www/luci-static/wrtafterai/data/content.json; do
+          test -f "files/$f" || fail "files/ 覆盖层文件缺失: files/$f"
+        done
+        echo "产品层校验通过"
+
+    - name: Push merged main
+      if: steps.sync.outputs.merged == 'true'
+      run: |
+        git push origin HEAD:main
+        echo "已将上游合并结果推送到 main"
+
+    - name: Feeds and used-components fingerprint
+      id: hash
+      run: |
+        ./scripts/feeds update -a
+        USED_HASH=$(python3 .github/scripts/used-hash.py . --verbose)
+        echo "used_hash=$USED_HASH" >> $GITHUB_OUTPUT
+        echo "用到的组件指纹: $USED_HASH"
+
+    - name: Decide build
+      id: decide
+      run: |
+        MAIN_SHA=$(git rev-parse HEAD)
+        PKG=$(git ls-remote https://github.com/gitHardie/wrtafterai-package.git refs/heads/main | cut -f1)
+        UPSTREAM_SHA="${{ steps.sync.outputs.upstream_head }}"
+        if [ -z "$UPSTREAM_SHA" ]; then
+          UPSTREAM_SHA="${{ steps.baseline.outputs.upstream_head }}"
+        fi
+        echo "main_head=$MAIN_SHA" >> $GITHUB_OUTPUT
+        echo "package_head=$PKG" >> $GITHUB_OUTPUT
+        echo "upstream_head=$UPSTREAM_SHA" >> $GITHUB_OUTPUT
+        echo "used_hash=${{ steps.hash.outputs.used_hash }}" >> $GITHUB_OUTPUT
         if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-          echo "Manual trigger -> force build"
+          echo "手动触发 -> 强制编译"
           echo "should_build=true" >> $GITHUB_OUTPUT
           exit 0
         fi
         if [ "${{ steps.baseline.outputs.exists }}" != "true" ]; then
-          echo "No baseline -> first scheduled build, force build"
+          echo "无基线 -> 首次编译"
           echo "should_build=true" >> $GITHUB_OUTPUT
           exit 0
         fi
-        OLD_MAIN=$(python3 -c "import json;print(json.load(open('baseline.json'))['main_head'])")
-        OLD_PKG=$(python3 -c "import json;print(json.load(open('baseline.json'))['package_head'])")
-        MAIN="${{ steps.heads.outputs.main_head }}"
-        PKG="${{ steps.heads.outputs.package_head }}"
-        if [ "$OLD_MAIN" = "$MAIN" ] && [ "$OLD_PKG" = "$PKG" ]; then
-          echo "Unchanged ($MAIN / $PKG) -> skip build"
-          echo "should_build=false" >> $GITHUB_OUTPUT
-        else
-          echo "Changed: main $OLD_MAIN -> $MAIN, package $OLD_PKG -> $PKG"
+        if [ "${{ steps.hash.outputs.used_hash }}" != "${{ steps.baseline.outputs.used_hash }}" ]; then
+          echo "用到的组件指纹变化（上游或插件源更新）-> 编译"
           echo "should_build=true" >> $GITHUB_OUTPUT
+        else
+          echo "用到的组件未变化 -> 跳过编译"
+          echo "should_build=false" >> $GITHUB_OUTPUT
         fi
 
   build:
-    needs: check-updates
-    if: needs['check-updates'].outputs.should_build == 'true'
+    needs: sync-and-check
+    if: needs['sync-and-check'].outputs.should_build == 'true'
     runs-on: ubuntu-24.04
     steps:
     # 本仓库即完整源码树：标准 feeds + menuconfig + make 流程，不需要额外脚本或 clone 上游。
@@ -264,9 +347,11 @@ jobs:
             /tmp/wrt-baseline
           cd /tmp/wrt-baseline
           mkdir -p data
-          printf '{"_schema":1,"main_head":"%s","package_head":"%s","last_build":"%s","last_build_at":"%s"}\n' \
-            "${{ needs['check-updates'].outputs.main_head }}" \
-            "${{ needs['check-updates'].outputs.package_head }}" \
+          printf '{"_schema":1,"main_head":"%s","package_head":"%s","upstream_head":"%s","used_hash":"%s","last_build":"%s","last_build_at":"%s"}\n' \
+            "${{ needs['sync-and-check'].outputs.main_head }}" \
+            "${{ needs['sync-and-check'].outputs.package_head }}" \
+            "${{ needs['sync-and-check'].outputs.upstream_head }}" \
+            "${{ needs['sync-and-check'].outputs.used_hash }}" \
             "${{ steps.version.outputs.VERSION_CODE }}" \
             "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > data/build-state.json
           git config user.name "github-actions[bot]"
