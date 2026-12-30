@@ -75,18 +75,6 @@ make -j$(nproc)
 
 > 源码基线为 25.12（每两周同步上游）；产品层全部通过上述目录内建，不与上游高频改动文件冲突。
 
-### 同步上游
-
-```bash
-git remote add upstream https://github.com/immortalwrt/immortalwrt.git
-git fetch upstream openwrt-25.12
-git merge upstream/openwrt-25.12
-./scripts/feeds update -a && ./scripts/feeds install -a
-make defconfig && make
-```
-
-merge 而非 rebase，避免改写已发布的公共历史；所有产品改动集中在隔离目录，上游更新通常零冲突。
-
 ## 插件仓库
 
 以下四个自有项目放在 [插件仓库](https://github.com/gitHardie/wrtafterai-package)，彼此独立，可单独选用或升级：
