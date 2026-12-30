@@ -162,8 +162,8 @@ footer{border-top:1px solid var(--border);padding:34px 0 46px;color:var(--muted)
           <p>55 个工具（35 只读 / 20 受控写），默认无密钥，令牌由你命名生成、可吊销。写操作干跑预览 + 二次确认 + 配置备份 + 审计；不提供 shell、任意 UCI 写入或重启。配套 Skill 包可在 Hub「AI 工具」页下载。</p></div>
         <div class="card"><span class="tag">远程访问</span><h3>Tailscale 官方组合</h3>
           <p>官方 tailscale + luci-app-tailscale-community，默认关闭；出口节点与子网路由由你在 LuCI 里配置，防火墙 / NAT 由插件自动生成。</p></div>
-        <div class="card"><span class="tag">可复现构建</span><h3>默认值集中在一个文件</h3>
-          <p>默认 IP、主机名、版本代号、包清单与主题都在 <code>tools/wrtafterai.conf</code>；改完跑同一套脚本就能重新编译出自己的版本。</p></div>
+        <div class="card"><span class="tag">可复现构建</span><h3>完整源码树，标准编译</h3>
+          <p>内建完整 <code>.config</code> 与 <code>files/</code> 覆盖层，按标准 <code>feeds</code> + <code>make menuconfig</code> + <code>make</code> 流程编译，不需要额外脚本。</p></div>
       </div>
       <p class="note">边界：只支持 x86/64 generic；不在路由器上跑模型推理；上网行为日志只存本地不上传；不预置任何 MCP 密钥。</p>
     </div>
@@ -171,12 +171,12 @@ footer{border-top:1px solid var(--border);padding:34px 0 46px;color:var(--muted)
 
   <section id="custom">
     <div class="wrap">
-      <div class="sec-head"><h2>自己定制一份</h2><span class="hint">轻量固件开发者路径</span></div>
+      <div class="sec-head"><h2>自己定制一份</h2><span class="hint">完整源码树，标准编译流程</span></div>
       <div class="grid g2">
-        <div class="card"><span class="tag">改哪里</span><h3>所有默认值在一个文件里</h3>
-          <p>固件仓库 <code>tools/wrtafterai.conf</code> 里有 <code>LAN_IP</code>、<code>HOSTNAME</code>、版本代号、包清单、主题与分区大小等。改完执行 <code>bash tools/gen-config.sh</code>，再用 <code>--check</code> 校验；不要手改生成物。版本号与工具数量的唯一源是 <code>tools/versions.json</code>。</p></div>
-        <div class="card"><span class="tag">怎么编译</span><h3>一条命令，产物可直接刷</h3>
-          <p>需要 Linux（WSL 也可）与常规 OpenWrt 构建依赖，两个仓库 clone 到同级目录后执行 <code>bash scripts/build-local.sh</code>；产物在 <code>~/openwrt/bin/targets/x86/64/</code>。主题是可选包，删掉不影响编译。</p></div>
+        <div class="card"><span class="tag">改哪里</span><h3>编译配置与覆盖层分开</h3>
+          <p>包清单与主题用 <code>make menuconfig</code> 改并写回 <code>.config</code>；默认 IP、主机名、首启分区与 Hub 内容在 <code>files/</code> 和 <code>package/wrtafterai/</code> 里改。版本号与工具数量的唯一源是 <code>versions.json</code>。</p></div>
+        <div class="card"><span class="tag">怎么编译</span><h3>标准四步，产物可直接刷</h3>
+          <p>需要 Linux（WSL 也可）与常规 OpenWrt 构建依赖，clone 固件仓后执行 <code>./scripts/feeds update -a</code> → <code>install -a</code> → <code>make menuconfig</code> → <code>make -j$(nproc)</code>，产物在 <code>bin/targets/x86/64/</code>。主题是可选包，删掉不影响编译。</p></div>
       </div>
       <div class="doc-links">
         <a href="04-custom-build.md">自定义编译完整步骤<span>04</span></a>
@@ -227,7 +227,7 @@ footer{border-top:1px solid var(--border);padding:34px 0 46px;color:var(--muted)
   <div class="wrap frow">
     <div>
       <div class="vision">Build the Future After AI.</div>
-      <div style="margin-top:6px">WrtAfterAI · 基于 ImmortalWrt（OpenWrt）· GPLv2</div>
+      <div style="margin-top:6px">WrtAfterAI · 基于 25.12 上游基线 · GPLv2</div>
     </div>
     <div style="display:flex;gap:18px;flex-wrap:wrap">
       <a href="../">项目主页</a>

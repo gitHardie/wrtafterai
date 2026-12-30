@@ -1,8 +1,8 @@
 {
-  "_note": "唯一版本源。所有页面、文档、构建脚本、包版本号与工具数量都从这里读取或由 check-versions.py 校验；改版本只改本文件后跑 python3 tools/check-versions.py --sync",
+  "_note": "唯一版本源。固件 files/www/luci-static/wrtafterai/data/versions.json 与官网 data/versions.json 逐字节一致；CI 从本文件读取季度代号与发版号",
   "quarter": "26Q4",
   "release": "261220",
-  "base": "ImmortalWrt 25.12",
+  "base": "25.12 上游基线",
   "packages": {
     "wrtafterai-mcp": "0.3.0",
     "luci-app-wrtafterai-netsched": "0.2.4",

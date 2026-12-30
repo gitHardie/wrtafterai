@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>WrtAfterAI — AI. 然后呢？</title>
-<meta name="description" content="WrtAfterAI：基于 ImmortalWrt 25.12 的 x86/64 智能路由器固件。独立 LuCI 主题、内容 Hub、MCP 智能体接入、Tailscale 远程访问。">
+<meta name="description" content="WrtAfterAI：基于 25.12 上游基线的 x86/64 智能路由器固件。独立 LuCI 主题、内容 Hub、MCP 智能体接入、Tailscale 远程访问。">
 <style>
 :root{
   --ink:#0B0E14; --paper:#F5F7FA; --ember:#FF7A29; --cyan:#2DD4FF;
@@ -152,7 +152,7 @@ footer{border-top:1px solid var(--border);padding:34px 0 46px;color:var(--muted)
 <main id="top">
   <div class="wrap hero">
     <div>
-      <span class="eyebrow">ImmortalWrt 25.12 · x86/64 · apk 原生</span>
+      <span class="eyebrow">25.12 上游基线 · x86/64 · apk 原生</span>
       <h1>AI. <span class="accent">然后呢？</span></h1>
       <p class="slogan">AI 之后，先让网络有个可靠的家。</p>
       <p class="lead">WrtAfterAI 是一台放在网络出口的 <strong>AI 路由统一网关</strong>，也是一套开箱即用的 x86/64 固件：可视化网络调度与流量调度、可选的独立 LuCI 主题、统一内容 Hub、可被本地 Agent 调用的 MCP 管理接口，「服务 → AI 网关」一页式部署向导、以及 Tailscale 远程访问。下载就能用，也可以改一个配置文件编译出自己的版本。</p>
@@ -176,7 +176,7 @@ footer{border-top:1px solid var(--border);padding:34px 0 46px;color:var(--muted)
 <span class="k">密钥</span>       <span class="v">默认无，面板生成后仅显示一次</span>
 
 <span class="c"># 基线</span>
-<span class="k">Base</span>      <span class="v">ImmortalWrt openwrt-25.12</span>
+<span class="k">Base</span>      <span class="v">25.12 上游基线</span>
 <span class="k">Pkg</span>       <span class="v">apk（opkg 已移除）</span></pre>
     </div>
   </div>
@@ -260,8 +260,8 @@ footer{border-top:1px solid var(--border);padding:34px 0 46px;color:var(--muted)
           <p>「服务 → AI 网关」向导完成独立数据分区、LAN 端口、密钥与统一 Base URL；失败自动回滚。MCP 还能一句话部署白名单应用（如 NAS 存照片）。</p></div>
         <div class="card"><span class="tag">远程访问</span><h3>Tailscale 官方组合</h3>
           <p>官方 tailscale + luci-app-tailscale-community，默认关闭；出口节点与子网路由由你在 LuCI 里配置。</p></div>
-        <div class="card"><span class="tag">可复现构建</span><h3>一个文件改所有默认值</h3>
-          <p>默认 IP、主机名、版本代号、包清单与主题集中在 <code class="mono">tools/wrtafterai.conf</code>；改完跑同一套脚本即可重新编译。</p></div>
+        <div class="card"><span class="tag">可复现构建</span><h3>完整源码树，标准编译</h3>
+          <p>内建完整 <code class="mono">.config</code> 与 <code class="mono">files/</code> 覆盖层，按标准 <code class="mono">feeds</code> + <code class="mono">make menuconfig</code> + <code class="mono">make</code> 流程编译，不需要额外脚本。</p></div>
         <div class="card"><span class="tag">运维工具</span><h3>开箱即用的工具集</h3>
           <p>硬盘与 SMART、网络诊断、日志检索等基础与增强工具齐备；SoftEtherVPN 不默认安装，需要时 <code class="mono">apk add</code> 即可。</p></div>
       </div>
@@ -279,7 +279,7 @@ footer{border-top:1px solid var(--border);padding:34px 0 46px;color:var(--muted)
             <tr><td>root 密码</td><td>出厂 afterai（全新刷机时设置）；首次登录后请立即修改</td></tr>
             <tr><td>SSH</td><td>仅 LAN 侧监听，端口 22</td></tr>
             <tr><td>默认主题</td><td><code>luci-theme-wrtafterai</code></td></tr>
-            <tr><td>版本代号</td><td><code>YYQn</code>（按编译季度自动算，进镜像文件名）</td></tr>
+            <tr><td>版本代号</td><td><code>YYQn</code>（见 <code>versions.json</code>，进镜像文件名）</td></tr>
             <tr><td>分区</td><td>kernel 256 MB / rootfs 4096 MB</td></tr>
             <tr><td>包管理</td><td>apk 原生（25.12 起 opkg 已被上游移除）</td></tr>
           </tbody>
@@ -299,12 +299,12 @@ footer{border-top:1px solid var(--border);padding:34px 0 46px;color:var(--muted)
 
   <section id="customize">
     <div class="wrap">
-      <div class="sec-head"><h2>自己定制一份</h2><span class="hint">改一个配置文件，跑同一套脚本</span></div>
+      <div class="sec-head"><h2>自己定制一份</h2><span class="hint">标准源码树，make menuconfig 直接改</span></div>
       <div class="grid g2">
-        <div class="card"><span class="tag">改哪里</span><h3>所有默认值在一个文件里</h3>
-          <p>固件仓库 <code class="mono">tools/wrtafterai.conf</code> 里有 <code class="mono">LAN_IP</code>、<code class="mono">HOSTNAME</code>、版本代号、包清单、主题与默认主题、分区大小等。改完执行 <code class="mono">bash tools/gen-config.sh</code>，再跑 <code class="mono">--check</code> 校验；不要手改生成物。</p></div>
-        <div class="card"><span class="tag">怎么编译</span><h3>一条命令，产物可直接刷</h3>
-          <p><code class="mono">bash scripts/build-local.sh</code> 完成从挂载 feed 到出镜像的全过程，产物在 <code class="mono">~/openwrt/bin/targets/x86/64/</code>。主题是可选包，删掉不影响编译；默认主题可换成 glass 或 bootstrap。</p></div>
+        <div class="card"><span class="tag">改哪里</span><h3>编译配置与覆盖层分开</h3>
+          <p>包清单与主题在 <code class="mono">.config</code> 里用 <code class="mono">make menuconfig</code> 改；默认 IP、主机名、首启分区与 Hub 内容在 <code class="mono">files/</code> 和 <code class="mono">package/wrtafterai/</code> 里改，不碰上游高频文件。</p></div>
+        <div class="card"><span class="tag">怎么编译</span><h3>标准四步，产物可直接刷</h3>
+          <p><code class="mono">./scripts/feeds update -a</code> → <code class="mono">install -a</code> → <code class="mono">make menuconfig</code> → <code class="mono">make -j$(nproc)</code>，产物在 <code class="mono">bin/targets/x86/64/</code>。主题是可选包，删掉不影响编译。</p></div>
       </div>
       <div class="doc-links">
         <a href="./docs/04-custom-build.md">自定义编译完整步骤<span>04-custom-build.md</span></a>
@@ -332,7 +332,7 @@ footer{border-top:1px solid var(--border);padding:34px 0 46px;color:var(--muted)
   <div class="wrap frow">
     <div>
       <div class="vision">Build the Future After AI.</div>
-      <div style="margin-top:6px">WrtAfterAI · 基于 ImmortalWrt（OpenWrt）· GPLv2</div>
+      <div style="margin-top:6px">WrtAfterAI · 基于 25.12 上游基线 · GPLv2</div>
     </div>
     <div style="display:flex;gap:18px;flex-wrap:wrap">
       <a href="https://github.com/gitHardie/wrtafterai" target="_blank" rel="noopener">主仓</a>

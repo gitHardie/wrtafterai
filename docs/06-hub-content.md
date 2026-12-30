@@ -26,16 +26,11 @@ LuCI 菜单「WrtAfterAI」下的三页（关于 / AI 工具 / 版本与更新�
 
 ## 唯一版本源
 
-所有版本号与工具数量只写在固件仓 `tools/versions.json` 一处：季度代号、发版号、各包版本、Skill 包版本与文件名、工具总数 / 只读数 / 受控写数。Hub「关于」页的「版本一览」运行时读取它渲染，页面模板与 `content.json` 不写死版本号。
+所有版本号与工具数量只写在 `versions.json` 一处：季度代号、发版号、各包版本、Skill 包版本与文件名、工具总数 / 只读数 / 受控写数。固件内 `files/www/luci-static/wrtafterai/data/versions.json` 与官网 `data/versions.json` 逐字节一致；Hub「关于」页的「版本一览」运行时读取它渲染，页面模板与 `content.json` 不写死版本号。
 
 版本分两层：季度代号 `YYQn`（如 `26Q4`，进镜像文件名与 Release 标签）和发版号 `YYMMDD`（一次具体构建，同季度可多次）。追加发版时在 `changelog.json` 的 `versions` 头部插入一条，同时更新 [CHANGELOG.md](../CHANGELOG.md)。
 
-```bash
-python3 tools/check-versions.py --sync     # 生成运行期版本文件 + 改写机械可推导的版本点
-python3 tools/check-versions.py --check    # 校验各文件版本口径是否漂移
-```
-
-`scripts/build-local.sh` 与 CI 都会调用 `--check`，不一致直接失败。改版本时先改 `tools/versions.json` 再跑 `--sync`。
+CI 从 `versions.json` 读取季度代号与发版号并写入 Release；改版本时同步固件与官网两处 `versions.json`，保持一致。
 
 ## 安全约定
 

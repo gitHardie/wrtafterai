@@ -8,16 +8,14 @@
 
 **已装设备**：LuCI「系统 → 系统 → 语言与界面」直接切换，升级固件不会覆盖选择。
 
-**自己编译时**：改 `tools/wrtafterai.conf` 的两个值，再跑 `bash tools/gen-config.sh`（见 [04 自定义编译](04-custom-build.md)）：
+**自己编译时**：在 `make menuconfig` 里勾选需要的主题包（见 [04 自定义编译](04-custom-build.md)），再改 `package/wrtafterai/wrtafterai-settings/files/zzz-default-settings` 中的出厂默认主题路径：
 
 ```diff
--DEFAULT_THEME=luci-theme-wrtafterai
--DEFAULT_THEME_MEDIAURL=/luci-static/wrtafterai
-+DEFAULT_THEME=luci-theme-glass
-+DEFAULT_THEME_MEDIAURL=/luci-static/glass
+-uci -q set luci.main.mediaurlbase='/luci-static/wrtafterai'
++uci -q set luci.main.mediaurlbase='/luci-static/glass'
 ```
 
-也可用上游自带主题 `luci-theme-bootstrap`（配 `/luci-static/bootstrap`）。`DEFAULT_THEME` 必须在 `THEMES` 清单里，配置脚本会检查。只想少装一个包，把 `luci-theme-wrtafterai` 从 `THEMES` 里删掉即可。
+也可用自带主题 `luci-theme-bootstrap`（配 `/luci-static/bootstrap`）。只想少装一个包，在 `make menuconfig` 里取消勾选 `luci-theme-wrtafterai` 即可。
 
 ## 界面风格
 
