@@ -1,93 +1,91 @@
-<img src="https://avatars.githubusercontent.com/u/53193414?s=200&v=4" alt="logo" width="200" height="200" align="right">
+# WrtAfterAI
 
-# Project ImmortalWrt
+AI 路由统一网关：一台放在网络出口的设备，管住网络、Token 与远程入口，并让本地 Agent 在授权边界内参与管理。x86/64 固件，开箱即用。
 
-ImmortalWrt is a fork of [OpenWrt](https://openwrt.org), with more packages ported, more devices supported, default optimized profiles and localization modifications for mainland China users.<br/>
-Compared to upstream, we allow to use (non-upstreamable) modifications/hacks to provide better feature/performance/support.
+> 主页 https://wrt.afterai.tech ｜ 在线使用说明 https://wrt.afterai.tech/docs/ ｜ 插件仓库 [wrtafterai-package](https://github.com/gitHardie/wrtafterai-package)
 
-Default login address: http://192.168.1.1 or http://immortalwrt.lan, username: __root__, password: _none_.
+## 从这里开始
 
-## Download
-Built firmware images are available for many architectures and come with a package selection to be used as WiFi home router. To quickly find a factory image usable to migrate from a vendor stock firmware to ImmortalWrt, try the *Firmware Selector*.
+| 如果你想 | 那么请看 |
+| --- | --- |
+| **下载镜像直接用** | [主要功能](#主要功能) · [首次刷机与更新](#首次刷机与更新) · [在线使用说明](https://wrt.afterai.tech/docs/) |
+| **自己编译 / 定制** | [自己编译](#自己编译) · [源码结构](#源码结构) · [插件仓库](#插件仓库) |
 
-- [ImmortalWrt Firmware Selector](https://firmware-selector.immortalwrt.org/)
+## 主要功能
 
-If your device is supported, please follow the **Info** link to see install instructions or consult the support resources listed below.
+- **路由底座**：x86/64 固件，LuCI 管理界面，IPv6、防火墙、DDNS 与常用网络工具齐备。
+- **AI 网关**：「服务 → AI 网关」一页式向导，独立数据分区、密钥与统一 Base URL，失败自动回滚。
+- **网络调度**：「网络 → 网络调度」动态流量走向图 + 全链路回溯审计，看得懂流量从哪台设备、经哪条路径、从哪个出口出去；「流量调度」页可直接设置 CAKE 全局整形与按 IP 临时 / 长期限速，配套 AI 诊断。
+- **MCP 控制面**：`wrtafterai-mcp` 提供 55 个工具（35 只读 / 20 受控写），让本地 Agent 查状态、排查问题、在授权范围内做常用管理；写操作干跑预览、二次确认、配置备份与审计。
+- **远程访问**：Tailscale 官方组合，可配置为出口节点与子网路由。
+- **内容中心**：LuCI「WrtAfterAI」下「关于 / AI 工具 / 版本与更新」，随时关注固件更新和最新动态。
+- **开箱即用**：默认地址、主机名、主题、时区与首启分区在首次启动时自动完成。
 
-## Development
-To build your own firmware you need a GNU/Linux, BSD or macOS system (case sensitive filesystem required). Cygwin is unsupported because of the lack of a case sensitive file system.<br/>
+## 界面一览
 
-  ### Requirements
-  To build with this project, Debian 11 is preferred. And you need use the CPU based on AMD64 architecture, with at least 4GB RAM and 25 GB available disk space. Make sure the __Internet__ is accessible.
+| | |
+| --- | --- |
+| ![登录页](https://raw.githubusercontent.com/gitHardie/wrtafterai/gh-pages/assets/screenshots/01-login.webp)<br>**登录页** | ![AI 网关完成态](https://raw.githubusercontent.com/gitHardie/wrtafterai/gh-pages/assets/screenshots/02-aigw-ready.webp)<br>**AI 网关** · 一页式向导完成 |
+| ![Tailscale](https://raw.githubusercontent.com/gitHardie/wrtafterai/gh-pages/assets/screenshots/03-vpn-tailscale.webp)<br>**远程访问** | ![网络调度](https://raw.githubusercontent.com/gitHardie/wrtafterai/gh-pages/assets/screenshots/04-network-netsched.webp)<br>**网络调度** · 实时流量路径与连接事件流 |
 
-  The following tools are needed to compile ImmortalWrt, the package names vary between distributions.
+10 秒看完一页部署网关：
 
-  - Here is an example for Debian/Ubuntu users:<br/>
-    - Method 1:
-      <details>
-        <summary>Setup dependencies via APT</summary>
+![AI 网关部署过程](https://raw.githubusercontent.com/gitHardie/wrtafterai/gh-pages/assets/screenshots/05-aigw-deploy.gif)
 
-        ```bash
-        sudo apt update -y
-        sudo apt full-upgrade -y
-        sudo apt install -y ack antlr3 asciidoc autoconf automake autopoint binutils bison build-essential \
-          bzip2 ccache clang cmake cpio curl device-tree-compiler ecj fastjar flex gawk gettext gcc-multilib \
-          g++-multilib git gnutls-dev gperf haveged help2man intltool lib32gcc-s1 libc6-dev-i386 libelf-dev \
-          libglib2.0-dev libgmp3-dev libltdl-dev libmpc-dev libmpfr-dev libncurses-dev libpython3-dev \
-          libreadline-dev libssl-dev libtool libyaml-dev libz-dev lld llvm lrzsz mkisofs msmtp nano \
-          ninja-build p7zip p7zip-full patch pkgconf python3 python3-pip python3-ply python3-docutils \
-          python3-pyelftools qemu-utils re2c rsync scons squashfs-tools subversion swig texinfo uglifyjs \
-          upx-ucl unzip vim wget xmlto xxd zlib1g-dev zstd
-        ```
-      </details>
-    - Method 2:
-      ```bash
-      sudo bash -c 'bash <(curl -s https://build-scripts.immortalwrt.org/init_build_environment.sh)'
-      ```
+## 首次刷机与更新
 
-  Note:
-  - Do everything as an unprivileged user, not root, without sudo.
-  - Using CPUs based on other architectures should be fine to compile ImmortalWrt, but more hacks are needed - No warranty at all.
-  - You must __not__ have spaces or non-ascii characters in PATH or in the work folders on the drive.
-  - If you're using Windows Subsystem for Linux (or WSL), removing Windows folders from PATH is required, please see [Build system setup WSL](https://openwrt.org/docs/guide-developer/build-system/wsl) documentation.
-  - Using macOS as the host build OS is __not__ recommended. No warranty at all. You can get tips from [Build system setup macOS](https://openwrt.org/docs/guide-developer/build-system/buildroot.exigence.macosx) documentation.
-  - For more details, please see [Build system setup](https://openwrt.org/docs/guide-developer/build-system/install-buildsystem) documentation.
+**设备要求**：x86/64 + UEFI（Legacy BIOS 用非 EFI 镜像），≥2 核 / ≥1 GB 内存 / ≥8 GB 启动盘 / ≥2 网口。开启 AI 网关或跑容器需另有 ≥64 GB 独立分区或第二块盘。
 
-  ### Quickstart
-  1. Run `git clone -b <branch> --single-branch --filter=blob:none https://github.com/immortalwrt/immortalwrt` to clone the source code.
-  2. Run `cd immortalwrt` to enter source directory.
-  3. Run `./scripts/feeds update -a` to obtain all the latest package definitions defined in feeds.conf / feeds.conf.default
-  4. Run `./scripts/feeds install -a` to install symlinks for all obtained packages into package/feeds/
-  5. Run `make menuconfig` to select your preferred configuration for the toolchain, target system & firmware packages.
-  6. Run `make` to build your firmware. This will download all sources, build the cross-compile toolchain and then cross-compile the GNU/Linux kernel & all chosen applications for your target system.
+**首次刷机**：
 
-  ### Related Repositories
-  The main repository uses multiple sub-repositories to manage packages of different categories. All packages are installed via the OpenWrt package manager called opkg. If you're looking to develop the web interface or port packages to ImmortalWrt, please find the fitting repository below.
-  - [LuCI Web Interface](https://github.com/immortalwrt/luci): Modern and modular interface to control the device via a web browser.
-  - [ImmortalWrt Packages](https://github.com/immortalwrt/packages): Community repository of ported packages.
-  - [OpenWrt Routing](https://github.com/openwrt/routing): Packages specifically focused on (mesh) routing.
-  - [OpenWrt Video](https://github.com/openwrt/video): Packages specifically focused on display servers and clients (Xorg and Wayland).
+1. 到 [GitHub Releases](https://github.com/gitHardie/wrtafterai/releases) 取 `wrtafterai-26q4-x86-64-generic-squashfs-combined-efi.img.gz`（Legacy BIOS 取非 `-efi` 版本）。
+2. 解压后用 dd 或 balenaEtcher 写入启动盘，上电。
+3. 浏览器打开 `http://192.168.31.100`，用户名 `root`，出厂密码 `afterai`——**首次登录立即修改**。
+4. 在「系统 → 管理权」改密码，在「网络 → 接口」确认 LAN / WAN；首次启动会自动建立 `/mnt/data` 数据分区。
 
-## Support Information
-For a list of supported devices see the [OpenWrt Hardware Database](https://openwrt.org/supported_devices)
-  ### Documentation
-  - [Quick Start Guide](https://openwrt.org/docs/guide-quick-start/start)
-  - [User Guide](https://openwrt.org/docs/guide-user/start)
-  - [Developer Documentation](https://openwrt.org/docs/guide-developer/start)
-  - [Technical Reference](https://openwrt.org/docs/techref/start)
+**更新固件**：LuCI「系统 → 备份/升级」用 sysupgrade 升级，保留配置即可。跨度大的版本建议不保留配置，并强制刷新浏览器缓存（Ctrl+Shift+R），避免旧界面残留。
 
-  ### Support Community
-  - Support Chat: group [@ctcgfw_openwrt_discuss](https://t.me/ctcgfw_openwrt_discuss) on [Telegram](https://telegram.org/).
-  - Support Chat: group [#immortalwrt](https://matrix.to/#/#immortalwrt:matrix.org) on [Matrix](https://matrix.org/).
+详细步骤与常见问题见 [下载与首次上手](https://wrt.afterai.tech/docs/02-getting-started.md)。
 
-## License
-ImmortalWrt is licensed under [GPL-2.0-only](https://spdx.org/licenses/GPL-2.0-only.html).
+## 自己编译
 
-## Acknowledgements
-<table>
-  <tr>
-    <td><a href="https://dlercloud.com/"><img src="https://user-images.githubusercontent.com/22235437/111103249-f9ec6e00-8588-11eb-9bfc-67cc55574555.png" width="183" height="52" border="0" alt="Dler Cloud"></a></td>
-    <td><a href="https://www.jetbrains.com/"><img src="https://resources.jetbrains.com/storage/products/company/brand/logos/jb_square.png" width="120" height="120" border="0" alt="JetBrains Black Box Logo logo"></a></td>
-    <td><a href="https://sourceforge.net/"><img src="https://sourceforge.net/sflogo.php?type=17&group_id=3663829" alt="SourceForge" width=200></a></td>
-  </tr>
-</table>
+标准 OpenWrt 源码树，不需要额外脚本：
+
+```bash
+git clone https://github.com/gitHardie/wrtafterai.git
+cd wrtafterai
+./scripts/feeds update -a
+./scripts/feeds install -a
+make menuconfig
+make -j$(nproc)
+```
+
+- 仓库已内建完整 `.config`，默认选中 WrtAfterAI 全部组件；`make menuconfig` 里按需增删即可，改完重新 `make`。
+- 产物在 `bin/targets/x86/64/`，主镜像为 `wrtafterai-26q4-x86-64-generic-squashfs-combined-efi.img.gz`。
+- 编译环境：Linux（WSL 也可，需从 `PATH` 移除 Windows 目录），安装常规构建依赖（`build-essential flex bison gawk gettext libncurses-dev python3` 等），以普通用户执行，工作路径不含空格与中文。首次编译需下载工具链与源码包，耗时较长；后续增量编译直接 `make`。
+
+### 源码结构
+
+| 位置 | 作用 |
+| --- | --- |
+| `files/` | 覆盖层：Hub 运行时、默认 IP / 主机名 / banner、首启数据分区与本地 DNS 守卫 |
+| `package/wrtafterai/wrtafterai-settings` | 随源码树原生扫描的固件设置包 |
+| `.config` | 完整默认编译配置，`make menuconfig` 直接可改 |
+| `feeds.conf.default` | 标准 feeds，末尾追加 WrtAfterAI 插件 feed |
+
+> 上游基线为 ImmortalWrt 25.12，每两周同步一次；产品层全部通过上述目录内建，不与上游高频改动文件冲突。
+
+## 插件仓库
+
+以下四个自有项目放在 [插件仓库](https://github.com/gitHardie/wrtafterai-package)，彼此独立，可单独选用或升级：
+
+| 包 | 版本 | 作用 |
+| --- | --- | --- |
+| `luci-app-wrtafterai-netsched` | 0.2.4 | 「网络 → 网络调度」流量面板、全链路回溯审计与流量调度（全局 CAKE 整形 + 按 IP 限流） |
+| `luci-app-wrtafterai-aigw` | 0.1.18 | 「服务 → AI 网关」一页式部署向导 |
+| `wrtafterai-mcp` | 0.3.0 | MCP 服务与多平台通用 Skill 包（55 工具） |
+| `luci-theme-wrtafterai` | 0.3.7 | Quiet Intelligence 可选 LuCI 主题 |
+
+## 许可
+
+独立发行版名称，源码开放，遵循 GPL-2.0-only 及组件原始许可证，不使用上游官方 logo。
