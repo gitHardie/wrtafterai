@@ -1,0 +1,288 @@
+name: WrtAfterAI Firmware Builder
+
+on:
+  # 每月 1 / 15 日北京时间 02:23 自动编译（UTC 前一日 18:23）
+  # 分钟取 23（非整点）：GitHub 官方指出整点是调度高负载时段，排队 job 可能被延迟甚至丢弃
+  schedule:
+    - cron: '23 18 1,15 * *'
+  workflow_dispatch:
+    inputs:
+      clean_build:
+        description: 'Clean build (full rebuild)'
+        required: false
+        default: 'false'
+        type: choice
+        options:
+          - 'true'
+          - 'false'
+      dry_run:
+        description: 'Build and upload artifact only, skip Release/Delete (safe validation)'
+        required: false
+        default: 'false'
+        type: choice
+        options:
+          - 'false'
+          - 'true'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# 仓库默认 GITHUB_TOKEN 权限是 read；Create Release / Delete Old Releases / 更新基线需要写权限
+permissions:
+  contents: write
+
+env:
+  TZ: Asia/Shanghai
+
+jobs:
+  # 无人值守模式下先判断自身 main 或插件 feed 是否有新提交，避免无意义的重复编译。
+  # 手动触发（workflow_dispatch）永远强制编译，不受此门禁影响。
+  check-updates:
+    runs-on: ubuntu-24.04
+    outputs:
+      should_build: ${{ steps.detect.outputs.should_build }}
+      main_head: ${{ steps.heads.outputs.main_head }}
+      package_head: ${{ steps.heads.outputs.package_head }}
+    steps:
+    - name: Fetch HEADs
+      id: heads
+      env:
+        MAIN_SHA: ${{ github.sha }}
+      run: |
+        PKG=$(git ls-remote https://github.com/gitHardie/wrtafterai-package.git refs/heads/main | cut -f1)
+        echo "main_head=$MAIN_SHA" >> $GITHUB_OUTPUT
+        echo "package_head=$PKG" >> $GITHUB_OUTPUT
+        echo "HEADs: wrtafterai=$MAIN_SHA package=$PKG"
+
+    - name: Read baseline
+      id: baseline
+      run: |
+        CODE=$(curl -sL -o baseline.json -w '%{http_code}' --max-time 20 \
+          "https://raw.githubusercontent.com/gitHardie/wrtafterai/gh-pages/data/build-state.json?_=${{ github.run_id }}" || echo 000)
+        echo "baseline http_code=$CODE"
+        if [ "$CODE" = "200" ] && [ -s baseline.json ]; then
+          echo "exists=true" >> $GITHUB_OUTPUT
+        else
+          echo "exists=false" >> $GITHUB_OUTPUT
+        fi
+
+    - name: Detect changes
+      id: detect
+      run: |
+        if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+          echo "Manual trigger -> force build"
+          echo "should_build=true" >> $GITHUB_OUTPUT
+          exit 0
+        fi
+        if [ "${{ steps.baseline.outputs.exists }}" != "true" ]; then
+          echo "No baseline -> first scheduled build, force build"
+          echo "should_build=true" >> $GITHUB_OUTPUT
+          exit 0
+        fi
+        OLD_MAIN=$(python3 -c "import json;print(json.load(open('baseline.json'))['main_head'])")
+        OLD_PKG=$(python3 -c "import json;print(json.load(open('baseline.json'))['package_head'])")
+        MAIN="${{ steps.heads.outputs.main_head }}"
+        PKG="${{ steps.heads.outputs.package_head }}"
+        if [ "$OLD_MAIN" = "$MAIN" ] && [ "$OLD_PKG" = "$PKG" ]; then
+          echo "Unchanged ($MAIN / $PKG) -> skip build"
+          echo "should_build=false" >> $GITHUB_OUTPUT
+        else
+          echo "Changed: main $OLD_MAIN -> $MAIN, package $OLD_PKG -> $PKG"
+          echo "should_build=true" >> $GITHUB_OUTPUT
+        fi
+
+  build:
+    needs: check-updates
+    if: needs['check-updates'].outputs.should_build == 'true'
+    runs-on: ubuntu-24.04
+    steps:
+    # 本仓库即完整源码树：标准 feeds + menuconfig + make 流程，不需要额外脚本或 clone 上游。
+    # CI 仅需单次编译，采用默认浅检出；用户本地 clone 保持完整历史以便 merge upstream。
+    - name: Checkout
+      uses: actions/checkout@v5
+
+    - name: Generate Version
+      id: version
+      run: |
+        python3 - <<'PY'
+        import json, os
+        d = json.load(open('files/www/luci-static/wrtafterai/data/versions.json'))
+        with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
+            f.write(f"VERSION_NUMBER={d['quarter']}\n")
+            f.write(f"VERSION_CODE=20{d['release']}\n")
+        PY
+        echo "BUILD_DATE=$(date -u +%Y-%m-%d)" >> $GITHUB_OUTPUT
+        echo "BUILD_TIME=$(date -u +%H:%M) UTC" >> $GITHUB_OUTPUT
+
+    - name: Initialize Environment
+      env:
+        DEBIAN_FRONTEND: noninteractive
+      run: |
+        # 只删占空间的预装目录，绝不删 /etc/apt/sources.list.d/*：
+        # Ubuntu 24.04 主源在 ubuntu.sources（位于该目录内），删掉会导致所有包无法定位
+        sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
+        sudo -E apt-get -qq update
+        sudo -E apt-get -qq install -y build-essential clang flex bison g++ gawk \
+          gcc-multilib g++-multilib gettext git libncurses-dev libssl-dev \
+          python3-setuptools python3-dev rsync unzip zlib1g-dev file wget qemu-utils
+        sudo -E apt-get -qq autoremove --purge
+        sudo -E apt-get -qq clean
+        sudo timedatectl set-timezone "$TZ"
+
+    - name: Cache
+      uses: actions/cache@v4
+      with:
+        path: |
+          .ccache
+          staging_dir
+        key: ${{ runner.os }}-wrtafterai-${{ github.sha }}
+
+    - name: Feeds
+      run: |
+        ./scripts/feeds update -a
+        ./scripts/feeds install -a
+
+    - name: Configuration
+      run: |
+        make defconfig
+        # 关键包存在性校验：defconfig 静默丢弃依赖缺失的包，必须显式拦截
+        for pkg in wrtafterai-settings tailscale luci-app-tailscale-community wrtafterai-mcp luci-app-wrtafterai-netsched; do
+          grep -q "CONFIG_PACKAGE_${pkg}=y" .config || { echo "关键包缺失: $pkg"; exit 1; }
+          echo "关键包就位: $pkg"
+        done
+        # 主题是可选包：声明了就必须保留，没声明则跳过（自定义编译可换别的主题）
+        for pkg in $(grep -oE '^CONFIG_PACKAGE_luci-theme-[a-z0-9-]+=y' .config | sed -E 's/^CONFIG_PACKAGE_(.*)=y$/\1/' | sort -u); do
+          echo "可选主题就位: $pkg"
+        done
+        # files/ 覆盖层不是 apk 包；逐项校验 Hub 内置文件
+        for f in usr/share/ucode/luci/http.uc usr/share/ucode/luci/template/wrtafterai/hub.ut usr/share/luci/menu.d/luci-app-wrtafterai.json usr/share/rpcd/acl.d/luci-app-wrtafterai.json www/luci-static/wrtafterai/hub.js www/luci-static/wrtafterai/data/content.json; do
+          test -f "files/$f" || { echo "files/ 覆盖层文件缺失: files/$f"; exit 1; }
+          echo "Hub 内置文件就位: $f"
+        done
+        make download -j8
+
+    - name: Build Firmware
+      id: build
+      run: |
+        if [ "${{ github.event.inputs.clean_build }}" = "true" ]; then
+          make clean
+        fi
+        echo "$(nproc) thread build"
+        make -j$(nproc) || make -j1 || make -j1 V=s
+        echo "status=success" >> $GITHUB_OUTPUT
+        cd bin/targets/x86/64
+        sha256sum *.img.gz > sha256sums.txt || true
+
+    - name: Organize Output
+      run: |
+        mkdir -p release
+        cp bin/targets/x86/64/*.img.gz release/ || true
+        cp bin/targets/x86/64/*.vdi release/ || true
+        cp bin/targets/x86/64/*.vmdk release/ || true
+        cp bin/targets/x86/64/sha256sums release/ || true
+        cp bin/targets/x86/64/sha256sums.txt release/ || true
+        echo "VERSION_NUMBER=${{ steps.version.outputs.VERSION_NUMBER }}" >> release/version.txt
+        echo "VERSION_CODE=${{ steps.version.outputs.VERSION_CODE }}" >> release/version.txt
+        echo "BUILD_DATE=${{ steps.version.outputs.BUILD_DATE }}" >> release/version.txt
+        echo "BUILD_TIME=${{ steps.version.outputs.BUILD_TIME }}" >> release/version.txt
+        echo "BASE=25.12 上游基线" >> release/version.txt
+        ls -la release/
+        echo "DRY_RUN=${{ github.event.inputs.dry_run }}  (true = 本次仅验证编译，跳过 Release 创建与旧版删除)"
+
+    - name: Upload Artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: WrtAfterAI-${{ steps.version.outputs.VERSION_NUMBER }}-${{ steps.version.outputs.VERSION_CODE }}
+        path: release/
+
+    - name: Create Release
+      if: github.event_name != 'pull_request' && github.event.inputs.dry_run != 'true'
+      uses: softprops/action-gh-release@v2
+      with:
+        tag_name: v${{ steps.version.outputs.VERSION_NUMBER }}
+        name: WrtAfterAI v${{ steps.version.outputs.VERSION_NUMBER }} (${{ steps.version.outputs.VERSION_CODE }})
+        body: |
+          ## WrtAfterAI 固件
+
+          WrtAfterAI 是开箱即用的 AI 路由网关（x86/64），基于 25.12 上游基线，apk 原生包管理。
+
+          - **版本**：${{ steps.version.outputs.VERSION_NUMBER }}（${{ steps.version.outputs.VERSION_CODE }}）
+          - **构建日期**：${{ steps.version.outputs.BUILD_DATE }} ${{ steps.version.outputs.BUILD_TIME }}
+
+          ### 下载哪个文件
+
+          | 文件 | 用途 |
+          | --- | --- |
+          | `*-squashfs-combined-efi.img.gz` | **主镜像**，UEFI 的 x86/64 软路由 / 小主机用这个 |
+          | `*-squashfs-combined.img.gz` | Legacy BIOS 设备用（非 EFI） |
+          | `sha256sums.txt` | 三个镜像的校验值，下载后建议核对 |
+          | `version.txt` | 版本代号与构建日期 |
+          | `sha256sums` | 完整构建产物校验清单（含内核、rootfs 等，普通用户无需下载） |
+
+          ### 刷机前准备
+
+          x86/64 + UEFI（Legacy BIOS 用非 EFI 镜像），≥2 核 / ≥1 GB 内存 / ≥8 GB 启动盘 / ≥2 网口。
+          启用 AI 网关或跑容器需另有 ≥64 GB 独立分区或第二块盘；首启会自动在系统盘尾部建立 `/mnt/data`。
+
+          ### 首次安装
+
+          1. 解压 `.img.gz`，用 dd 或 balenaEtcher 写入硬盘 / U 盘。
+          2. 上电，浏览器打开 `http://192.168.31.100`。
+          3. 用户名 `root`，**出厂密码 `afterai`**，首次登录请立即在「系统 → 管理权」修改。
+          4. 在「网络 → 接口」确认 LAN / WAN；首次启动会自动建立 `/mnt/data` 数据分区。
+
+          ### 升级已有系统
+
+          LuCI「系统 → 备份/升级」用 sysupgrade，保留配置即可。跨大版本建议不保留配置，并强制刷新浏览器缓存（Ctrl+Shift+R）避免旧界面残留。
+
+          ### 文档
+
+          [完整使用说明](https://wrt.afterai.tech/docs/) · [项目主页](https://wrt.afterai.tech)
+        files: |
+          release/*
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+    - name: Delete Old Releases
+      if: github.event_name != 'pull_request' && github.event.inputs.dry_run != 'true'
+      uses: dev-drprasad/delete-older-releases@v0.3.4
+      with:
+        keep_latest: 10
+        delete_tags: true
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+    - name: Update Build Baseline
+      # 只有真实发布后才推进基线；dry_run 验证不改变基线，下个周期仍会正常判断
+      if: success() && github.event.inputs.dry_run != 'true'
+      run: |
+        (
+          rm -rf /tmp/wrt-baseline
+          git clone --depth 1 --branch gh-pages \
+            "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" \
+            /tmp/wrt-baseline
+          cd /tmp/wrt-baseline
+          mkdir -p data
+          printf '{"_schema":1,"main_head":"%s","package_head":"%s","last_build":"%s","last_build_at":"%s"}\n' \
+            "${{ needs['check-updates'].outputs.main_head }}" \
+            "${{ needs['check-updates'].outputs.package_head }}" \
+            "${{ steps.version.outputs.VERSION_CODE }}" \
+            "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > data/build-state.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/build-state.json
+          git diff --cached --quiet || {
+            git commit -m "chore: update build baseline to ${{ steps.version.outputs.VERSION_CODE }}"
+            git push origin gh-pages
+          }
+        ) || echo "WARN: baseline update failed; next scheduled run will rebuild (fail-open)"
+
+    - name: Notify Build Status
+      if: always()
+      run: |
+        if [ "${{ job.status }}" = "success" ]; then
+          echo "Build successful!"
+        else
+          echo "Build failed!"
+        fi

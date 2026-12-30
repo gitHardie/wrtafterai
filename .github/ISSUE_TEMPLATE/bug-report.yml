@@ -1,93 +1,59 @@
-name: Bug report
-description: Create a bug report to help us improve
+name: 问题反馈
+description: 反馈 WrtAfterAI 固件使用中发现的问题
 labels:
   - bug
 body:
   - type: textarea
     id: description
     attributes:
-      label: Describe the bug
-      description: A clear and concise description of the bug.
+      label: 问题描述
+      description: 简明描述遇到的问题。
     validations:
       required: true
   - type: input
     id: version
     attributes:
-      label: ImmortalWrt version
-      description: |
-        The ImmortalWrt release or commit hash where this bug occurs (use command below).
-        ```. /etc/openwrt_release && echo $DISTRIB_REVISION```
-    validations:
-      required: true
-  - type: input
-    id: release
-    attributes:
-      label: ImmortalWrt release
-      description: |
-        The ImmortalWrt release or commit hash where this bug occurs (use command below).
-        ```. /etc/openwrt_release && echo $DISTRIB_RELEASE```
-    validations:
-      required: true
-  - type: input
-    id: target
-    attributes:
-      label: ImmortalWrt target/subtarget
-      description: |
-        The ImmortalWrt target and subtarget where this bug is observed (use command below).
-        ```. /etc/openwrt_release && echo $DISTRIB_TARGET```
-    validations:
-      required: true
-  - type: input
-    id: device
-    attributes:
-      label: Device
-      description: |
-        The device exhibiting this bug (if unsure, use command below).
-        ```cat /tmp/sysinfo/model```
+      label: 固件版本
+      description: 填写 LuCI「WrtAfterAI → 关于」显示的版本号或发版号。
     validations:
       required: true
   - type: dropdown
     id: image_kind
     attributes:
-      label: Image kind
+      label: 镜像来源
       options:
-        - Official downloaded image
-        - Self-built image
+        - 官方 released 镜像
+        - 自行编译
     validations:
       required: true
   - type: textarea
     id: reproduce
     attributes:
-      label: Steps to reproduce
-      description: Steps to reproduce the reported behaviour.
+      label: 复现步骤
+      description: 按顺序列出操作步骤，便于定位。
+    validations:
+      required: true
   - type: textarea
     id: behaviour
     attributes:
-      label: Actual behaviour
-      description: A clear and concise description of what actually happens.
+      label: 实际表现
+      description: 实际发生了什么，可附上报错信息。
+    validations:
+      required: true
   - type: textarea
     id: expected
     attributes:
-      label: Expected behaviour
-      description: A clear and concise description of what you expected to happen.
+      label: 预期表现
+      description: 期望的结果是什么。
   - type: textarea
-    id: additional
+    id: logs
     attributes:
-      label: Additional info
-      description: Add any additional info you think might be helfpul.
+      label: 相关日志
+      description: 可粘贴 LuCI「系统 → 系统日志」中相关片段；注意隐去密钥与令牌。
+      render: text
   - type: textarea
     id: diffconfig
     attributes:
-      label: Diffconfig
-      description: |
-        In case of a self-built image, please attach diffconfig.
-        ```./scripts/diffconfig.sh```
+      label: 自编译配置差异
+      description: 若使用自行编译的镜像，请附上 `./scripts/diffconfig.sh` 输出。
       render: text
-  - type: checkboxes
-    id: terms
-    attributes:
-      label: Terms
-      description: By submitting this issue, you agree to the terms below.
-      options:
-        - label: I am reporting an issue for ImmortalWrt, not an unsupported fork.
-          required: true

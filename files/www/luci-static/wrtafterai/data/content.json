@@ -3,7 +3,7 @@
 		"name": "WrtAfterAI",
 		"edition": "AfterAI Edition",
 		"slogan": "AI. 然后呢？—— 一台为智能体准备好的家庭路由器",
-		"footer": "WrtAfterAI · AfterAI · Based on ImmortalWrt 25.12 · GPL-2.0"
+		"footer": "WrtAfterAI · AfterAI · GPL-2.0"
 	},
 	"nav": [
 		{
@@ -67,7 +67,7 @@
 		"about": {
 			"title": "关于",
 			"subtitle": "认识这台路由器",
-			"lead": "WrtAfterAI 是基于 ImmortalWrt 25.12 的家庭路由器固件，面向希望用 AI 智能体参与网络与设备管理的用户。它把稳定的路由底座、远程访问、AI 网关、网络调度流量面板与可审计的 MCP 控制接口放在同一个开箱即用的系统里：你既可以照常使用 LuCI，也可以让本地 Agent 查询状态、排查问题，并在授权范围内执行常用管理操作。",
+			"lead": "WrtAfterAI 是面向 AI 智能体参与网络与设备管理的家庭路由器固件，基于 25.12 上游基线。它把稳定的路由底座、远程访问、AI 网关、网络调度流量面板与可审计的 MCP 控制接口放在同一个开箱即用的系统里：你既可以照常使用 LuCI，也可以让本地 Agent 查询状态、排查问题，并在授权范围内执行常用管理操作。",
 			"sections": {
 				"features": "固件包含什么",
 				"maintain": "谁在做 · 怎么更新",

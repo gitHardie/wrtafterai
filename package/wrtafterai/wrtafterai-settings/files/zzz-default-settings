@@ -62,5 +62,5 @@ uci -q batch <<-UCIEOF
 UCIEOF
 uci commit tailscale
 
-logger -t wrtafterai "WrtAfterAI initialized (ImmortalWrt base, apk native)"
+logger -t wrtafterai "WrtAfterAI initialized"
 exit 0

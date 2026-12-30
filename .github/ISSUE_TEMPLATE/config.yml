@@ -1,9 +1,9 @@
 ---
 blank_issues_enabled: true
 contact_links:
-  - name: ImmortalWrt community
-    url: https://t.me/ctcgfw_openwrt_discuss
-    about: Consider reaching out to our community to get help. ImmortalWrt is a complex software project with many pitfalls; there is a good chance someone can help you solve your issue in no time.
-  - name: OpenWrt documentation
-    url: https://openwrt.org/docs/start
-    about: The OpenWrt documentation contains a lot of valuable information.
+  - name: 在线使用说明
+    url: https://wrt.afterai.tech/docs/
+    about: 刷机、首次配置、功能说明、自定义编译与常见问题。
+  - name: 主页与版本动态
+    url: https://wrt.afterai.tech/
+    about: 固件介绍、界面预览与发布记录。
